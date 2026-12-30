@@ -238,6 +238,16 @@ private fun Main(model: ReaderModel, openSpacing: () -> Unit, openMore: () -> Un
             small = true, modifier = Modifier.width(220.dp),
         )
     }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(t("翻页"), fontSize = 12.sp, color = YY.c.t2, modifier = Modifier.weight(1f))
+        YYSegments(
+            listOf(LayoutMode.PAGINATED to t("左右翻页"), LayoutMode.SCROLLED to t("上下滚动")),
+            s.mode,
+            { m -> if (!model.isVertical) model.update { it.copy(mode = m) } },
+            small = true,
+            modifier = Modifier.width(220.dp).alpha(if (model.isVertical) 0.5f else 1f),
+        )
+    }
     if (model.canUseTwoColumns && model.effectiveMode == LayoutMode.PAGINATED && !model.isVertical && !model.isPodcast) {
         var twoColumns by rememberPref(ReaderColumns.KEY, ReaderColumns.DEFAULT)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -263,7 +273,7 @@ private fun Main(model: ReaderModel, openSpacing: () -> Unit, openMore: () -> Un
         SwitchRow(t("只用于这本书"), model.ownSettings) { model.setOwn(it) }
         Row(Modifier.fillMaxWidth().height(44.dp).clickable(onClick = openMore), verticalAlignment = Alignment.CenterVertically) {
             Text(t("更多"), fontSize = 13.sp, color = YY.c.t1, modifier = Modifier.weight(1f))
-            Text(t("段距、对齐、简繁与规则"), fontSize = 12.sp, color = YY.c.t3)
+            Text(t("竖排 · 简繁 · 动画与段落"), fontSize = 12.sp, color = YY.c.t3)
             Icon(Icons.chevronRight, null, tint = YY.c.t3, modifier = Modifier.size(16.dp))
         }
     }
@@ -272,15 +282,10 @@ private fun Main(model: ReaderModel, openSpacing: () -> Unit, openMore: () -> Un
 @Composable
 private fun More(model: ReaderModel, back: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val view = androidx.compose.ui.platform.LocalView.current
     val s = model.settings
     var pageTurnRaw by rememberPref(PageTurnPrefs.KEY, PageTurn.SLIDE.key)
-    val tapTurnZoneRaw by rememberPref(PageTurnPrefs.TAP_ZONE_KEY, TapTurnZone.HORIZONTAL.key)
-    val tapTurnSwap by rememberPref(PageTurnPrefs.TAP_SWAP_KEY, false)
     var pageTurnSound by rememberPref(PageTurnPrefs.SOUND_KEY, false)
     var pageTurnSoundStyleRaw by rememberPref(PageTurnPrefs.SOUND_STYLE_KEY, PageTurnSoundStyle.SOFT_PAPER.key)
-    var pageTurnHaptic by rememberPref(PageTurnPrefs.HAPTIC_KEY, false)
-    var volumeKeys by rememberPref(PageTurnPrefs.VOLUME_KEYS_KEY, PageTurnPrefs.VOLUME_KEYS_DEFAULT)
     Row(Modifier.height(40.dp).clickable(onClick = back), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.chevronLeft, null, tint = YY.tint.accent, modifier = Modifier.size(18.dp))
         Text(t("排版"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = YY.tint.accent)
@@ -302,17 +307,14 @@ private fun More(model: ReaderModel, back: () -> Unit) {
             )
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row2(t("翻页方式")) {
+    if (model.isChinese) {
+        Row2(t("简繁")) {
             YYSegments(
-                listOf(LayoutMode.PAGINATED to t("左右翻页"), LayoutMode.SCROLLED to t("上下滚动")),
-                s.mode,
-                { m -> if (!model.isVertical) model.update { it.copy(mode = m) } },
-                modifier = Modifier.widthIn(min = 160.dp).alpha(if (model.isVertical) 0.5f else 1f),
+                listOf<Pair<uniffi.yuyue_core.Script?, String>>(null to t("原样"), uniffi.yuyue_core.Script.SIMPLIFIED to t("简体"), uniffi.yuyue_core.Script.TRADITIONAL to t("繁體")),
+                model.script,
+                { model.changeScript(it) },
+                modifier = Modifier.widthIn(min = 160.dp),
             )
-        }
-        if (model.isVertical) {
-            Text(t("竖排自动使用翻页模式"), fontSize = 11.sp, color = YY.c.t3)
         }
     }
     if (model.effectiveMode == LayoutMode.PAGINATED) {
@@ -330,24 +332,6 @@ private fun More(model: ReaderModel, back: () -> Unit) {
                 modifier = Modifier.widthIn(min = 196.dp),
             )
         }
-        Row2(t("点击翻页")) {
-            YYSegments(
-                listOf(
-                    TapTurnZone.HORIZONTAL to TapTurnZone.HORIZONTAL.title(),
-                    TapTurnZone.VERTICAL to TapTurnZone.VERTICAL.title(),
-                    TapTurnZone.BOTH to TapTurnZone.BOTH.title(),
-                ),
-                TapTurnZone.of(tapTurnZoneRaw),
-                { PageTurnPrefs.setTapZone(it) },
-                small = true,
-                modifier = Modifier.widthIn(min = 196.dp),
-            )
-        }
-        if (TapTurnZone.of(tapTurnZoneRaw) != TapTurnZone.VERTICAL) {
-            SwitchRow(t("左右点击互换"), tapTurnSwap) { next ->
-                PageTurnPrefs.setTapSwap(next)
-            }
-        }
         SwitchRow(t("翻页音效"), pageTurnSound) { next ->
             pageTurnSound = next
             if (next) PageTurnSound.previewSelection(context, pageTurnSoundStyleRaw)
@@ -360,11 +344,6 @@ private fun More(model: ReaderModel, back: () -> Unit) {
                 compact = true,
             )
         }
-        SwitchRow(t("翻页轻震"), pageTurnHaptic) { next ->
-            pageTurnHaptic = next
-            if (next) view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
-        }
-        SwitchRow(t("音量键翻页"), volumeKeys) { volumeKeys = it }
     }
     Row2(t("段距")) {
         YYSegments(listOf<Pair<Double?, String>>(0.0 to t("无"), null to t("适中"), 1.6 to t("宽")), s.paragraphSpacing, { v -> model.update { it.copy(paragraphSpacing = v) } }, modifier = Modifier.widthIn(min = 160.dp))
@@ -376,12 +355,6 @@ private fun More(model: ReaderModel, back: () -> Unit) {
         YYSegments(listOf<Pair<Boolean?, String>>(null to t("跟随原书"), true to t("两端对齐"), false to t("左对齐")), s.justify, { v -> model.update { it.copy(justify = v) } }, modifier = Modifier.widthIn(min = 160.dp))
     }
     SwitchRow(t("中文标点挤压"), s.compress) { v -> model.update { it.copy(compress = v) } }
-    if (model.isChinese) {
-        Row2(t("简繁")) {
-            YYSegments(listOf<Pair<uniffi.yuyue_core.Script?, String>>(null to t("原样"), uniffi.yuyue_core.Script.SIMPLIFIED to t("简体"), uniffi.yuyue_core.Script.TRADITIONAL to t("繁體")),
-                model.script, { model.changeScript(it) }, modifier = Modifier.widthIn(min = 160.dp))
-        }
-    }
 }
 
 @Composable

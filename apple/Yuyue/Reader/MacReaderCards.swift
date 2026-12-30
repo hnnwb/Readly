@@ -11,11 +11,8 @@ struct TypesetCard: View {
     @AppStorage("reader.twoColumns") private var twoColumns = true
     @AppStorage(EInk.key) private var einkOn = false
     @AppStorage(PageTurnPrefs.key) private var pageTurnRaw = PageTurn.slide.rawValue
-    @AppStorage(PageTurnPrefs.tapZoneKey) private var tapTurnZoneRaw = TapTurnZone.horizontal.rawValue
-    @AppStorage(PageTurnPrefs.tapSwapKey) private var tapTurnSwap = false
     @AppStorage(PageTurnPrefs.soundKey) private var pageTurnSound = false
     @AppStorage(PageTurnPrefs.soundStyleKey) private var pageTurnSoundStyleRaw = PageTurnSoundStyle.softPaper.rawValue
-    @AppStorage(PageTurnPrefs.hapticKey) private var pageTurnHaptic = false
     let openSpacing: () -> Void
     @State private var more = false
     /// 全部纸张, when presets + 我的纸 exceed three rows.
@@ -199,6 +196,18 @@ struct TypesetCard: View {
                         Text(title).lineLimit(1)
                     }
                 }
+                GridRow {
+                    Text("翻页").font(.yy(size: 11.5)).foregroundStyle(YYColor.t2)
+                    Segments(
+                        items: [(LayoutMode.paginated, String(localized: "左右翻页")), (.scrolled, String(localized: "上下滚动"))],
+                        selection: binding(\.mode),
+                        small: true
+                    ) { _, title in
+                        Text(title).lineLimit(1).minimumScaleFactor(0.75)
+                    }
+                    .disabled(model.isVertical)
+                    .opacity(model.isVertical ? 0.5 : 1)
+                }
                 if showsColumnToggle {
                     GridRow {
                         Text("分栏").font(.yy(size: 11.5)).foregroundStyle(YYColor.t2)
@@ -236,7 +245,7 @@ struct TypesetCard: View {
                         Text("更多").font(.yy(size: 12.5)).foregroundStyle(YYColor.t1)
                         Spacer()
                         HStack(spacing: 3) {
-                            Text("段距、对齐、简繁与规则")
+                            Text("竖排 · 简繁 · 动画与段落")
                             Image(systemName: "chevron.right").font(.yy(size: 9, weight: .semibold))
                         }
                         .font(.yy(size: 11)).foregroundStyle(YYColor.t3)
@@ -292,17 +301,14 @@ struct TypesetCard: View {
                         .frame(width: 170)
                 }
             }
-            VStack(alignment: .leading, spacing: 4) {
-                row(String(localized: "翻页方式")) {
-                    Segments(items: [(LayoutMode.paginated, String(localized: "左右翻页")), (.scrolled, String(localized: "上下滚动"))], selection: binding(\.mode)) { _, t in Text(t) }
+            if model.isChinese {
+                row(String(localized: "简繁")) {
+                    Segments(
+                        items: [(Script?.none, String(localized: "原样")), (.some(.simplified), String(localized: "简体")), (.some(.traditional), String(localized: "繁體"))],
+                        selection: Binding(get: { model.script }, set: { model.script = $0 }),
+                        small: true
+                    ) { _, t in Text(t) }
                         .frame(width: 170)
-                        .disabled(model.isVertical)
-                        .opacity(model.isVertical ? 0.5 : 1)
-                }
-                if model.isVertical {
-                    Text("竖排自动使用翻页模式")
-                        .font(.yy(size: 10.5))
-                        .foregroundStyle(YYColor.t3)
                 }
             }
             if model.effectiveMode == .paginated {
@@ -318,20 +324,6 @@ struct TypesetCard: View {
                         small: true
                     ) { _, t in Text(t) }
                         .frame(width: 170)
-                }
-                row(String(localized: "点击翻页")) {
-                    Segments(
-                        items: TapTurnZone.allCases.map { ($0, $0.title) },
-                        selection: Binding(get: { TapTurnZone.of(tapTurnZoneRaw) }, set: { PageTurnPrefs.setTapZone($0) }),
-                        small: true
-                    ) { _, t in Text(t) }
-                        .frame(width: 170)
-                }
-                if TapTurnZone.of(tapTurnZoneRaw) != .vertical {
-                    switchRow(
-                        String(localized: "左右点击互换"),
-                        Binding(get: { tapTurnSwap }, set: { PageTurnPrefs.setTapSwap($0) })
-                    )
                 }
                 switchRow(
                     String(localized: "翻页音效"),
@@ -352,18 +344,6 @@ struct TypesetCard: View {
                     )
                     .transition(.opacity)
                 }
-                #if os(iOS)
-                switchRow(
-                    String(localized: "翻页轻震"),
-                    Binding(
-                        get: { pageTurnHaptic },
-                        set: { next in
-                            pageTurnHaptic = next
-                            if next { PageTurnHaptics.shared.preview() }
-                        }
-                    )
-                )
-                #endif
             }
             row(String(localized: "段距")) {
                 Segments(items: [(Double?.some(0), String(localized: "无")), (nil, String(localized: "适中")), (.some(1.6), String(localized: "宽"))], selection: binding(\.paragraphSpacing)) { _, t in Text(t) }
@@ -378,13 +358,6 @@ struct TypesetCard: View {
                     .frame(width: 170)
             }
             switchRow(String(localized: "中文标点挤压"), binding(\.compress))
-            if model.isChinese {
-                row(String(localized: "简繁")) {
-                    Segments(items: [(Script?.none, String(localized: "原样")), (.some(.simplified), String(localized: "简体")), (.some(.traditional), String(localized: "繁體"))],
-                             selection: Binding(get: { model.script }, set: { model.script = $0 })) { _, t in Text(t) }
-                        .frame(width: 170)
-                }
-            }
             if model.detail?.summary.format != .pdf {
                 Button {
                     model.rulesFromSettings = true

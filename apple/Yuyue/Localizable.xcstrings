@@ -110705,6 +110705,23 @@
         }
       }
     },
+    "竖排 · 简繁 · 动画与段落" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vertical · Script · Motion & Paragraphs"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直排 · 簡繁 · 動畫與段落"
+          }
+        }
+      }
+    },
     "竖排书笺贴靠屏幕留白边缘，阅读简洁不遮挡。" : {
       "localizations" : {
         "en" : {
