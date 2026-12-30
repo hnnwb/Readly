@@ -21,6 +21,7 @@ struct PhoneReaderMoreSheet: View {
     var openSearch: () -> Void = {}
     var openToolbarSettings: () -> Void = {}
     var openTranslateSettings: () -> Void = {}
+    var openAutoPage: () -> Void = {}
     let dismiss: () -> Void
 
     @Environment(\.colorScheme) private var scheme
@@ -109,6 +110,13 @@ struct PhoneReaderMoreSheet: View {
                         // 0. Auto-surfaced folded defaults (搜索 / 书签) when removed from both top bar and thumb orb
                         if !foldedDefaults.isEmpty {
                             foldedDefaultsRow
+                        }
+                        if model.supportsAutoPage {
+                            AutoPageRow(auto: model.autoPage, ink: ink, ink2: ink2) {
+                                dismiss()
+                                openAutoPage()
+                            }
+                            .background(cardBg, in: .rect(cornerRadius: 14))
                         }
 
                         // 1. Brightness micro-header + full-width luminous light-bar + Day/Night

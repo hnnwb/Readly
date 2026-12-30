@@ -450,6 +450,24 @@ private struct ReaderContent: View {
 
     var body: some View {
         pages
+            .task(id: autoTaskKey) { await AutoPage.run(model) }
+            .task(id: autoTimerKey) { await runAutoTimer() }
+            .sheet(isPresented: Binding(
+                get: { model.autoPage.panel && model.autoPage.expandedPanel },
+                set: { shown in
+                    model.autoPage.panel = shown
+                    if !shown { model.autoPage.expandedPanel = false }
+                }
+            )) {
+                AutoPagePanel(model: model)
+                    #if os(iOS)
+                    .presentationDetents([.fraction(0.68), .large])
+                    .presentationDragIndicator(.visible)
+                    .presentationBackground(YYColor.bg)
+                    #else
+                    .frame(width: 348)
+                    #endif
+            }
             .preferredColorScheme(paper.isDark ? .dark : .light)
             .onChange(of: pageTurnRaw, initial: true) { _, raw in
                 model.pager.pageTurn = PageTurn.of(raw)
@@ -461,7 +479,11 @@ private struct ReaderContent: View {
                 model.applyCurrentTint()
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase != .active { model.flush() }
+                if phase != .active {
+                    // 自动翻页 pauses for good in the background: it comes back only when asked.
+                    model.autoPage.pause()
+                    model.flush()
+                }
             }
             .onChange(of: model.player?.thermalNotice) { _, notice in
                 if let notice, !notice.isEmpty {
@@ -470,6 +492,42 @@ private struct ReaderContent: View {
             }
             .bookFailure($model.failure, opened: model.detail != nil)
             .yyPlayerFailureNotice(model.player)
+    }
+
+    private var autoTaskKey: AutoPageTaskKey {
+        let auto = model.autoPage
+        return AutoPageTaskKey(
+            mode: auto.mode, panel: auto.panel, touching: auto.touching, generation: auto.generation,
+            section: model.section, page: model.page, pageCount: model.pageCount,
+            columns: model.activeColumns, width: model.activePageWidth, height: model.activePageHeight,
+            playing: model.isPlaying, busy: model.autoPageBusy, options: auto.options,
+            layout: model.effectiveMode
+        )
+    }
+
+    private var autoTimerKey: AutoPageTimerKey {
+        let auto = model.autoPage
+        return AutoPageTimerKey(
+            mode: auto.mode, minutes: auto.options?.minutes ?? 0, panel: auto.panel,
+            busy: model.autoPageBusy, playing: model.isPlaying, active: scenePhase == .active
+        )
+    }
+
+    /// 定时停止: counts down only while 自动翻页 is actually running and foreground.
+    private func runAutoTimer() async {
+        let auto = model.autoPage
+        guard auto.mode == .running, let minutes = auto.options?.minutes, minutes > 0,
+              !auto.panel, !auto.touching, !model.autoPageBusy, !model.isPlaying,
+              scenePhase == .active else { return }
+        let start = Date()
+        let wait = max(0, auto.remaining)
+        do {
+            try await Task.sleep(for: .seconds(wait))
+            auto.remaining = 0
+            auto.stop()
+        } catch {
+            auto.remaining = max(0, auto.remaining - Date().timeIntervalSince(start))
+        }
     }
 
     #if os(iOS)
@@ -660,6 +718,11 @@ private struct ReaderContent: View {
         return GeometryReader { g in
             // The pager lays out in unmirrored UIKit coordinates.
             PagerView(pager: model.pager, spread: wide, fold: wide ? InnerDisplay.fold(in: g, layoutDirectionBehavior: .fixed) : nil)
+                .overlay(alignment: .bottom) { AutoPageOverlay(model: model).allowsHitTesting(false) }
+                .overlay(alignment: .bottom) {
+                    AutoPageFloatingControls(model: model)
+                        .padding(.bottom, model.pager.safeAreaInsets.bottom + 14)
+                }
                 .padding(.leading, stepLeading)
                 .padding(.trailing, stepTrailing)
                 .animation(YYMotion.reduce ? nil : .spring(duration: 0.28, bounce: 0), value: stepLeading)

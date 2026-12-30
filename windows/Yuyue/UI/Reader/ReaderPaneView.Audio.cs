@@ -391,6 +391,7 @@ public sealed partial class ReaderPaneView : IMiniPlayerSource
             if (_disposed) return;
             if (playing)
             {
+                _autoPage.Stop();
                 if (_alertIsPersistentAudioError) DismissReaderAlert();
                 App.CurrentApp.ClaimAudioPlayback(this, () => _audio.Pause());
                 App.CurrentApp.SetActiveMiniPlayerSource(this);
@@ -540,6 +541,7 @@ public sealed partial class ReaderPaneView : IMiniPlayerSource
 
     private void StartListenFromSentence(int startIdx)
     {
+        _autoPage.Stop();
         if (_currentSentences.Count == 0)
         {
             try { _currentSentences = _library.GetSpokenSentences(_bookId, _currentSection); }

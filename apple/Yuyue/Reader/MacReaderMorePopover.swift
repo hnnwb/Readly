@@ -29,6 +29,7 @@ struct MacReaderMorePopover: View {
     @State private var activeRuleCount = 0
     @State private var activeColorRuleCount = 0
     @State private var timerOpen = false
+    @State private var autoPageOpen = false
 
     private var dark: Bool { scheme == .dark }
     private var format: BookFormat? { model.detail?.summary.format }
@@ -61,13 +62,23 @@ struct MacReaderMorePopover: View {
                         withAnimation(YYMotion.layout) { timerOpen = false }
                     }
                 )
+            } else if autoPageOpen {
+                AutoPagePanel(
+                    model: model,
+                    backTitle: String(localized: "更多"),
+                    onBack: {
+                        withAnimation(YYMotion.layout) { autoPageOpen = false }
+                    },
+                    onDone: { dismiss() }
+                )
             } else {
                 mainMenu
             }
         }
-        .frame(width: timerOpen ? 304 : 280)
+        .frame(width: autoPageOpen ? 316 : (timerOpen ? 304 : 280))
         .padding(12)
         .animation(YYMotion.layout, value: timerOpen)
+        .animation(YYMotion.layout, value: autoPageOpen)
         .task(id: model.bookID) {
             guard !isPdf else { return }
             let mine = (try? model.core.replaceRules(book: model.bookID)) ?? []
@@ -110,6 +121,29 @@ struct MacReaderMorePopover: View {
 
             // Section 2: Mid-Reading Controls (high-frequency only; one-time preferences live in 设置 › 阅读)
             VStack(spacing: 4) {
+                if model.supportsAutoPage {
+                    MacPopoverActionRow(
+                        icon: "play.circle",
+                        iconColor: model.autoPage.mode == .paused ? YYTint.standard.accent : ink2,
+                        title: String(localized: "自动翻页"),
+                        ink: ink,
+                        hoverBg: rowHover
+                    ) {
+                        HStack(spacing: 4) {
+                            if model.autoPage.mode == .paused {
+                                Text(String(localized: "已暂停"))
+                                    .font(.yy(size: 11, weight: .semibold))
+                                    .foregroundStyle(YYTint.standard.accent)
+                            }
+                            Image(systemName: "chevron.right")
+                                .font(.yy(size: 9.5, weight: .semibold))
+                                .foregroundStyle(ink3)
+                        }
+                    } action: {
+                        model.autoPage.pause()
+                        withAnimation(YYMotion.layout) { autoPageOpen = true }
+                    }
+                }
                 let timerActive = ReaderTimerSummary.isAnyActive(player: model.player)
                 let timerUnit = format == .podcast ? String(localized: "集") : String(localized: "章")
                 MacPopoverActionRow(

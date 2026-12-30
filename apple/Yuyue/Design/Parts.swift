@@ -529,6 +529,22 @@ enum YYMotion {
     static var swap: AnyTransition {
         reduce ? .opacity : .asymmetric(insertion: .opacity.combined(with: .offset(y: 6)), removal: .opacity)
     }
+
+    /// One page of a card at a time (排版's 主页 / 更多 / 全部纸张 / 调纸): the page being left has
+    /// gone before the next one arrives. Card pages are transparent over the card, so a cross-fade
+    /// (or a push) shows the old and the new rows through each other for a few frames — it reads as
+    /// doubled, overlapping text. Mirrors Android's `YYMotion.sheetPage`.
+    static var sheetPage: AnyTransition {
+        reduce ? .identity : .asymmetric(
+            insertion: AnyTransition.opacity.animation(sheetPageIn),
+            removal: AnyTransition.opacity.animation(exit)
+        )
+    }
+
+    /// The arriving page: 220ms strong ease-out, held back until the leaving page (120ms) is gone.
+    static var sheetPageIn: Animation {
+        .timingCurve(0.23, 1, 0.32, 1, duration: YYDuration.standard).delay(YYDuration.exit)
+    }
 }
 
 /// A card grows out of what it points at as it appears — 0.94 → 1 from `anchor` with a fade —

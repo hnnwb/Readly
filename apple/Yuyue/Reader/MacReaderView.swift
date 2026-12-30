@@ -658,6 +658,8 @@ struct MacReaderView: View {
     private var page: some View {
         ZStack {
             PagerView(pager: model.pager)
+                // yy.autoScreen measures the WebView, excluding the toolbar and any docked panel.
+                .overlay(alignment: .bottom) { AutoPageOverlay(model: model).allowsHitTesting(false) }
             ZStack {
                 if model.listenOnly { ListenOnlyCover(model: model).transition(.opacity) }
             }
@@ -675,6 +677,17 @@ struct MacReaderView: View {
                     .padding(.top, 10)
                     .transition(UndoToast.transition)
                     .id(toast.id)
+            } else if let badge = model.autoPage.speedBadge {
+                Text(badge)
+                    .font(.yy(size: 12, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(YYColor.t1)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(YYColor.glass, in: .capsule)
+                    .overlay(Capsule().strokeBorder(YYColor.line, lineWidth: 0.5))
+                    .shadow(color: .black.opacity(0.08), radius: 8, y: 3)
+                    .padding(.top, 12)
+                    .transition(.opacity)
             }
         }
         .yyToastMotion(value: model.toast?.id)
@@ -705,6 +718,7 @@ struct MacReaderView: View {
                     )
                     .transition(YYMotion.slideTransition(edge: .bottom))
                 }
+                AutoPageFloatingControls(model: model)
                 if showsStepGuide {
                     MacStepGuideRibbon(paper: paper, tint: tint) {
                         stepGuideSeen = true
@@ -1999,6 +2013,20 @@ struct MacReaderView: View {
             model.closeLookup()
             model.sentenceTranslation = nil
             return true
+        }
+        if event.keyCode == 53, model.autoPage.mode != .off {
+            model.autoPage.stop()
+            return true
+        }
+        if model.autoPage.mode == .running, let ch = event.charactersIgnoringModifiers {
+            if ch == "=" || ch == "+" {
+                model.autoPage.nudgeSpeed(delta: 1, fallbackScroll: model.settings.mode == .scrolled)
+                return true
+            }
+            if ch == "-" {
+                model.autoPage.nudgeSpeed(delta: -1, fallbackScroll: model.settings.mode == .scrolled)
+                return true
+            }
         }
         if event.keyCode == 53, model.immersive {
             model.immersive = false

@@ -159,7 +159,7 @@ sealed interface Target {
 /** One section of the book in its own WebView, shown by the pager (as `SectionPage` on Apple).
  *  The document is served by the core at the reader contract's origin. */
 @SuppressLint("SetJavaScriptEnabled", "ViewConstructor")
-class SectionPage(context: Context, private val core: YuyueCore, private val bookID: String, private val geometry: () -> PageGeometry, private val received: (SectionPage, ReaderMessage) -> Unit) {
+class SectionPage(context: Context, private val core: YuyueCore, private val bookID: String, private val geometry: () -> PageGeometry, private val layoutMode: () -> LayoutMode, private val received: (SectionPage, ReaderMessage) -> Unit) {
     val webView = ReaderWebView(context)
     var section: Int? = null
         private set
@@ -602,6 +602,9 @@ class SectionPage(context: Context, private val core: YuyueCore, private val boo
                     html = PaperAppearance.applyToHTML(html, resolved)
                 }
             }
+            // The auto-reading layout is temporary. Core still holds the manual layout.
+            val mode = if (layoutMode() == LayoutMode.SCROLLED) "scrolled" else "paginated"
+            html = html.replaceFirst(Regex("data-yy-mode=\"(?:scrolled|paginated)\""), "data-yy-mode=\"$mode\"")
             val htmlAttrs = buildString {
                 append("data-yy-android=\"1\" ")
                 if (EInk.on) {

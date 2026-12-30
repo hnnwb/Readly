@@ -27,6 +27,10 @@ final class ReaderModel {
     private(set) var settings: ReaderSettings
     /// Whether this book keeps settings of its own (只用于这本书).
     private(set) var ownSettings = false
+    /// 自动翻页: the running session and the screen it last measured. Nothing here is persisted.
+    @ObservationIgnored let autoPage = AutoPage()
+    /// The layout 自动翻页 asked for (左右翻页 / 上下滚动) while a session runs.
+    private var autoLayout: LayoutMode?
     /// The Mac window's panel on the right.
     var panel: ReaderPanel?
     /// Words handed to the companion (问), and where they sit on the page.
@@ -467,6 +471,8 @@ final class ReaderModel {
             self?.activeSideMargin = CGFloat(margin)
         }
         pager.delegate = self
+        autoPage.onModeChange = { [weak pager] in pager?.syncAutoPageMode() }
+        autoPage.onStop = { [weak self] in self?.restoreManualLayout() }
         if let player {
             player.recording = Audiobooks.shared?.recording(for: bookID)
             #if os(iOS)
@@ -976,6 +982,7 @@ final class ReaderModel {
 
     /// Writes the position, stops reading aloud. The window is going away.
     func close() {
+        autoPage.stop()
         flushReadCoverage()
         revisionWarmTask?.cancel()
         revisionWarmTask = nil
@@ -1169,7 +1176,50 @@ final class ReaderModel {
     /// Effective layout mode: vertical writing always paginates in a single column while preserving
     /// the user's saved horizontal `settings.mode`.
     var effectiveMode: LayoutMode {
-        isVertical ? .paginated : settings.mode
+        isVertical ? .paginated : autoLayout ?? settings.mode
+    }
+
+    /// Whether this book can be turned automatically (reflowable text only).
+    var supportsAutoPage: Bool {
+        switch detail?.summary.format {
+        case .epub, .txt, .markdown, .mobi: true
+        default: false
+        }
+    }
+
+    /// Something else owns the screen: a card, a sheet, a selection, a lookup.
+    var autoPageBusy: Bool {
+        chromeShown || selection != nil || lookup != nil || openNote != nil || openMark != nil ||
+            failure != nil || openImage != nil || searchShown || tocShown || rulesShown
+    }
+
+    /// Last spine section of the chapter being read. A chapter may span several sections, so
+    /// 本章结束 must not stop at the end of the first one.
+    var chapterEndSection: UInt32 {
+        guard let detail, let section else { return section ?? 0 }
+        return detail.chapterEndSection(of: section)
+    }
+
+    /// The last page of the last section of the current chapter is on screen.
+    var atChapterEnd: Bool {
+        guard let section else { return false }
+        return section >= chapterEndSection && page + 1 >= pageCount
+    }
+
+    /// Starts 自动翻页 with the layout it asks for; the reader's own 左右/上下 is restored after.
+    func beginAutoReading(_ options: AutoPageOptions) {
+        guard !isPlaying, !isVertical, supportsAutoPage else { return }
+        if player?.state == .paused { player?.stop() }
+        autoPage.reset()
+        autoLayout = options.scroll ? .scrolled : .paginated
+        autoPage.begin(options)
+        if pager.mode != effectiveMode { applyToPager(settings) }
+    }
+
+    private func restoreManualLayout() {
+        guard autoLayout != nil else { return }
+        autoLayout = nil
+        if pager.mode != effectiveMode { applyToPager(settings) }
     }
 
     /// "3 / 12" in paginated mode.
@@ -1178,6 +1228,7 @@ final class ReaderModel {
     }
 
     private func turnedByHand() {
+        autoPage.reset()
         pendingCoverageReturn = nil
         followFrom = Date().addingTimeInterval(8)
         if player?.state == .paused { pausedOffSpot = true }
@@ -1648,7 +1699,7 @@ final class ReaderModel {
         appliedPaper = resolved
         appliedHideChapterMeta = ImmersivePrefs.hidesChapterMeta
         let vertical = Self.resolvesVertical(writing: new.writing, detail: detail)
-        let effMode: LayoutMode = vertical ? .paginated : new.mode
+        let effMode: LayoutMode = vertical ? .paginated : autoLayout ?? new.mode
         pager.fontSize = new.fontSize
         pager.readerInsets = new.insets
         pager.bodyWidth = new.bodyWidth
@@ -1792,12 +1843,14 @@ extension ReaderModel: ReaderPagerDelegate {
             }
             #endif
         }
+        let movedToAnotherPage = section != current.section || page != current.page || pageCount != layout.pageCount
         section = current.section
         if let sec = current.section, sec > furthestSection {
             furthestSection = sec
         }
         page = current.page
         pageCount = layout.pageCount
+        if movedToAnotherPage { autoPage.reset() }
         activePageWidth = layout.pageWidth > 0 ? layout.pageWidth : Double(pager.bounds.width)
         activePageHeight = layout.pageHeight > 0 ? layout.pageHeight : Double(pager.bounds.height)
         recordSectionPageSample(section: current.section, pageCount: layout.pageCount)
@@ -2002,6 +2055,13 @@ extension ReaderModel: ReaderPagerDelegate {
     }
 
     func pager(_ pager: ReaderPager, tapped m: ReaderMessage) {
+        // 自动翻页: the centre of the page is the pause target, even with tap-to-translate on.
+        if autoPage.mode == .running, m.link == nil, m.mark == nil, m.image == nil,
+           let x = m.x, let y = m.y, let w = m.width, let h = m.height, w > 0, h > 0,
+           x >= w * 0.3, x <= w * 0.7, y >= h * 0.3, y <= h * 0.7 {
+            selection = nil
+            return autoPage.show()
+        }
         if lookup != nil || sentenceTranslation != nil {
             if case .lookUp = WordLookup.tapAction(
                 current: lookup,
@@ -2191,6 +2251,16 @@ extension Notification.Name {
 }
 
 extension BookDetail {
+    /// The last spine section of the chapter holding `section`; the next chapter's first TOC
+    /// entry (if any) marks the end, otherwise the book's last section. Clamped to the book.
+    nonisolated func chapterEndSection(of section: UInt32) -> UInt32 {
+        let count = sections.count
+        guard count > 0 else { return section }
+        let here = min(max(0, section), UInt32(count - 1))
+        let next = toc.map(\.section).filter { $0 > here }.min()
+        return max(here, min(UInt32(count - 1), (next ?? UInt32(count)) - 1))
+    }
+
     /// The chapter a section belongs to, as the table of contents names it.
     nonisolated func chapterTitle(for section: UInt32) -> String? {
         if let item = toc.first(where: { $0.section == section }) ?? toc.last(where: { $0.section < section }) {

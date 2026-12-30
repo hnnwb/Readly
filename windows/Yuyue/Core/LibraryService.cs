@@ -386,6 +386,7 @@ public sealed class DevicePrefs
     public bool UseWarmMica { get; set; } = true;
     public double ReaderLeftPaneWidth { get; set; } = 260.0;
     public double ReaderScrollWidth { get; set; } = 0;
+    public Yuyue.Reader.AutoPageOptions? ReaderAutoPage { get; set; }
     public bool ReaderLeftPaneOpen { get; set; } = false;
     public string ReaderLeftPaneTab { get; set; } = "toc"; // toc | bookmarks | search
     public int MainWindowWidth { get; set; } = WindowPlacementMath.DefaultMainWidthDip;

@@ -24,9 +24,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -50,6 +54,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -88,9 +93,27 @@ fun TypesetSheet(model: ReaderModel, dismiss: () -> Unit) {
     var moreFonts by remember { mutableStateOf(false) }
     /** 调纸 open on this paper (a new one has no id yet). */
     var editing by remember { mutableStateOf<uniffi.yuyue_core.CustomPaper?>(null) }
-    ModalBottomSheet(dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = if (focus) androidx.compose.ui.graphics.Color.Transparent else YY.c.card, scrimColor = androidx.compose.ui.graphics.Color.Transparent, dragHandle = { Box(Modifier.alpha(if (focus) 0f else 1f)) { YYSheetDragHandle() } }) {
+    // Material reads the sheet's own animated offset back as a top inset for the content. The
+    // measured height then follows the offset, so a page that nearly fills the screen makes the
+    // anchors and the size spring chase each other and the sheet 抖动 forever. The offset is
+    // therefore never handed over as an inset: only the sides and the bottom are, and the top
+    // becomes fixed padding inside the drag handle.
+    val insetTop = with(LocalDensity.current) { WindowInsets.safeDrawing.getTop(this).toDp() }
+    ModalBottomSheet(
+        dismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = if (focus) androidx.compose.ui.graphics.Color.Transparent else YY.c.card,
+        scrimColor = androidx.compose.ui.graphics.Color.Transparent,
+        contentWindowInsets = {
+            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+        },
+        dragHandle = {
+            Box(Modifier.fillMaxWidth().padding(top = insetTop).alpha(if (focus) 0f else 1f)) { YYSheetDragHandle() }
+        },
+    ) {
         SyncDialogSystemBars()
-        // 更多, 调纸 and 更多字体 come in from the right and go back to it; the sheet grows or shrinks to them.
+        // 更多, 调纸 and 更多字体 replace the page once the old one has faded out; the sheet
+        // grows or shrinks to them.
         var lastEditing by remember { mutableStateOf(editing) }
         if (editing != null) lastEditing = editing
         val screen = when { spacing -> 4; editing != null -> 2; moreFonts -> 3; more -> 1; else -> 0 }
@@ -98,7 +121,7 @@ fun TypesetSheet(model: ReaderModel, dismiss: () -> Unit) {
         androidx.compose.animation.AnimatedContent(
             screen,
             transitionSpec = {
-                app.yuyue.design.YYMotion.push(targetState > initialState, reduce)
+                app.yuyue.design.YYMotion.sheetPage(reduce)
                     .using(SizeTransform(clip = true) { _, _ -> app.yuyue.design.YYMotion.layout() })
             },
             label = "typeset",

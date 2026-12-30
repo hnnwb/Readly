@@ -297,6 +297,24 @@
                 <!-- 3 槽预加载 WebView2 宿主 -->
                 <Grid x:Name="WebViewSlotHost" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
 
+                <!-- Match the WebView viewport, even with docked side panes or an adjacent book. -->
+                <Grid x:Name="AutoPageOverlay" IsHitTestVisible="False" Visibility="Collapsed">
+                    <Border x:Name="AutoPageGuideLine" VerticalAlignment="Top" Height="1.5">
+                        <Border.RenderTransform>
+                            <CompositeTransform x:Name="AutoGuideTransform" />
+                        </Border.RenderTransform>
+                    </Border>
+                    <Border x:Name="AutoPageProgress" VerticalAlignment="Bottom" Height="2">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="AutoProgressTransform" />
+                        </Border.RenderTransform>
+                    </Border>
+                    <Border x:Name="AutoPageBadge" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                            Margin="0,0,18,34" Padding="9,3" CornerRadius="10" Opacity="0.92">
+                        <TextBlock x:Name="AutoPageSeconds" FontSize="14" AutomationProperties.AutomationId="yy.reader.autoPage.seconds" />
+                    </Border>
+                </Grid>
+
                 <!-- 滚屏模式右缘极细原生交互滚动条（仅上下滚动模式显示：静止隐身，滚动 3px 细线，拖动 8px 暖色长胶囊 + 旁浮章节页码） -->
                 <Grid
                     x:Name="ScrolledEdgeScrubberHost"

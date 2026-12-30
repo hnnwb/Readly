@@ -16,6 +16,7 @@ import * as bubbles from './bubbles';
 import * as summary from './summary';
 import * as continuous from './continuous';
 import { computeVisibleSpans } from './visible';
+import { measureScreen, ScreenSample } from './autopage';
 
 // Kept outside the book so it never changes column flow, annotation offsets or hit testing.
 function showSpacingGuide(edge: string | null | undefined): void {
@@ -706,6 +707,10 @@ const api = {
       return null;
     }
     return foreign.wordAt(x, y || 0);
+  },
+  // Not part of the contract: what a screen holds, for 自动翻页's smart speed (see autopage.ts).
+  autoScreen(columns: number): ScreenSample {
+    return measureScreen(columns === 2 ? 2 : 1);
   },
   // Not part of the contract; handy for the demo, tests and debugging from Web Inspector.
   anchor(): { s: number; offset: number; dy: number | null; page: number } | null {

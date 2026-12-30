@@ -73,6 +73,26 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
     /** Whether this book keeps settings of its own (只用于这本书). */
     var ownSettings by mutableStateOf(false)
         private set
+    internal val autoPage: AutoPage = AutoPage { if (!closed) restoreManualLayout() }
+    private var autoLayout by mutableStateOf<LayoutMode?>(null)
+
+    /** Last section of the chapter being read; 本章结束 stops there, not at the first section. */
+    internal val chapterEndSection: Int
+        get() = detail?.let { chapterEndSection(it.toc, it.sections.size, section) } ?: section
+
+    internal fun beginAutoReading(options: ReadingOptions) {
+        if (isPlaying || isVertical) return
+        if (player?.state == app.yuyue.speech.Player.State.Paused) player.stop()
+        autoLayout = if (options.scroll) LayoutMode.SCROLLED else LayoutMode.PAGINATED
+        autoPage.begin(options)
+        if (pager.mode != effectiveMode) apply(settings)
+    }
+
+    private fun restoreManualLayout() {
+        autoLayout = null
+        if (pager.mode != effectiveMode) apply(settings)
+    }
+
     var chromeShown by mutableStateOf(false)
     /** User tucked the slim listening pill into a corner orb while reading along. */
     var playerTucked by mutableStateOf(false)
@@ -1497,7 +1517,7 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
 
     /** Effective layout mode: vertical writing always uses single-column paginated layout while
      *  keeping the user's saved horizontal `settings.mode` untouched. */
-    val effectiveMode: LayoutMode get() = if (isVertical) LayoutMode.PAGINATED else settings.mode
+    val effectiveMode: LayoutMode get() = if (isVertical) LayoutMode.PAGINATED else autoLayout ?: settings.mode
 
     /** A Chinese book, which 简繁 can be shown for. */
     val isChinese: Boolean get() = detail?.summary?.language?.startsWith("zh") == true
@@ -1592,7 +1612,8 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
 
     private fun apply(s: ReaderSettings) {
         val vertical = resolvesVertical(s.writing, detail)
-        val effMode = if (vertical) LayoutMode.PAGINATED else s.mode
+        val effMode = if (vertical) LayoutMode.PAGINATED else autoLayout ?: s.mode
+        val anchor = if (pager.mode != effMode) pager.here() ?: Position(section.toUInt(), sentence.toUInt()) else null
         pager.fontSize = s.fontSize
         pager.readerInsets = s.insets
         pager.bodyWidth = s.bodyWidth
@@ -1606,8 +1627,9 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         applyImmersive()
         val g = pager.geometry()
         pager.recordGeometry(g)
-        pager.apply(s.script(g, vertical = vertical))
-        if (modeChanged) pager.reload()
+        if (anchor != null) {
+            pager.open(anchor.section.toInt(), Target.Sentence(anchor.sentence.toInt()), forceReload = true)
+        } else pager.apply(s.copy(mode = effMode).script(g, vertical = vertical))
     }
 
     // MARK: Where the reader is
@@ -2104,6 +2126,7 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
     fun close() {
         if (closed) return
         closed = true
+        autoPage.stop()
         wordLookupJob?.cancel()
         noteLookupJob?.cancel()
         selectionContextJob?.cancel()
@@ -2203,6 +2226,7 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
                 barsAway(false)
             }
         }
+        if (section != cur.section || page != cur.page || pageCount != layout.pageCount) autoPage.reset()
         section = cur.section ?: 0
         if (section > furthestSection) furthestSection = section
         page = cur.page
@@ -2237,7 +2261,12 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         sentence = p.sentence.toInt()
     }
 
+    override fun pageTouch(down: Boolean) = autoPage.touch(down)
+
+    override fun pageResizing() = autoPage.reset()
+
     override fun turnedByHand(pager: ReaderPager) {
+        autoPage.reset()
         RestReminderManager.recordActivity()
         pendingCoverageReturn = null
         lastTurn = android.os.SystemClock.elapsedRealtime()
@@ -2321,6 +2350,16 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
             chromeShown = false
             return
         }
+        // Make the centre a reliable pause target even with tap-to-translate or sentence playback.
+        if (autoPage.mode == AutoPage.Mode.Running && m.link == null && m.mark == null && m.image == null) {
+            val x = m.x
+            val y = m.y
+            val width = m.width
+            val height = m.height
+            if (x != null && y != null && width != null && height != null &&
+                x in width * 0.3..width * 0.7 && y in height * 0.3..height * 0.7
+            ) return autoPage.show()
+        }
         m.mark?.let { id -> marks.firstOrNull { it.id == id }?.let { openNote = null; openMark = OpenMark(it, m.x ?: 0.0, m.y ?: 0.0, word = tappedWord); return } }
         m.word?.takeIf { m.link == null }?.let { w ->
             wordLookupJob = library.scope.launch { look(w) }
@@ -2392,6 +2431,7 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
     }
 
     private fun toggleChrome() {
+        if (autoPage.mode == AutoPage.Mode.Running) return autoPage.show()
         chromeShown = !chromeShown
         barsAway = false
     }

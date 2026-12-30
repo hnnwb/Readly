@@ -136,6 +136,25 @@ object YYMotion {
         if (reduce || isEink()) fadeIn(quick()) togetherWith fadeOut(exit())
         else (fadeIn(popover()) + scaleIn(popover(), initialScale = 0.985f)) togetherWith fadeOut(exit())
 
+    /** Changing from one page of the same bottom sheet to another: the leaving page is gone
+     *  before the next one arrives. Sheet pages are transparent over the card, so a crossfade
+     *  (or a push whose pages are see-through) shows the old and the new rows at once for a
+     *  few frames — it reads as doubled, overlapping text. */
+    @Composable
+    fun sheetPage(): ContentTransform = sheetPage(isReduceMotion())
+
+    fun sheetPage(reduce: Boolean): ContentTransform {
+        if (reduce || isEink()) return fadeIn(snap()) togetherWith fadeOut(snap())
+        return ContentTransform(
+            targetContentEnter = fadeIn(
+                tween(YYDuration.Standard, delayMillis = YYDuration.Exit, easing = EaseOut),
+                initialAlpha = 0f,
+            ),
+            initialContentExit = fadeOut(exit()),
+            targetContentZIndex = 0f,
+        )
+    }
+
     /** Telegram / iOS-style full-card parallax spring push/pop (replaces WinUI 1/6 micro-slide). */
     @Composable
     fun push(forward: Boolean): ContentTransform = push(forward, isReduceMotion())

@@ -518,6 +518,9 @@ public sealed class ReaderWebViewHost : IDisposable
             (() => {
                 let lastWheel = 0;
                 if (window.top !== window) return;
+                window.addEventListener('pointerdown', () => { window.__yyWinPointerDown = true; }, true);
+                for (const name of ['pointerup', 'pointercancel', 'blur'])
+                    window.addEventListener(name, () => { window.__yyWinPointerDown = false; }, true);
                 window.addEventListener('wheel', (e) => {
                     if (e.ctrlKey) {
                         e.preventDefault();
@@ -698,13 +701,13 @@ public sealed class ReaderWebViewHost : IDisposable
 
     private const string ClearReaderSelectionScript = "window.yy.clearSelection(); window.yy.setLooking(null, null);";
 
-    public async Task<TurnPageResult> TurnPageAsync(bool forward, bool animated)
+    public async Task<TurnPageResult> TurnPageAsync(bool forward, bool animated, bool silent = false)
     {
         string method = forward ? "nextPage" : "prevPage";
         string animJs = animated ? "true" : "false";
         var result = await CallAsync($@"(() => {{
             if (!window.yy) return null;
-            {ClearReaderSelectionScript}
+            {(silent ? $"if (!({AutoPageWeb.CanTurn})) return null;" : ClearReaderSelectionScript)}
             const ok = window.yy.{method}({animJs});
             if (!ok) return {{ moved: false }};
             const seq = (window.__yyWinTurnSeq = (window.__yyWinTurnSeq || 0) + 1);

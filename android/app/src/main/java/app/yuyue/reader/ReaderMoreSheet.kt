@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,7 +25,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.horizontalScroll
@@ -49,6 +53,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
@@ -152,13 +157,17 @@ fun ReaderMoreSheet(
     val companionIconFg = if (eink) YY.c.t1 else if (dark) Color(0xFFD1C4B2) else Color(0xFF6B5A46)
     val notesNumFg = if (eink) YY.c.t1 else if (dark) Color(0xFFE2E0DA) else Color(0xFF2F3339)
 
+    // Same as the 排版 sheet: the sheet's own offset must not come back as a top inset for the
+    // content, or the measured height follows the offset and the anchors never settle.
+    val insetTop = with(LocalDensity.current) { WindowInsets.safeDrawing.getTop(this).toDp() }
     ModalBottomSheet(
         onDismissRequest = dismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = sheetBg,
         scrimColor = if (eink) Color.Black.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.08f),
         shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
-        dragHandle = { YYSheetDragHandle() },
+        contentWindowInsets = { WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal) },
+        dragHandle = { Box(Modifier.fillMaxWidth().padding(top = insetTop)) { YYSheetDragHandle() } },
     ) {
         SyncDialogSystemBars()
         Column(
@@ -185,7 +194,9 @@ fun ReaderMoreSheet(
         androidx.compose.animation.AnimatedContent(
             targetState = subpageKey to subpageDepth,
             transitionSpec = {
-                (YYMotion.push(targetState.second > initialState.second, reduceSheet)) using
+                // One page at a time: both pages are transparent over the card, so a push would
+                // show the old and the new rows through each other.
+                (YYMotion.sheetPage(reduceSheet)) using
                     androidx.compose.animation.SizeTransform(clip = false)
             },
             label = "readerMoreSubpage",
@@ -557,6 +568,14 @@ fun ReaderMoreSheet(
                             modifier = Modifier.size(12.dp),
                         )
                     }
+                }
+            }
+
+            if (model.supportsAutoPage) {
+                AutoPageEntry(model.autoPage) {
+                    dismiss()
+                    model.chromeShown = false
+                    model.autoPage.show()
                 }
             }
 

@@ -236,6 +236,43 @@ test('touch selectionchange reports selection even if pointerup is suppressed by
   expect(sel.text.length).toBe(4);
 });
 
+for (const pointerType of ['mouse', 'touch']) {
+  test('auto page only skips double-tap detection inside the centre square for ' + pointerType, async ({ page }) => {
+    await page.setViewportSize({ width: 400, height: 800 });
+    await open(page, 'pride/s/4.html');
+    await clearMessages(page);
+    const events = await page.evaluate((pointerType) => {
+      window.yy.setLookup(true, true);
+      const root = document.documentElement;
+      // Keep the sentence target fixed while probing the exact viewport boundaries.
+      const target = document.querySelector('.s[data-s]')!;
+      function tap(clientX: number, clientY: number) {
+        for (const type of ['pointerdown', 'pointerup']) {
+          target.dispatchEvent(new PointerEvent(type, { clientX, clientY, pointerType, pointerId: 1, isPrimary: true, bubbles: true }));
+        }
+      }
+      root.toggleAttribute('data-yy-auto-page', true);
+      tap(120, 240);
+      tap(280, 560);
+      for (const [x, y] of [[119, 400], [281, 400], [200, 239], [200, 561]]) {
+        tap(x, y);
+        tap(x, y);
+      }
+      root.removeAttribute('data-yy-auto-page');
+      tap(200, 400);
+      tap(200, 400);
+      // Inspect the bridge synchronously, before a timer could possibly deliver a tap.
+      return (window as any).__yy.filter((m: any) => m.type === 'tap' || m.type === 'doubleTap')
+        .map((m: any) => [m.type, m.x, m.y]);
+    }, pointerType);
+    expect(events).toEqual([
+      ['tap', 120, 240], ['tap', 280, 560],
+      ['doubleTap', 119, 400], ['doubleTap', 281, 400], ['doubleTap', 200, 239], ['doubleTap', 200, 561],
+      ['doubleTap', 200, 400],
+    ]);
+  });
+}
+
 test('stepMode fires mouse sentence taps immediately without waiting out double-click delay', async ({ page }) => {
   await open(page, 'beiying/s/0.html');
   const p = await pointOfSentence(page, 2);

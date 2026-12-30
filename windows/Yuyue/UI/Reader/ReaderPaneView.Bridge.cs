@@ -67,7 +67,7 @@ public sealed partial class ReaderPaneView
         };
 
     private LayoutMode EffectiveLayoutMode =>
-        IsVertical ? LayoutMode.Paginated : (_settings?.Mode ?? LayoutMode.Paginated);
+        IsVertical ? LayoutMode.Paginated : (_autoLayout ?? _settings?.Mode ?? LayoutMode.Paginated);
 
     private bool IsPageTurnReducedMotion =>
         YYMotion.IsReducedMotion(_library.Prefs.GlobalEinkMode) || _library.Prefs.EffectivePageTurnStyle() == PageTurnStyle.None;
@@ -131,6 +131,7 @@ public sealed partial class ReaderPaneView
 
     private void LoadSection(uint section, bool forceReload = false, int? continuousCarry = null, bool syncAudio = false, bool keepPageTurnOverlay = false)
     {
+        ResetAutoPage();
         if (forceReload)
         {
             Interlocked.Increment(ref _textRevisionEpoch);
@@ -279,6 +280,8 @@ public sealed partial class ReaderPaneView
     {
         _pageTurnOverlay.InvalidateSnapshots();
         if (!_pager.IsInitialized) return;
+        // The pager also reuses the last payload for new and preloaded sections.
+        if (_autoLayout is not null) { PushSettingsToReader(save: false); return; }
         var g = BuildGeometry();
         _ = _pager.ApplySettingsAllAsync(new
         {
@@ -295,6 +298,8 @@ public sealed partial class ReaderPaneView
 
     private Task PushSettingsToReaderAsync(bool save)
     {
+        if (IsVertical) _autoPage.Stop();
+        ResetAutoPage();
         if (save)
         {
             if (_ownSettings) _library.SetBookReaderSettings(_bookId, _settings);
@@ -699,6 +704,7 @@ public sealed partial class ReaderPaneView
             {
                 case "ready":
                 case "layout":
+                    ResetAutoPage();
                     _layout = new SectionLayout(msg.PageCount ?? 1, msg.SentencePages, msg.PageFirstSentence, msg.PageWidth ?? 0, msg.PageHeight ?? 0);
                     RecordSectionPageSample(_currentSection, _layout.PageCount, _layout.PageWidth, _layout.PageHeight);
                     _livePageTracker.Reset();
@@ -847,6 +853,7 @@ public sealed partial class ReaderPaneView
                             break;
                     }
 
+                    if (_currentPage != settledPage) ResetAutoPage();
                     _currentPage = settledPage;
                     _currentSentence = _layout?.FirstSentenceOn(_currentPage) ?? _currentSentence;
                     RecordRestReminderActivity();
@@ -879,6 +886,7 @@ public sealed partial class ReaderPaneView
                             : livePg;
                         if (_livePageTracker.ShouldAcceptLivePage(clamped, msg.Seq ?? 0) && clamped != _currentPage)
                         {
+                            ResetAutoPage();
                             _currentPage = clamped;
                             _currentSentence = _layout?.FirstSentenceOn(_currentPage) ?? _currentSentence;
                             RecordRestReminderActivity();
@@ -931,7 +939,7 @@ public sealed partial class ReaderPaneView
                     UpdateHeaderAndStatus();
                     if (_leftPaneOpen && _leftPaneTab == "toc") UpdateTocCurrentHighlight();
                     SaveCurrentProgress();
-                    if (EffectiveLayoutMode == LayoutMode.Scrolled
+                    if (EffectiveLayoutMode == LayoutMode.Scrolled && _autoPage.Mode == AutoPageMode.Off
                         && _library.NextSection(_bookId, _currentSection) is null
                         && _currentSentences.Count > 0
                         && _currentSentence >= Math.Max(0, _currentSentences.Count - 2))
@@ -950,6 +958,7 @@ public sealed partial class ReaderPaneView
                 case "selection":
                     if (msg.Start is not null && msg.End is not null && !string.IsNullOrWhiteSpace(msg.Text) && msg.Rect is not null)
                     {
+                        PauseAutoPage();
                         string trimmedText = msg.Text.Trim();
                         var selStart = new TextPoint((uint)Math.Max(0, msg.Start.S), (uint)Math.Max(0, msg.Start.O));
                         var selEnd = new TextPoint((uint)Math.Max(0, msg.End.S), (uint)Math.Max(0, msg.End.O));
@@ -1080,6 +1089,11 @@ public sealed partial class ReaderPaneView
 
                 case "tap":
                 {
+                    if (_autoPage.ShouldPauseForTap(msg))
+                    {
+                        ShowMoreCard(showingAutoPage: true);
+                        break;
+                    }
                     ReaderRect? tapRect = msg.Rect ?? (msg.X is double rx && msg.Y is double ry
                         ? new ReaderRect { X = rx - 20, Y = ry - 10, Width = 40, Height = 20 }
                         : null);
@@ -1186,6 +1200,11 @@ public sealed partial class ReaderPaneView
                     uint? target = backward ? _library.PreviousSection(_bookId, _currentSection) : _library.NextSection(_bookId, _currentSection);
                     if (target is uint chapter)
                     {
+                        if (!backward && _autoPage.Mode == AutoPageMode.Running && IsAutoChapterBoundary(chapter))
+                        {
+                            _autoPage.Stop();
+                            break;
+                        }
                         _pendingTocTarget = null;
                         _pendingJumpSentence = null;
                         _pendingEndOfSection = backward;
@@ -1449,6 +1468,7 @@ public sealed partial class ReaderPaneView
 
     private async Task JumpToPageAsync(int page)
     {
+        ResetAutoPage();
         _pendingCoverageReturn = null;
         if (!_pager.IsInitialized || _disposed) return;
         ++_pageTurnToken;
@@ -1471,6 +1491,7 @@ public sealed partial class ReaderPaneView
     private void ApplyImmediatePageTurn(TurnPageResult turn)
     {
         if (!turn.Moved) return;
+        ResetAutoPage();
 
         if (EffectiveLayoutMode == LayoutMode.Scrolled)
         {
@@ -1506,13 +1527,15 @@ public sealed partial class ReaderPaneView
 
     private Task PrevPageOrSectionAsync() => TurnPageOrSectionAsync(forward: false);
 
-    private async Task TurnPageOrSectionAsync(bool forward)
+    private async Task TurnPageOrSectionAsync(bool forward, bool silent = false)
     {
         _pendingCoverageReturn = null;
         if (_disposed || !_pager.CurrentIsReady || _pager.CurrentSection != _currentSection) return;
+        if (!silent) ResetAutoPage();
+        long generation = _autoPage.Generation;
         long navigation = _sectionNavigation;
         var host = _pager.Current;
-        DismissOverlays(clearReaderSelection: false);
+        if (!silent) DismissOverlays(clearReaderSelection: false);
         bool readingAloud = _audio.IsPlaying;
         if (readingAloud)
         {
@@ -1524,7 +1547,7 @@ public sealed partial class ReaderPaneView
         bool verticalAnimated = IsVertical
             && !_library.Prefs.GlobalEinkMode
             && turnStyle != PageTurnStyle.None;
-        bool useOverlay = EffectiveLayoutMode == LayoutMode.Paginated
+        bool useOverlay = !silent && EffectiveLayoutMode == LayoutMode.Paginated
             && !_library.Prefs.GlobalEinkMode
             && (verticalAnimated || turnStyle is PageTurnStyle.Cover or PageTurnStyle.Curl);
         if (useOverlay)
@@ -1536,13 +1559,21 @@ public sealed partial class ReaderPaneView
 
         ++_pageTurnToken;
         _pageTurnOverlay.Cancel();
-        var turn = await host.TurnPageAsync(forward, animated: !IsPageTurnReducedMotion && !IsVertical);
+        if (silent && _layout is not null && _currentPage + 1 >= _layout.PageCount)
+        {
+            if (!_autoLastSection && await host.CallAsync(AutoPageWeb.CanTurn) == "true" && CanRunAutoPage(generation))
+                MoveToNextSection();
+            return;
+        }
+        var turn = await host.TurnPageAsync(forward, animated: !silent && !IsPageTurnReducedMotion && !IsVertical, silent: silent);
         if (_disposed || navigation != _sectionNavigation || host != _pager.Current) return;
+        if (silent && !_autoPage.IsCurrent(generation)) return;
         if (turn.Moved)
         {
             ApplyImmediatePageTurn(turn);
-            _library.PageTurnSounds.PlayManualTurn(isReadingAloud: readingAloud);
+            if (!silent) _library.PageTurnSounds.PlayManualTurn(isReadingAloud: readingAloud);
         }
+        else if (silent) PauseAutoPage(); // A missing/blocked WebView reply is not a section boundary.
         else if (forward)
         {
             if (_library.NextSection(_bookId, _currentSection) is not null)

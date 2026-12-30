@@ -288,6 +288,7 @@ fun ReaderScreen(library: Library, bookID: String, close: () -> Unit) {
                     )
                 }
                 androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> {
+                    model.autoPage.pause()
                     RestReminderManager.setForeground(false)
                     model.pager.onHostPause()
                 }
@@ -304,6 +305,7 @@ fun ReaderScreen(library: Library, bookID: String, close: () -> Unit) {
         }
         lifecycle.addObserver(observer)
         onDispose {
+            model.autoPage.stop()
             lifecycle.removeObserver(observer)
             RestReminderManager.endSession(restSessionId)
         }
@@ -437,6 +439,7 @@ fun ReaderScreen(library: Library, bookID: String, close: () -> Unit) {
             // loop between Chromium's hardware layer and Haze's GraphicsLayer recording.
             Box(Modifier.fillMaxSize().padding(start = stepStartPad, end = stepEndPad)) {
                 AndroidView({ model.pager.also { (it.parent as? android.view.ViewGroup)?.removeView(it) } }, Modifier.fillMaxSize())
+                AutoReadingOverlay(model)
                 PageTapHint(model, paper, blocked = chromeBusy || popupOpen)
             }
             if (model.effectiveMode == uniffi.yuyue_core.LayoutMode.SCROLLED && !model.isPodcast && !model.searchShown && !popupOpen) {
@@ -533,6 +536,7 @@ fun ReaderScreen(library: Library, bookID: String, close: () -> Unit) {
             if (!companionSettings && !translateSettings) companionVersion++
         }
 
+        AutoPageControls(model, chromeBusy || companionSettings || translateSettings)
         if (moreShown) {
             ReaderMoreSheet(
                 model = model,

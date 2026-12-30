@@ -60,6 +60,8 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
         fun moved(pager: ReaderPager)
         /** The reader started turning pages themselves. */
         fun turnedByHand(pager: ReaderPager)
+        fun pageTouch(down: Boolean) {}
+        fun pageResizing() {}
         fun tapped(m: ReaderMessage)
         fun inkReached(page: Int)
         fun selected(m: ReaderMessage)
@@ -865,7 +867,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
     }
 
     private fun makePage(): SectionPage {
-        val p = spare.removeLastOrNull() ?: SectionPage(context, core, bookID, ::geometry, ::received).also {
+        val p = spare.removeLastOrNull() ?: SectionPage(context, core, bookID, ::geometry, { mode }, ::received).also {
             it.setBackground(background)
             it.onLoadFailed = { failed, message ->
                 if (failed === current) {
@@ -1109,7 +1111,56 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
         }
         pendingTurn = 0
         listener?.turnedByHand(this)
-        pendingManualSound = true
+        turnPaginated(forward, target, manual = true)
+    }
+
+    internal val autoScrollReady: Boolean get() = !closed && !continuousSwitching && !verticalTransitioning &&
+        current?.isReady == true && loadingCurtain.visibility != View.VISIBLE && mode == LayoutMode.SCROLLED
+
+    internal fun atScrollEnd(): AutoStep {
+        if (continuousSwitching) return AutoStep.Waiting
+        val cur = current ?: return AutoStep.Waiting
+        val section = cur.section ?: return AutoStep.Waiting
+        if (nextSlot == null) {
+            val next = runCatching { core.nextSection(bookID, section.toUInt(), false) }
+                .getOrElse { return AutoStep.Blocked } ?: return AutoStep.End
+            nextSectionCache[section] = next.toInt()
+            loadNeighbours()
+        }
+        if (nextSlot?.isReady != true) return AutoStep.Waiting
+        handleContinuousEdge(true, 0)
+        return AutoStep.Ready
+    }
+
+    internal fun autoStep(section: Int, page: Int): AutoStep {
+        val cur = current ?: return AutoStep.Waiting
+        if (closed || !isShown || !hasWindowFocus() || isReadingAloud || isSelecting ||
+            mode != LayoutMode.PAGINATED || isVertical || pendingTurn != 0 ||
+            dragging || pulling || verticalTransitioning || cur.section != section || cur.page != page
+        ) return AutoStep.Blocked
+        if (!cur.isReady || loadingCurtain.visibility == View.VISIBLE || instantHoldActive ||
+            coverActive || curlActive || animator != null
+        ) return AutoStep.Waiting
+        val count = cur.layout?.pageCount ?: return AutoStep.Waiting
+        if (count <= 0) return AutoStep.Waiting
+        if (page + 1 < count || nextSlot?.isReady == true) return AutoStep.Ready
+        if (nextSlot == null) {
+            // next() also returns null for a Core error. Only stop on a confirmed end.
+            val next = runCatching { core.nextSection(bookID, section.toUInt(), false) }
+                .getOrElse { return AutoStep.Blocked } ?: return AutoStep.End
+            nextSectionCache[section] = next.toInt()
+            loadNeighbours()
+        }
+        return AutoStep.Waiting
+    }
+
+    internal fun advanceSilently() {
+        val cur = current ?: return
+        turnPaginated(true, cur.page + 1, manual = false)
+    }
+
+    private fun turnPaginated(forward: Boolean, target: Int, manual: Boolean) {
+        pendingManualSound = manual
         if (useCoverOverlay && beginCover(forward)) {
             settleCover(commit = true, initialVelocity = 0f)
             return
@@ -1976,6 +2027,10 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> listener?.pageTouch(true)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> listener?.pageTouch(false)
+        }
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 cancelFallbackTap()
@@ -3245,6 +3300,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
      *  never leaves horizontal swiping or WebView touches stuck after unlock. */
     private fun resetTransientInteraction() {
         if (closed) return
+        listener?.pageTouch(false)
         val hadActiveDrag = dragging || pulling
         endTouchTracking()
         pendingManualSound = false
@@ -3366,6 +3422,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (closed || w <= 0 || h <= 0) return
+        if (oldw > 0 && oldh > 0) listener?.pageResizing()
         cancelInstantHold()
         cancelCover()
         cancelCurl()

@@ -60,6 +60,13 @@ Yuyue spans Rust (`core/`), TypeScript WebView (`reader/`), Apple SwiftUI/AppKit
 - Whenever renaming a user-visible control or flipping a default setting, grep `e2e/tests/` and native test suites and update them together.
 - Seen 2× (2026-12-16, 2026-12-21).
 
+**Never feed a `ModalBottomSheet`'s own offset back to its content as a top inset.**
+- Material 3 applies `consumeWindowInsets(WindowInsets(top = sheetState.offset))` to the sheet surface and then `windowInsetsPadding(contentWindowInsets())` inside it, so the top padding is `statusBar − offset`. When a sheet page is nearly as tall as the window (例如「排版 → 更多」的 12 行设置), the measured height follows the offset, the `draggableAnchors` `Expanded` anchor moves with the size, and the anchored-draggable spring plus `SizeTransform` re-target each frame: the whole sheet (拖动条、标题、正文一起) 以 ~15 Hz 在两行之间抖动，松手也不停。
+- Evidence (2026-12-29, vivo X Fold3 Pro 录屏): `Typeset.kt` 与上游 `1985cebd` 逐字节相同，所以这是原生 Material3 交互缺陷，不是某个提交引入的。
+- Fix: pass `contentWindowInsets = { WindowInsets.safeDrawing.only(Horizontal + Bottom) }` and put the status-bar height into the drag-handle slot as **static** padding (`WindowInsets.safeDrawing.getTop(density)` read *outside* the sheet). Bottom-anchored sheets keep the same visual position because the card grows upwards by exactly the padding, and the content height no longer depends on the offset.
+- 同理，透明背景的 sheet 子页不要用 `YYMotion.push` 互切（两页行会隔着对方的空隙同时可见）；用 `YYMotion.sheetPage()` 先淡出再淡入。
+- Seen 1× (2026-12-29)。
+
 ---
 
 ## Testing, E2E & Verification

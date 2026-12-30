@@ -494,6 +494,36 @@ features:
           - rust:yuyue-core/src/pagination.rs::calibrates_smoothly_and_stays_stable_when_visiting_short_chapters
           - windows:Yuyue.Tests/ReaderProgressNavigationTests.cs::EstimatedPagesReturnDirectionAndChapterNumber_RemainConsistent
 
+  - id: reading.silent_auto_page
+    title: 正文静默自动翻页、连续滚动、智能调速、导读与定时停止
+    owner_layer: native
+    testing_ref: 一.12
+    platforms:
+      mac:
+        status: done
+        tests:
+          - apple:YuyueSnapshotTests/AutoPageTests.swift::testSmartPacingReadsTheScreen
+          - apple:YuyueSnapshotTests/AutoPageTests.swift::testTouchPauseStopAndRestartInvalidateTheCycle
+      ios:
+        status: done
+        tests:
+          - apple:YuyueSnapshotTests/AutoPageTests.swift::testFixedPacingUsesTenths
+          - apple:YuyueSnapshotTests/AutoPageTests.swift::testResetOnlyRestartsARunningSession
+      android:
+        status: done
+        tests:
+          - android:app/src/test/java/app/yuyue/reader/AutoPageTest.kt::eachLandingGetsOneFullInterval
+          - android:app/src/test/java/app/yuyue/reader/AutoPageTest.kt::slowNeighbourAdvancesOnceAndEndStops
+          - android:app/src/test/java/app/yuyue/reader/AutoReadingTest.kt::visibleUnitsAndImagesSetDuration
+          - android:app/src/test/java/app/yuyue/reader/AutoReadingTest.kt::resizeResetsOnlyARunningSession
+      windows:
+        status: done
+        tests:
+          - windows:Yuyue.Tests/AutoPageTests.cs::SmartPacingUsesVisibleUnitsAndImages
+          - windows:Yuyue.Tests/AutoPageTests.cs::ChapterEndUsesNextDistinctTocSectionAndClampsToBook
+          - windows:Yuyue.Tests/AutoPageTests.cs::LandingAndPauseInvalidatePendingTurnsWithoutRestartingTheTimer
+          - windows:Yuyue.Tests/AutoPageTests.cs::CentreTapPausesOverWordsButPreservesInteractiveTargets
+
   # ==================== 二、听书与声音 ====================
   - id: listening.tts_and_ink
     title: 朗读、墨线逐句推进与自动翻页

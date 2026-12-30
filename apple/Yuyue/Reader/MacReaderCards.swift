@@ -109,13 +109,23 @@ struct TypesetCard: View {
     }
 
     @ViewBuilder private var settings: some View {
+        // One page at a time: the old page has faded out before the new one fades in (see
+        // `YYMotion.sheetPage`). A plain cross-fade showed both pages' rows at once, because
+        // the pages are transparent over the card. Heights still follow the layout spring.
         if let editing {
             PaperEditor(model: model, draft: editing) { saved in
                 self.editing = nil
                 if let saved { choose(saved) }
             }
             .id(editing.id)
-        } else if more { moreSettings } else if all { allPapers } else { main }
+            .transition(YYMotion.sheetPage)
+        } else if more {
+            moreSettings.transition(YYMotion.sheetPage)
+        } else if all {
+            allPapers.transition(YYMotion.sheetPage)
+        } else {
+            main.transition(YYMotion.sheetPage)
+        }
     }
 
     private var main: some View {

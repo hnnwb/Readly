@@ -1,6 +1,7 @@
 using Microsoft.UI;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Yuyue.Core;
@@ -44,18 +45,24 @@ public sealed partial class ReaderPaneView
     // ---------- 更多 card ----------
     private void MoreBtn_Click(object sender, RoutedEventArgs e) => ShowMoreCard();
 
-    private void ShowMoreCard()
+    private void ShowMoreCard(bool showingAutoPage = false)
     {
+        PauseAutoPage();
         var host = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
         bool showingTimer = false;
         string timerTab = "rest";
+        AutoPageOptions? startAfterClose = null;
 
         void RebuildMore()
         {
             double prevY = (host.Content as ScrollViewer)?.VerticalOffset ?? 0;
             bool dark = CurrentPaperChrome?.IsDark ?? ThemeHelper.IsDark(_library.Prefs.ToElementTheme());
             var p = ThemeHelper.Palette(dark);
-            ScrollViewer nextScroller = showingTimer
+            ScrollViewer nextScroller = showingAutoPage
+                ? BuildAutoPagePanel(
+                    onBack: () => { showingAutoPage = false; RebuildMore(); },
+                    onStart: options => { startAfterClose = options; _moreFlyout?.Hide(); })
+                : showingTimer
                 ? BuildUnifiedTimerPanel(
                     timerTab,
                     onTabChanged: next => { timerTab = next; RebuildMore(); },
@@ -65,7 +72,8 @@ public sealed partial class ReaderPaneView
                 : BuildMoreCardContent(
                     () => _moreFlyout?.Hide(),
                     RebuildMore,
-                    openTimer: () => { showingTimer = true; timerTab = "rest"; RebuildMore(); });
+                    openTimer: () => { showingTimer = true; timerTab = "rest"; RebuildMore(); },
+                    openAutoPage: () => { showingAutoPage = true; RebuildMore(); });
             host.RequestedTheme = dark ? ElementTheme.Dark : ElementTheme.Light;
             host.Content = nextScroller;
             if (VisualTreeHelper.GetParent(host) is FlyoutPresenter fp)
@@ -74,7 +82,7 @@ public sealed partial class ReaderPaneView
                 fp.Background = ThemeHelper.Brush(p.Card);
                 fp.BorderBrush = ThemeHelper.Brush(p.Line);
             }
-            if (!showingTimer && prevY > 0.5)
+            if (!showingTimer && !showingAutoPage && prevY > 0.5)
             {
                 nextScroller.Loaded += (_, _) =>
                 {
@@ -90,10 +98,22 @@ public sealed partial class ReaderPaneView
             FlyoutPresenterStyle = (Style)Application.Current.Resources["YYFloatFlyoutPresenterStyle"],
             Content = host,
         };
-        _moreFlyout.ShowAt(MoreBtn);
+        _moreFlyout.Closed += (sender, _) =>
+        {
+            if (!ReferenceEquals(sender, _moreFlyout)) return;
+            _moreFlyout = null;
+            if (startAfterClose is { } options)
+                DispatcherQueue.TryEnqueue(() => BeginAutoPage(options));
+        };
+        if (_isFullScreen && showingAutoPage)
+            _moreFlyout.ShowAt(BookStage, new Microsoft.UI.Xaml.Controls.Primitives.FlyoutShowOptions
+            {
+                Position = new Windows.Foundation.Point(BookStage.ActualWidth / 2, BookStage.ActualHeight / 2),
+            });
+        else _moreFlyout.ShowAt(MoreBtn);
     }
 
-    private ScrollViewer BuildMoreCardContent(Action closeFlyout, Action? refreshCard = null, Action? openTimer = null)
+    private ScrollViewer BuildMoreCardContent(Action closeFlyout, Action? refreshCard = null, Action? openTimer = null, Action? openAutoPage = null)
     {
         bool dark = CurrentPaperChrome?.IsDark ?? ThemeHelper.IsDark(_library.Prefs.ToElementTheme());
         var p = ThemeHelper.Palette(dark);
@@ -138,7 +158,7 @@ public sealed partial class ReaderPaneView
             return g;
         }
 
-        Button ActionRow(string icon, string title, string? hint, Action onClick)
+        Button ActionRow(string icon, string title, string? hint, Action onClick, bool close = true)
         {
             var g = new Grid { ColumnSpacing = 8 };
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
@@ -167,7 +187,7 @@ public sealed partial class ReaderPaneView
                 UseSystemFocusVisuals = false,
                 Content = g,
             };
-            b.Click += (_, _) => { closeFlyout(); onClick(); };
+            b.Click += (_, _) => { if (close) closeFlyout(); onClick(); };
             return b;
         }
 
@@ -282,6 +302,13 @@ public sealed partial class ReaderPaneView
         }
 
         // Section 2: Mid-reading controls (one-time preferences live in 设置 › 阅读)
+        if (SupportsAutoPage && openAutoPage is not null)
+        {
+            var entry = ActionRow("book-open", "自动翻页", _autoPage.Mode == AutoPageMode.Paused ? L10n.T("已暂停") + "  ›" : "›",
+                openAutoPage, close: false);
+            AutomationProperties.SetAutomationId(entry, "yy.reader.autoPage");
+            root.Children.Add(entry);
+        }
         if (openTimer is not null)
         {
             var tc = ThemeHelper.TintColors(_library.Prefs.Tint, dark);

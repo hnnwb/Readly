@@ -707,6 +707,12 @@ final class ReaderPager: PlatformView {
         switch m.type {
         case .ready, .layout:
             if m.type == .ready {
+                // Newly loaded sections (including preloaded neighbours) start with the book's
+                // saved mode. Apply the session layout before positioning the section.
+                if autoOwner?.autoPage.options != nil {
+                    page.call("yy.applySettings(s)", ["s": layoutSettings(for: geometry())])
+                    sendAutoPageMode(to: page)
+                }
                 let uiTag = AppLanguage.running == .en ? "en" : AppLanguage.running == .zhHant ? "zh-Hant" : "zh"
                 page.call("yy.setUi(u)", ["u": uiTag])
                 sendStepMode(to: page)
@@ -976,7 +982,7 @@ final class ReaderPager: PlatformView {
     }
 
     /// Turns one page; at a section's first or last page, into the neighbouring section.
-    func turn(forward: Bool) {
+    func turn(forward: Bool, silent: Bool = false) {
         guard let current, let layout = current.layout else { return }
         let animated = !reduceMotion
         #if os(iOS)
@@ -997,7 +1003,7 @@ final class ReaderPager: PlatformView {
                     if target >= 0 && target < layout.pageCount {
                         pendingTurn = 0
                         turn(to: target, animated: false)
-                        playManualTurnSound()
+                        if !silent { playManualTurnSound() }
                         return
                     }
                 } else {
@@ -1045,7 +1051,7 @@ final class ReaderPager: PlatformView {
             if target >= 0 && target < layout.pageCount {
                 pendingTurn = 0
                 turn(to: target, animated: animated)
-                playManualTurnSound()
+                if !silent { playManualTurnSound() }
                 return
             }
         }
@@ -1062,7 +1068,7 @@ final class ReaderPager: PlatformView {
         }
         pendingTurn = 0
         move(toSlot: j, animated: animated, snapEdge: true)
-        if mode == .paginated { playManualTurnSound() }
+        if !silent { playManualTurnSound() }
         #else
         let generation = current.generation
         let wantCover = mode == .paginated && pageTurn == .cover && !reduceMotion
@@ -1086,7 +1092,7 @@ final class ReaderPager: PlatformView {
                     applyMacVerticalSlideTransition(forward: forward)
                 }
                 current.page = min(landed, layout.pageCount - 1)
-                playManualTurnSound()
+                if !silent { playManualTurnSound() }
                 moved()
                 return
             }
@@ -1103,7 +1109,7 @@ final class ReaderPager: PlatformView {
                 applyMacVerticalSlideTransition(forward: forward)
             }
             move(toSlot: j, animated: jsAnimate, snapEdge: true)
-            if mode == .paginated { playManualTurnSound() }
+            if !silent { playManualTurnSound() }
         }
         #endif
     }
@@ -1767,15 +1773,17 @@ final class ReaderPager: PlatformView {
                 self?.onGeometryChanged?(cols, margin)
             }
         }
-        let all = settings.merging(Self.settings(for: g)) { $1 }
+        // The pager's effective mode can temporarily differ from ReaderSettings.mode.
+        let all = settings.merging(layoutSettings(for: g)) { $1 }
         for page in slots {
             page.call("yy.applySettings(s)", ["s": all])
-            if mode == .scrolled { syncContinuousNeighbors(for: page) }
+            if mode == .scrolled, page === current { syncContinuousNeighbors(for: page) }
         }
     }
 
-    private static func settings(for g: PageGeometry) -> [String: Any] {
-        ["margin": g.margin, "marginShift": g.marginShift, "top": g.top, "bottom": g.bottom, "cols": Int(g.columns),
+    private func layoutSettings(for g: PageGeometry) -> [String: Any] {
+        ["mode": mode == .scrolled ? "scrolled" : "paginated",
+         "margin": g.margin, "marginShift": g.marginShift, "top": g.top, "bottom": g.bottom, "cols": Int(g.columns),
          "paging": g.paging == .native ? "native" : "snap", "motion": g.reducedMotion ? "reduced" : "full",
          "eink": EInk.on, "einkGray": EInk.grayscaleImages]
     }
@@ -4036,5 +4044,176 @@ extension ReaderPager {
             version: curlSnapshotVersion
         )
         return curlSnapshotCache[key]
+    }
+}
+
+// MARK: - 自动翻页 (auto page turn)
+
+extension SectionPage {
+    /// The reader rejects taps if the document moved more than 4 CSS pixels during the press.
+    /// Hold only our own scroll writes. WebKit still handles selection, links, lookup and swipes.
+    func watchAutoScrollInput() -> () -> Void {
+        let id = UUID().uuidString
+        call("""
+            (() => {
+                window.__yyAutoScrollInput?.stop();
+                const controller = new AbortController();
+                const options = { capture: true, passive: true, signal: controller.signal };
+                let resumeAt = 0;
+                const release = () => { resumeAt = performance.now() + delay; };
+                window.addEventListener('pointerdown', () => { resumeAt = Infinity; }, options);
+                for (const event of ['pointerup', 'pointercancel', 'dragend', 'blur', 'wheel']) {
+                    window.addEventListener(event, release, options);
+                }
+                window.__yyAutoScrollInput = {
+                    id,
+                    held: () => performance.now() < resumeAt || window.getSelection()?.isCollapsed === false,
+                    stop() { controller.abort(); delete window.__yyAutoScrollInput; }
+                };
+            })()
+            """, ["id": id, "delay": AutoPage.scrollResumeDelayMS])
+        // A replacement SwiftUI task may already be driving the same document.
+        return { [weak self] in
+            self?.call("if (window.__yyAutoScrollInput?.id === id) window.__yyAutoScrollInput.stop()", ["id": id])
+        }
+    }
+}
+
+extension ReaderPager {
+    /// The model that owns this pager, when it is the reader's delegate.
+    var autoOwner: ReaderModel? { delegate as? ReaderModel }
+
+    /// Include preloaded neighbours so the first click after crossing a chapter uses the same rules.
+    func syncAutoPageMode() {
+        slots.forEach(sendAutoPageMode)
+    }
+
+    private func sendAutoPageMode(to page: SectionPage) {
+        page.call("document.documentElement.toggleAttribute('data-yy-auto-page', running)",
+                  ["running": autoOwner?.autoPage.mode == .running])
+    }
+
+    /// What the current page is showing, measured in the page itself (counts and fractions only).
+    func autoScreen(columns: Int) async -> AutoPageSample? {
+        guard let cur = current, cur.isReady else { return nil }
+        let generation = cur.generation
+        guard let raw = await cur.ask("yy.autoScreen(c)", ["c": columns]) as? [String: Any],
+              cur === current, cur.generation == generation else { return nil }
+        let units = (raw["units"] as? NSNumber)?.intValue ?? 0
+        let images = (raw["images"] as? NSNumber)?.intValue ?? 0
+        let bottom = (raw["bottom"] as? NSNumber)?.doubleValue ?? 1_000_000
+        var lines: [AutoPageLine] = []
+        if let rows = raw["lines"] as? [[Any]] {
+            for row in rows where row.count >= 3 {
+                let l = (row[0] as? NSNumber)?.doubleValue ?? 0
+                let r = (row[1] as? NSNumber)?.doubleValue ?? 0
+                let y = (row[2] as? NSNumber)?.doubleValue ?? 0
+                lines.append(AutoPageLine(left: l, right: r, bottom: min(1, max(0, y))))
+            }
+        }
+        return AutoPageSample(units: units, images: images, chapterBottom: bottom, lines: lines)
+    }
+
+    /// True when the continuous scroll view is settled enough to drive.
+    var autoScrollReady: Bool {
+        mode == .scrolled && !continuousSwitching && !verticalTransitioning && !isReadingAloud && current?.isReady == true
+    }
+
+    /// Waits until the current page is laid out (and, for scrolling, ready to be scrolled).
+    func autoWaitReady(scroll: Bool, timeout: Duration) async -> Bool {
+        let deadline = ContinuousClock.now + timeout
+        while ContinuousClock.now < deadline {
+            if let cur = current, cur.isReady, !cur.settling, webViewWindowVisible,
+               mode == (scroll ? .scrolled : .paginated),
+               !scroll || autoScrollReady {
+                return true
+            }
+            if Task.isCancelled { return false }
+            try? await Task.sleep(for: .milliseconds(60))
+        }
+        return false
+    }
+
+    private var webViewWindowVisible: Bool {
+        guard let webView = current?.webView else { return false }
+        #if os(iOS)
+        return webView.window != nil && !webView.isHidden && webView.alpha > 0.01
+        #else
+        return webView.window != nil && !webView.isHidden && webView.alphaValue > 0.01
+        #endif
+    }
+
+    /// One auto turn: silent, and only when the current page is settled.
+    func autoStep(section: UInt32?, page: Int) async -> AutoPageStep {
+        #if os(iOS)
+        let gestureBusy = holding || coverActive || curlActive
+        #else
+        let gestureBusy = false
+        #endif
+        guard let cur = current, let sec = cur.section, sec == section, cur.page == page,
+              mode == .paginated, !isVertical, !isReadingAloud, !gestureBusy, pendingTurn == 0
+        else { return .blocked }
+        guard cur.isReady else { return .waiting }
+        guard let layout = cur.layout, layout.pageCount > 0 else { return .waiting }
+        if page + 1 < layout.pageCount { return .ready }
+        guard let i = slots.firstIndex(where: { $0 === cur }) else { return .blocked }
+        let j = i + 1
+        guard slots.indices.contains(j) else { return .end }
+        return slots[j].isReady ? .ready : .waiting
+    }
+
+    /// Turns one page forward without sound or haptics. The landing resets the countdown through
+    /// `pagerMoved` → `autoPage.reset()`.
+    func autoTurnForward() async {
+        guard mode == .paginated, !isVertical, let cur = current else { return }
+        let before = (cur.section, cur.page)
+        turn(forward: true, silent: true)
+        // macOS turns asynchronously; wait for the landing so the caller sees a settled page.
+        for _ in 0..<60 {
+            let now = (current?.section, current?.page)
+            if now != before { return }
+            try? await Task.sleep(for: .milliseconds(50))
+            if Task.isCancelled { return }
+        }
+    }
+
+    /// Measure the viewport and input together so a hold at the bottom also defers a chapter turn.
+    func autoScrollGeometry() async -> (y: Double, maxY: Double, height: Double, interacting: Bool)? {
+        guard let cur = current, cur.isReady, mode == .scrolled else { return nil }
+        // A paginated document also reports maxY == 0. Never treat that as a section end.
+        guard let raw = await cur.ask(
+            """
+            document.documentElement.dataset.yyMode === 'scrolled' && document.scrollingElement
+                ? [window.scrollY, document.scrollingElement.scrollHeight, window.innerHeight,
+                   window.__yyAutoScrollInput?.held() ? 1 : 0] : null
+            """
+        ) as? [Double], raw.count == 4, raw[2] > 0, cur === current else { return nil }
+        var interacting = raw[3] != 0
+        #if os(iOS)
+        // The scroll view can take over from the DOM with pointercancel and keep coasting.
+        let scroll = cur.webView.scrollView
+        interacting = interacting || scroll.isTracking || scroll.isDragging || scroll.isDecelerating
+        #endif
+        return (raw[0], max(0, raw[1] - raw[2]), raw[2], interacting)
+    }
+
+    func autoScrollTo(y: Double) {
+        guard autoScrollReady else { return }
+        // A press can arrive after the geometry read but before this queued write.
+        current?.call("if (!window.__yyAutoScrollInput?.held()) window.scrollTo(0, y)", ["y": y])
+    }
+
+    /// At the bottom of the current section: hand over to the next one through the built-in
+    /// continuous chapter swap.
+    func autoScrollEnd() async -> AutoPageStep {
+        guard mode == .scrolled, let cur = current, let i = slots.firstIndex(where: { $0 === cur }) else {
+            return .blocked
+        }
+        if continuousSwitching || verticalTransitioning { return .waiting }
+        let j = i + 1
+        guard slots.indices.contains(j) else { return .end }
+        guard slots[j].isReady else { return .waiting }
+        handleContinuousEdge(forward: true, carry: 0)
+        return .ready
     }
 }

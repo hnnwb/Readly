@@ -287,6 +287,14 @@ function onUp(e: PointerEvent): void {
     });
     return;
   }
+  // Match ReaderModel's pause target using the same rounded coordinates sent to native.
+  // A running session owns this tap even on a foreign word or in step-by-sentence mode.
+  const pauseAutoPage = root.hasAttribute('data-yy-auto-page') && msg.mark == null &&
+    msg.width > 0 && msg.height > 0 &&
+    msg.x >= msg.width * 0.3 && msg.x <= msg.width * 0.7 &&
+    msg.y >= msg.height * 0.3 && msg.y <= msg.height * 0.7;
+  const canDoubleTap = !link && !image && !pauseAutoPage;
+
   // Touch taps fire at once unless foreign-language lookup is active AND the tap actually hit
   // a word or sentence element (so tapping empty margin/line-tail turn zones in English books
   // turns pages with 0ms lag instead of waiting DOUBLE_CLICK_MS). In step-by-sentence read-aloud
@@ -294,11 +302,11 @@ function onUp(e: PointerEvent): void {
   const stepImmediate =
     root.getAttribute('data-yy-step') === '1' && d.type === 'mouse' && !translatesOnDoubleTap();
   const deferTouchForeign = translatesOnDoubleTap() && (msg.word != null || sentenceOf(target) != null);
-  if (!link && !image && msg.sentence != null && stepImmediate) {
+  if (canDoubleTap && msg.sentence != null && stepImmediate) {
     notifyTapFocus(msg);
     post(msg);
     lastStepTap = { sentence: msg.sentence, x: e.clientX, y: e.clientY, at: now() };
-  } else if (!link && !image && msg.sentence != null && (d.type === 'mouse' || deferTouchForeign)) {
+  } else if (canDoubleTap && msg.sentence != null && (d.type === 'mouse' || deferTouchForeign)) {
     const timer = window.setTimeout(() => {
       pending = null;
       if (!hasSelection()) {
