@@ -1,8 +1,21 @@
 import SwiftUI
 import YuyueCore
 
-/// 严格四分组声音列表（推荐 · 我的 · 云端 · 系统自带），
-/// 供朗读浮卡、手机选声音抽屉、以及声剧人物选声共用。
+/// 置顶预设选项（例如「设置 · 外文 · 查词发音音色」里的「跟随朗读设置」/「系统自带语音」）。
+struct VoicePickerQuickOption: Identifiable {
+    let id: String
+    let avatarText: String
+    let title: String
+    let detail: String
+    var badge: String? = nil
+    var keywords: String = ""
+    let selected: Bool
+    var onPreview: (() -> Void)? = nil
+    let onPick: () -> Void
+}
+
+/// 细分来源的声音列表（Pokka / NeuTTS / Kokoro · 我的 · 各云端服务商 · 系统自带），
+/// 供朗读浮卡、手机选声音抽屉、声剧人物选声与查词发音音色共用。
 struct VoiceCatalogSections: View {
     let language: String
     let bookID: String?
@@ -14,6 +27,10 @@ struct VoiceCatalogSections: View {
     /// Newly downloaded offline voice to highlight with a `刚下好` badge.
     var readyVoiceID: String? = nil
     var allLanguages: Bool = false
+    var query: String = ""
+    var categoryFilter: ForeignVoiceCatalog.Category? = nil
+    var genderFilter: ForeignVoiceCatalog.GenderFilter = .all
+    var showCloneAction: Bool = true
     let onPreview: (any Voice) -> Void
     let onSelect: (any Voice) -> Void
     let onOpenClone: (_ existingID: String?, _ initialName: String) -> Void
@@ -27,13 +44,63 @@ struct VoiceCatalogSections: View {
         "\(language)|\(bookID ?? "")|\(allLanguages)|\(refreshTick)|\(String(describing: KokoroDownload.shared.phase))"
     }
 
+    private func matchesSearch(_ hayParts: [String], gender: CharacterGender) -> Bool {
+        guard genderFilter.matches(gender) else { return false }
+        let tokens = ForeignVoiceCatalog.queryTokens(from: query)
+        guard !tokens.isEmpty else { return true }
+        let hay = (hayParts + [ForeignVoiceCatalog.genderKeywords(for: gender)])
+            .joined(separator: " ")
+            .lowercased()
+        return tokens.allSatisfy { hay.contains($0) }
+    }
+
     var body: some View {
         let catalog = cachedCatalog ?? Voices.Catalog(recommended: nil, clones: [], bookCards: [], cloud: [], system: [])
         let defaultID = KokoroModel.defaultNarrator(for: language)?.id
+        let isFiltering = !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || genderFilter != .all
+
+        let readyVoices: [any Voice] = if case .ready(let list) = catalog.recommended { list } else { [] }
+        let pokkaVoices = readyVoices.compactMap { $0 as? PokkaVoice }.filter { v in
+            matchesSearch([v.id, v.name, v.summaryLine, v.spec.variety, "pokka 离线 offline", ForeignVoiceCatalog.accentKeywords(for: v.spec.variety)], gender: v.spec.gender)
+        }
+        let neuttsVoices = readyVoices.compactMap { $0 as? NeuTtsVoice }.filter { v in
+            matchesSearch([v.id, v.name, v.summaryLine, "neutts 离线 offline"], gender: v.spec.gender)
+        }
+        let kokoroVoices: [any Voice] = readyVoices.filter { $0 is KokoroVoice || $0 is CardVoice }.filter { v in
+            if let k = v as? KokoroVoice {
+                return matchesSearch([k.id, k.name, k.summaryLine, "kokoro 离线 offline"], gender: k.speaker.gender)
+            }
+            if let c = v as? CardVoice {
+                return matchesSearch([c.id, c.name, c.summaryLine, "离线 offline"], gender: c.card.gender)
+            }
+            return true
+        }
+
+        let filteredClones = catalog.clones.filter { e in
+            matchesSearch([e.id, e.name, e.subtitle, "克隆 clone 我的"], gender: e.card.gender)
+        }
+        let filteredBookCards = (allLanguages ? catalog.bookCards : catalog.bookCards.filter { $0.speaks(language) }).filter { c in
+            matchesSearch([c.id, c.name, Self.roleLine(c, bookTitle: bookTitle), "本书角色 我的"], gender: c.card.gender)
+        }
+
+        let cloudByProvider: [(provider: CloudVoice.Provider, voices: [CloudVoice])] = CloudVoice.Provider.allCases.compactMap { prov in
+            let list = catalog.cloud.filter { v in
+                guard v.provider == prov else { return false }
+                let g: CharacterGender = v.gender?.lowercased() == "female" ? .f : (v.gender?.lowercased() == "male" ? .m : .unknown)
+                let lang = v.language ?? ""
+                return matchesSearch([v.id, v.name, lang, prov.title, prov.tabTitle, prov.aliases, "云端 cloud", ForeignVoiceCatalog.accentKeywords(for: lang)], gender: g)
+            }
+            return list.isEmpty ? nil : (prov, list)
+        }
+
+        let filteredSystem = catalog.system.filter { v in
+            let g: CharacterGender = v.gender == .female ? .f : (v.gender == .male ? .m : .unknown)
+            return matchesSearch([v.id, v.name, v.language, v.listLine, v.qualityName ?? "", "system apple 系统自带 系统语音 本机", ForeignVoiceCatalog.accentKeywords(for: v.language)], gender: g)
+        }
 
         Group {
-            // 1. 本机离线（Kokoro 轻量离线旁白 + 本机角色卡）
-            if let recommended = catalog.recommended {
+            // 1. 本机离线（按 Pokka / NeuTTS / Kokoro 拆分；均未安装时展示下载入口）
+            if readyVoices.isEmpty, let recommended = catalog.recommended, categoryFilter == nil, !isFiltering {
                 YYLabel(String(localized: "本机离线"))
                 switch recommended {
                 case .unsupported:
@@ -44,97 +111,139 @@ struct VoiceCatalogSections: View {
                             .padding(.vertical, YYUI.s(10))
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-
                 case .needsDownload:
-                    YYGroup {
-                        downloadRow
-                    }
-
-                case .ready(let cards):
-                    if !cards.isEmpty {
-                        YYGroup {
-                            ForEach(Array(cards.enumerated()), id: \.element.id) { _, cardVoice in
-                                let isReady = cardVoice.id == readyVoiceID
-                                let isDefault = cardVoice.id == defaultID
-                                let isNarrator = (cardVoice as? CardVoice)?.card.narrator == true
-                                    || (cardVoice as? KokoroVoice)?.speaker.narrator == true
-                                let summary = (cardVoice as? CardVoice)?.summaryLine
-                                    ?? (cardVoice as? KokoroVoice)?.summaryLine
-                                    ?? cardVoice.qualityName
-                                    ?? ""
-                                row(
-                                    voice: cardVoice,
-                                    badge: isReady ? String(localized: "已就绪") : (isDefault ? String(localized: "默认旁白") : (isNarrator ? String(localized: "旁白") : nil)),
-                                    green: isReady || isDefault,
-                                    detail: usedByLabel?(cardVoice.id) ?? summary
-                                )
-                            }
-                        }
-                    }
+                    YYGroup { downloadRow }
+                case .ready:
+                    EmptyView()
                 }
             }
 
-            // 2. 我的（本机克隆卡 + 当前书生成的角色卡 + 克隆一个声音入口）
-            YYLabel(String(localized: "我的"))
-            YYGroup {
-                ForEach(catalog.clones) { entry in
-                    clonedRow(entry)
-                }
-                ForEach(allLanguages ? catalog.bookCards : catalog.bookCards.filter { $0.speaks(language) }, id: \.id) { cardVoice in
-                    row(
-                        voice: cardVoice,
-                        badge: String(localized: "本书角色"),
-                        detail: usedByLabel?(cardVoice.id) ?? Self.roleLine(cardVoice, bookTitle: bookTitle)
-                    )
-                }
-                Button {
-                    onOpenClone(nil, "")
-                } label: {
-                    HStack(spacing: YYUI.s(10)) {
-                        Image(systemName: "plus")
-                            .font(YYUI.font(12, .semibold))
-                            .foregroundStyle(tint.accent)
-                            .frame(width: YYUI.s(28), height: YYUI.s(28))
-                            .background(tint.accentSoft, in: .circle)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("克隆一个声音")
-                                .font(YYUI.font(12.5, .semibold))
-                                .foregroundStyle(tint.accent)
-                            Text("录 10 秒参考音频 · 供云端克隆朗读")
-                                .font(YYUI.font(10.5))
-                                .foregroundStyle(YYColor.t3)
-                        }
-                        Spacer()
-                    }
-                    .padding(.vertical, YYUI.s(8))
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-            }
-
-            // 3. 云端
-            if !catalog.cloud.isEmpty {
-                YYLabel(String(localized: "云端"))
+            if (categoryFilter == nil || categoryFilter == .pokka), !pokkaVoices.isEmpty {
+                YYLabel("\(String(localized: "Pokka 离线")) (\(pokkaVoices.count))")
                 YYGroup {
-                    ForEach(catalog.cloud, id: \.id) { cloudVoice in
+                    ForEach(pokkaVoices, id: \.id) { pv in
+                        let isReady = pv.id == readyVoiceID
                         row(
-                            voice: cloudVoice,
-                            badge: cloudVoice.qualityName,
-                            detail: usedByLabel?(cloudVoice.id) ?? String(localized: "云端（已读内容本地缓存）")
+                            voice: pv,
+                            badge: isReady ? String(localized: "已就绪") : (pv.spec.variety.isEmpty ? nil : pv.spec.variety),
+                            green: isReady,
+                            detail: usedByLabel?(pv.id) ?? pv.summaryLine
                         )
                     }
                 }
             }
 
-            // 4. 系统自带
-            if !catalog.system.isEmpty {
-                YYLabel(String(localized: "系统自带"))
+            if (categoryFilter == nil || categoryFilter == .neutts), !neuttsVoices.isEmpty {
+                YYLabel("\(String(localized: "NeuTTS 离线")) (\(neuttsVoices.count))")
                 YYGroup {
-                    ForEach(catalog.system, id: \.id) { sysVoice in
+                    ForEach(neuttsVoices, id: \.id) { nv in
+                        let isReady = nv.id == readyVoiceID
+                        row(
+                            voice: nv,
+                            badge: isReady ? String(localized: "已就绪") : (nv.spec.narrator ? String(localized: "旁白") : nil),
+                            green: isReady,
+                            detail: usedByLabel?(nv.id) ?? nv.summaryLine
+                        )
+                    }
+                }
+            }
+
+            if (categoryFilter == nil || categoryFilter == .kokoro), !kokoroVoices.isEmpty {
+                YYLabel("\(String(localized: "Kokoro 离线")) (\(kokoroVoices.count))")
+                YYGroup {
+                    ForEach(Array(kokoroVoices.enumerated()), id: \.element.id) { _, cardVoice in
+                        let isReady = cardVoice.id == readyVoiceID
+                        let isDefault = cardVoice.id == defaultID
+                        let isNarrator = (cardVoice as? CardVoice)?.card.narrator == true
+                            || (cardVoice as? KokoroVoice)?.speaker.narrator == true
+                        let summary = (cardVoice as? CardVoice)?.summaryLine
+                            ?? (cardVoice as? KokoroVoice)?.summaryLine
+                            ?? cardVoice.qualityName
+                            ?? ""
+                        row(
+                            voice: cardVoice,
+                            badge: isReady ? String(localized: "已就绪") : (isDefault ? String(localized: "默认旁白") : (isNarrator ? String(localized: "旁白") : nil)),
+                            green: isReady || isDefault,
+                            detail: usedByLabel?(cardVoice.id) ?? summary
+                        )
+                    }
+                }
+            }
+
+            // 2. 我的（本机克隆卡 + 当前书生成的角色卡 + 克隆一个声音入口）
+            let showMineSection = (categoryFilter == nil || categoryFilter == .cloned)
+                && (!filteredClones.isEmpty || !filteredBookCards.isEmpty || (showCloneAction && !isFiltering))
+            if showMineSection {
+                YYLabel(String(localized: "我的"))
+                YYGroup {
+                    ForEach(filteredClones) { entry in
+                        clonedRow(entry)
+                    }
+                    ForEach(filteredBookCards, id: \.id) { cardVoice in
+                        row(
+                            voice: cardVoice,
+                            badge: String(localized: "本书角色"),
+                            detail: usedByLabel?(cardVoice.id) ?? Self.roleLine(cardVoice, bookTitle: bookTitle)
+                        )
+                    }
+                    if showCloneAction && !isFiltering {
+                        Button {
+                            onOpenClone(nil, "")
+                        } label: {
+                            HStack(spacing: YYUI.s(10)) {
+                                Image(systemName: "plus")
+                                    .font(YYUI.font(12, .semibold))
+                                    .foregroundStyle(tint.accent)
+                                    .frame(width: YYUI.s(28), height: YYUI.s(28))
+                                    .background(tint.accentSoft, in: .circle)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text("克隆一个声音")
+                                        .font(YYUI.font(12.5, .semibold))
+                                        .foregroundStyle(tint.accent)
+                                    Text("录 10 秒参考音频 · 供云端克隆朗读")
+                                        .font(YYUI.font(10.5))
+                                        .foregroundStyle(YYColor.t3)
+                                }
+                                Spacer()
+                            }
+                            .padding(.vertical, YYUI.s(8))
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            // 3. 云端（按服务商各自独立分组）
+            ForEach(cloudByProvider, id: \.provider.id) { entry in
+                if categoryFilter == nil || categoryFilter == .cloud(entry.provider) {
+                    YYLabel("\(entry.provider.title) (\(entry.voices.count))")
+                    YYGroup {
+                        ForEach(entry.voices, id: \.id) { cloudVoice in
+                            let lang = cloudVoice.language ?? ""
+                            let detailText = lang.isEmpty
+                                ? String(localized: "云端（已读内容本地缓存）")
+                                : (Locale.current.localizedString(forIdentifier: lang) ?? lang)
+                            row(
+                                voice: cloudVoice,
+                                badge: lang.isEmpty ? nil : lang,
+                                detail: usedByLabel?(cloudVoice.id) ?? detailText
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 4. 系统自带
+            if (categoryFilter == nil || categoryFilter == .system), !filteredSystem.isEmpty {
+                YYLabel("\(String(localized: "系统自带")) (\(filteredSystem.count))")
+                YYGroup {
+                    ForEach(filteredSystem, id: \.id) { sysVoice in
+                        let localizedLang = Locale.current.localizedString(forIdentifier: sysVoice.language) ?? sysVoice.language
                         row(
                             voice: sysVoice,
-                            badge: sysVoice.qualityName,
-                            detail: usedByLabel?(sysVoice.id) ?? sysVoice.listLine
+                            badge: sysVoice.qualityName ?? sysVoice.language,
+                            detail: usedByLabel?(sysVoice.id) ?? localizedLang
                         )
                     }
                 }
@@ -149,6 +258,12 @@ struct VoiceCatalogSections: View {
             cachedCatalog = Voices.catalog(for: language, bookID: bookID, allLanguages: allLanguages)
         }
         .onReceive(NotificationCenter.default.publisher(for: ClonedVoices.changed)) { _ in
+            refreshTick &+= 1
+        }
+        .onReceive(NotificationCenter.default.publisher(for: PokkaModel.ready)) { _ in
+            refreshTick &+= 1
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NeuTtsModel.ready)) { _ in
             refreshTick &+= 1
         }
         .onReceive(NotificationCenter.default.publisher(for: KokoroModel.ready)) { _ in
@@ -394,7 +509,7 @@ struct VoiceCatalogSections: View {
     }
 }
 
-/// 朗读面板点“换声音”弹出的完整四分组选声音面板（支持内部直接进入克隆与克隆详情）。
+/// 朗读面板点「换声音」或外文设置选「查词发音音色」弹出的统一选声音面板（带搜索、按来源分类、男女声筛选与内部克隆入口）。
 struct VoicePickerSheet: View {
     let title: String
     let language: String
@@ -410,6 +525,14 @@ struct VoicePickerSheet: View {
     var keepCurrentLabel: String? = nil
     /// Role occupancy annotation (e.g. "林先生在用") when picking voices for cast roles.
     var usedByLabel: ((String) -> String?)? = nil
+    /// Optional pinned preset rows at the top (e.g. 「跟随朗读设置」/「系统自带语音」).
+    var quickOptions: [VoicePickerQuickOption] = []
+    /// Whether to show the「克隆一个声音」action inside「我的」.
+    var showCloneAction: Bool = true
+    /// Optional explicit sample description in the Mac footer.
+    var footerSampleLabel: String? = nil
+    /// Optional inline preview error banner.
+    var previewError: String? = nil
     #if os(macOS)
     /// Optional top "自动选择 / 跟随旁白" row inside `MacVoicePickerPanel`.
     var follow: MacVoicePickerPanel.Follow? = nil
@@ -425,6 +548,91 @@ struct VoicePickerSheet: View {
         Voices.sampleText(tag)
     }
 
+    static func foreignWordPicker(
+        voiceID: Binding<String>,
+        accent: ForeignPrefs.Accent,
+        errorMessage: Binding<String?>,
+        onClose: @escaping () -> Void
+    ) -> VoicePickerSheet {
+        let trimmed = voiceID.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        let systemBadge = accent == .american ? "en-US" : "en-GB"
+        let followDetail = ForeignWordVoice.followReadingDetail(for: accent.rawValue)
+        let systemDetail = String(localized: "始终使用本机系统语音朗读单词")
+        let quickOptions: [VoicePickerQuickOption] = [
+            VoicePickerQuickOption(
+                id: "__follow__",
+                avatarText: String(localized: "跟"),
+                title: String(localized: "跟随朗读设置"),
+                detail: followDetail,
+                badge: String(localized: "推荐"),
+                keywords: "follow reading 推荐 默认",
+                selected: trimmed.isEmpty,
+                onPreview: {
+                    errorMessage.wrappedValue = nil
+                    ForeignWordVoice.speak("acknowledged", language: accent.rawValue, prefOverride: "", onError: { msg in
+                        errorMessage.wrappedValue = msg
+                    })
+                },
+                onPick: {
+                    ForeignWordVoice.stop()
+                    voiceID.wrappedValue = ""
+                    errorMessage.wrappedValue = nil
+                    onClose()
+                }
+            ),
+            VoicePickerQuickOption(
+                id: ForeignPrefs.systemVoiceSentinel,
+                avatarText: String(localized: "系"),
+                title: String(localized: "系统自带语音"),
+                detail: systemDetail,
+                badge: systemBadge,
+                keywords: "system apple \(systemBadge) \(ForeignVoiceCatalog.accentKeywords(for: systemBadge))",
+                selected: trimmed == ForeignPrefs.systemVoiceSentinel,
+                onPreview: {
+                    errorMessage.wrappedValue = nil
+                    ForeignWordVoice.speak("acknowledged", language: accent.rawValue, prefOverride: ForeignPrefs.systemVoiceSentinel, onError: { msg in
+                        errorMessage.wrappedValue = msg
+                    })
+                },
+                onPick: {
+                    ForeignWordVoice.stop()
+                    voiceID.wrappedValue = ForeignPrefs.systemVoiceSentinel
+                    errorMessage.wrappedValue = nil
+                    onClose()
+                }
+            ),
+        ]
+        let explicitSelected: String? = (trimmed.isEmpty || trimmed == ForeignPrefs.systemVoiceSentinel) ? nil : trimmed
+        return VoicePickerSheet(
+            title: String(localized: "查词发音音色"),
+            language: accent.rawValue,
+            bookID: nil,
+            selectedID: explicitSelected,
+            sampleText: "acknowledged",
+            previewSentence: "acknowledged",
+            quickOptions: quickOptions,
+            showCloneAction: false,
+            footerSampleLabel: String(localized: "试听：acknowledged"),
+            previewError: errorMessage.wrappedValue,
+            onPreview: { v in
+                errorMessage.wrappedValue = nil
+                ForeignWordVoice.speak("acknowledged", language: accent.rawValue, prefOverride: v.id, onError: { msg in
+                    errorMessage.wrappedValue = msg
+                })
+            },
+            onSelect: { v in
+                ForeignWordVoice.stop()
+                voiceID.wrappedValue = v.id
+                errorMessage.wrappedValue = nil
+                onClose()
+            },
+            onClose: {
+                ForeignWordVoice.stop()
+                onClose()
+            }
+        )
+    }
+
     private enum Route: Hashable {
         case clone(existingID: String?, initialName: String)
         case detail(String)
@@ -433,6 +641,10 @@ struct VoicePickerSheet: View {
     @State private var path: [Route] = []
     @State private var currentID: String?
     @State private var showAllLanguages = false
+    @State private var phoneQuery = ""
+    @State private var phoneCategory: ForeignVoiceCatalog.Category? = nil
+    @State private var phoneGender: ForeignVoiceCatalog.GenderFilter = .all
+    @State private var phoneRefreshTick = 0
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -458,8 +670,8 @@ struct VoicePickerSheet: View {
             Voices.stopPreview()
         }
         #if os(macOS)
-        // Spacious desktop voice picker panel; clone/detail pages size to their card height.
-        .frame(width: path.isEmpty ? 680 : CloneCardPage<EmptyView>.macWidth, height: path.isEmpty ? 580 : nil)
+        // Compact, native macOS density voice picker matching Settings and Companion sheets.
+        .frame(width: path.isEmpty ? 500 : CloneCardPage<EmptyView>.macWidth, height: path.isEmpty ? 410 : nil)
         .fixedSize(horizontal: false, vertical: !path.isEmpty)
         #endif
     }
@@ -482,6 +694,10 @@ struct VoicePickerSheet: View {
             title: title,
             usedByLabel: usedByLabel,
             follow: follow,
+            quickOptions: quickOptions,
+            showCloneAction: showCloneAction,
+            footerSampleLabel: footerSampleLabel,
+            previewError: previewError,
             readyVoiceID: readyVoiceID,
             keepCurrentLabel: keepCurrentLabel
         )
@@ -492,81 +708,277 @@ struct VoicePickerSheet: View {
     }
 
     private var phoneList: some View {
-        VStack(spacing: 0) {
+        let _ = phoneRefreshTick
+        let catalog = Voices.catalog(for: language, bookID: bookID, allLanguages: showAllLanguages)
+        let catalogVoices: [any Voice] = {
+            var list: [any Voice] = []
+            if case .ready(let rec) = catalog.recommended { list += rec }
+            for e in catalog.clones where e.isPlayable {
+                if let v = ClonedVoices.resolveVoice(e.id, bookID: bookID) { list.append(v) }
+            }
+            list += catalog.cloud
+            list += catalog.system
+            return Voices.unique(list)
+        }()
+        let allSections = ForeignVoiceCatalog.sections(from: catalogVoices)
+        let totalCount = allSections.reduce(0) { $0 + $1.items.count }
+        let filteredSections = ForeignVoiceCatalog.filter(
+            sections: allSections,
+            query: phoneQuery,
+            category: phoneCategory,
+            gender: phoneGender
+        )
+        let trimmedQ = phoneQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matchingQuick = (phoneCategory == nil && phoneGender == .all)
+            ? quickOptions.filter {
+                ForeignVoiceCatalog.matchesQuickOption(title: $0.title, detail: $0.detail, keywords: $0.keywords, query: phoneQuery)
+            }
+            : []
+        let hasDownloadPrompt = {
+            if case .ready = catalog.recommended { return false }
+            return catalog.recommended != nil && phoneCategory == nil && trimmedQ.isEmpty && phoneGender == .all
+        }()
+        let isEmpty = filteredSections.isEmpty && matchingQuick.isEmpty && !hasDownloadPrompt && !(showCloneAction && trimmedQ.isEmpty && phoneGender == .all && (phoneCategory == nil || phoneCategory == .cloned))
+
+        return VStack(spacing: 0) {
             YYSheetHeader(title: title, close: onClose)
                 .padding(.horizontal, YYUI.s(16))
                 .padding(.top, YYUI.sheetTop)
                 .padding(.bottom, YYUI.s(6))
-            HStack {
-                Spacer(minLength: 0)
+
+            // Search bar
+            HStack(spacing: YYUI.s(7)) {
+                Image(systemName: "magnifyingglass")
+                    .font(YYUI.font(12, .medium))
+                    .foregroundStyle(YYColor.t3)
+                TextField("", text: $phoneQuery, prompt: Text("搜索音色、来源或特征…"))
+                    .font(YYUI.font(12.5))
+                    .foregroundStyle(YYColor.t1)
+                    .autocorrectionDisabled()
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never)
+                    #endif
+                    .submitLabel(.done)
+                if !phoneQuery.isEmpty {
+                    Button { phoneQuery = "" } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(YYUI.font(13))
+                            .foregroundStyle(YYColor.t3)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("清除搜索"))
+                }
+            }
+            .padding(.horizontal, YYUI.s(10))
+            .frame(height: YYUI.s(34))
+            .background(YYColor.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(YYColor.line, lineWidth: 0.5))
+            .padding(.horizontal, YYUI.s(16))
+            .padding(.bottom, YYUI.s(6))
+
+            // Source category chips
+            if allSections.count > 1 {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: YYUI.s(6)) {
+                        phoneCategoryChip(selected: phoneCategory == nil, title: String(localized: "全部"), count: "\(totalCount)") {
+                            Image(systemName: "square.grid.2x2")
+                                .font(YYUI.font(10, .medium))
+                                .foregroundStyle(phoneCategory == nil ? YYTint.standard.accent : YYColor.t2)
+                        } action: {
+                            withAnimation(YYMotion.quick) { phoneCategory = nil }
+                        }
+                        ForEach(allSections) { sec in
+                            let on = phoneCategory == sec.category
+                            phoneCategoryChip(selected: on, title: sec.shortTitle, count: "\(sec.items.count)") {
+                                if let mark = sec.category.serviceTileMark {
+                                    ServiceTile(mark: mark, size: 15)
+                                } else {
+                                    Image(systemName: "face.smiling")
+                                        .font(YYUI.font(10, .medium))
+                                        .foregroundStyle(on ? YYTint.standard.accent : YYColor.t2)
+                                }
+                            } action: {
+                                withAnimation(YYMotion.quick) { phoneCategory = sec.category }
+                            }
+                        }
+                    }
+                    .padding(.horizontal, YYUI.s(16))
+                }
+                .padding(.bottom, YYUI.s(6))
+            }
+
+            // Gender + all languages bar
+            HStack(spacing: YYUI.s(8)) {
+                YYSegments(
+                    items: ForeignVoiceCatalog.GenderFilter.allCases.map { ($0, $0.title) },
+                    selection: $phoneGender,
+                    small: true
+                )
                 Button {
                     withAnimation(YYMotion.quick) { showAllLanguages.toggle() }
                 } label: {
                     HStack(spacing: YYUI.s(4)) {
                         Image(systemName: showAllLanguages ? "globe" : "textformat")
-                            .font(YYUI.font(10.5, .medium))
+                            .font(YYUI.font(10, .medium))
                         Text("全部语言")
-                            .font(YYUI.font(11.5, showAllLanguages ? .semibold : .medium))
+                            .font(YYUI.font(11, showAllLanguages ? .semibold : .medium))
+                            .lineLimit(1)
                     }
                     .foregroundStyle(showAllLanguages ? YYTint.standard.accent : YYColor.t2)
-                    .padding(.horizontal, YYUI.s(10))
-                    .padding(.vertical, YYUI.s(5))
+                    .padding(.horizontal, YYUI.s(9))
+                    .padding(.vertical, YYUI.s(4.5))
                     .background(showAllLanguages ? YYTint.standard.accentSoft : YYColor.inset, in: Capsule())
                     .overlay(Capsule().strokeBorder(showAllLanguages ? YYTint.standard.accent.opacity(0.35) : .clear, lineWidth: 0.5))
                 }
                 .buttonStyle(.plain)
+                .fixedSize(horizontal: true, vertical: false)
             }
             .padding(.horizontal, YYUI.s(16))
-            .padding(.bottom, YYUI.s(6))
-            YYPage {
-                #if os(iOS)
-                if let reset = resetAction {
-                    YYGroup {
-                        Button(action: reset.onPick) {
-                            HStack(spacing: YYUI.s(10)) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(reset.title)
-                                        .font(YYUI.font(13, .medium))
-                                        .foregroundStyle(YYColor.t1)
-                                    Text(reset.detail)
-                                        .font(YYUI.font(11))
-                                        .foregroundStyle(YYColor.t3)
-                                }
-                                Spacer()
-                                if reset.selected {
-                                    Image(systemName: "checkmark")
-                                        .font(YYUI.font(12, .bold))
-                                        .foregroundStyle(YYTint.standard.accent)
-                                }
-                            }
-                            .padding(.vertical, YYUI.s(8))
-                            .contentShape(.rect)
+            .padding(.bottom, YYUI.s(5))
+
+            if let previewError, !previewError.isEmpty {
+                Text(previewError)
+                    .font(YYUI.font(11))
+                    .foregroundStyle(YYColor.danger)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, YYUI.s(16))
+                    .padding(.bottom, YYUI.s(6))
+            }
+
+            if isEmpty {
+                VStack(spacing: YYUI.s(8)) {
+                    Image(systemName: "magnifyingglass")
+                        .font(YYUI.font(18, .medium))
+                        .foregroundStyle(YYColor.t3)
+                    Text("未找到匹配的音色")
+                        .font(YYUI.font(12, .medium))
+                        .foregroundStyle(YYColor.t2)
+                    Button {
+                        withAnimation(YYMotion.quick) {
+                            phoneQuery = ""
+                            phoneCategory = nil
+                            phoneGender = .all
                         }
-                        .buttonStyle(.plain)
+                    } label: {
+                        Text("清空筛选")
+                            .font(YYUI.font(11.5, .medium))
+                            .foregroundStyle(YYTint.standard.accent)
+                            .padding(.horizontal, YYUI.s(12))
+                            .padding(.vertical, YYUI.s(6))
+                            .background(YYTint.standard.accentSoft, in: Capsule())
                     }
+                    .buttonStyle(.plain)
                 }
-                #endif
-                VoiceCatalogSections(
-                    language: language,
-                    bookID: bookID,
-                    selectedID: currentID ?? selectedID,
-                    sampleText: sampleText,
-                    usedByLabel: usedByLabel,
-                    bookTitle: sampleSource,
-                    readyVoiceID: readyVoiceID,
-                    allLanguages: showAllLanguages,
-                    onPreview: onPreview,
-                    onSelect: { v in
-                        currentID = v.id
-                        onSelect(v)
-                    },
-                    onOpenClone: { existing, initName in
-                        path.append(.clone(existingID: existing, initialName: initName))
-                    },
-                    onOpenCloneDetail: { id in
-                        path.append(.detail(id))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                YYPage {
+                    #if os(iOS)
+                    if let reset = resetAction, phoneCategory == nil, trimmedQ.isEmpty, phoneGender == .all {
+                        YYGroup {
+                            Button(action: reset.onPick) {
+                                HStack(spacing: YYUI.s(10)) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(reset.title)
+                                            .font(YYUI.font(13, .medium))
+                                            .foregroundStyle(YYColor.t1)
+                                        Text(reset.detail)
+                                            .font(YYUI.font(11))
+                                            .foregroundStyle(YYColor.t3)
+                                    }
+                                    Spacer()
+                                    if reset.selected {
+                                        Image(systemName: "checkmark")
+                                            .font(YYUI.font(12, .bold))
+                                            .foregroundStyle(YYTint.standard.accent)
+                                    }
+                                }
+                                .padding(.vertical, YYUI.s(8))
+                                .contentShape(.rect)
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
-                )
+                    #endif
+                    if !matchingQuick.isEmpty {
+                        YYLabel(String(localized: "发音方式"))
+                        YYGroup {
+                            ForEach(matchingQuick) { opt in
+                                HStack(spacing: YYUI.s(10)) {
+                                    if let previewAction = opt.onPreview {
+                                        Button(action: previewAction) {
+                                            Image(systemName: "play.fill")
+                                                .font(YYUI.font(10.5, .semibold))
+                                                .foregroundStyle(opt.selected ? YYTint.standard.accent : YYColor.t2)
+                                                .frame(width: YYUI.s(28), height: YYUI.s(28))
+                                                .background(opt.selected ? YYTint.standard.accentSoft : YYColor.inset, in: .circle)
+                                        }
+                                        .buttonStyle(YYPressStyle(scale: 0.92))
+                                        .accessibilityLabel(Text("试听"))
+                                    }
+                                    Button(action: opt.onPick) {
+                                        HStack(spacing: 6) {
+                                            VStack(alignment: .leading, spacing: 1) {
+                                                HStack(spacing: 5) {
+                                                    Text(opt.title)
+                                                        .font(YYUI.font(12.5, opt.selected ? .semibold : .medium))
+                                                        .foregroundStyle(YYColor.t1)
+                                                    if let badge = opt.badge, !badge.isEmpty {
+                                                        Text(badge)
+                                                            .font(YYUI.font(9.5, .medium))
+                                                            .foregroundStyle(YYColor.t2)
+                                                            .padding(.horizontal, 5)
+                                                            .padding(.vertical, 1)
+                                                            .background(YYColor.inset, in: .rect(cornerRadius: 4))
+                                                    }
+                                                }
+                                                if !opt.detail.isEmpty {
+                                                    Text(opt.detail)
+                                                        .font(YYUI.font(10.5))
+                                                        .foregroundStyle(YYColor.t3)
+                                                        .lineLimit(1)
+                                                }
+                                            }
+                                            Spacer()
+                                            if opt.selected {
+                                                Image(systemName: "checkmark")
+                                                    .font(YYUI.font(12, .bold))
+                                                    .foregroundStyle(YYTint.standard.accent)
+                                            }
+                                        }
+                                        .contentShape(.rect)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                .padding(.vertical, YYUI.s(8))
+                            }
+                        }
+                    }
+                    VoiceCatalogSections(
+                        language: language,
+                        bookID: bookID,
+                        selectedID: currentID ?? selectedID,
+                        sampleText: sampleText,
+                        usedByLabel: usedByLabel,
+                        bookTitle: sampleSource,
+                        readyVoiceID: readyVoiceID,
+                        allLanguages: showAllLanguages,
+                        query: phoneQuery,
+                        categoryFilter: phoneCategory,
+                        genderFilter: phoneGender,
+                        showCloneAction: showCloneAction,
+                        onPreview: onPreview,
+                        onSelect: { v in
+                            currentID = v.id
+                            onSelect(v)
+                        },
+                        onOpenClone: { existing, initName in
+                            path.append(.clone(existingID: existing, initialName: initName))
+                        },
+                        onOpenCloneDetail: { id in
+                            path.append(.detail(id))
+                        }
+                    )
+                }
             }
             if let keepCurrentLabel {
                 Rectangle().fill(YYColor.line).frame(height: 0.5)
@@ -584,6 +996,38 @@ struct VoicePickerSheet: View {
         }
         .background(YYColor.bg)
         .toolbar(.hidden)
+        .onReceive(NotificationCenter.default.publisher(for: ClonedVoices.changed)) { _ in phoneRefreshTick &+= 1 }
+        .onReceive(NotificationCenter.default.publisher(for: PokkaModel.ready)) { _ in phoneRefreshTick &+= 1 }
+        .onReceive(NotificationCenter.default.publisher(for: NeuTtsModel.ready)) { _ in phoneRefreshTick &+= 1 }
+        .onReceive(NotificationCenter.default.publisher(for: KokoroModel.ready)) { _ in phoneRefreshTick &+= 1 }
+    }
+
+    private func phoneCategoryChip<Icon: View>(
+        selected: Bool,
+        title: String,
+        count: String,
+        @ViewBuilder icon: () -> Icon,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: YYUI.s(5)) {
+                icon()
+                Text(title)
+                    .font(YYUI.font(11.5, selected ? .semibold : .medium))
+                    .foregroundStyle(selected ? YYColor.t1 : YYColor.t2)
+                Text(count)
+                    .font(YYUI.font(10))
+                    .monospacedDigit()
+                    .foregroundStyle(YYColor.t3)
+            }
+            .padding(.horizontal, YYUI.s(9))
+            .frame(height: YYUI.s(27))
+            .background(selected ? YYColor.card : YYColor.inset, in: Capsule())
+            .overlay(
+                Capsule().strokeBorder(selected ? YYTint.standard.accent.opacity(0.45) : YYColor.line, lineWidth: 0.5)
+            )
+        }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder private func destination(_ route: Route) -> some View {

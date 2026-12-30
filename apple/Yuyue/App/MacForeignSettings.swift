@@ -504,6 +504,8 @@ struct ForeignSettings: View {
     @State private var voicePreviewing = false
     @State private var voiceError: String?
     @State private var voiceTick = 0
+    @State private var voicePickerOpen = false
+    @State private var voicePickerHover = false
 
     private var glossSizeBinding: Binding<ForeignPrefs.GlossSize?> {
         Binding(
@@ -523,49 +525,6 @@ struct ForeignSettings: View {
             return String(localized: "始终使用本机系统语音朗读单词")
         }
         return String(localized: "查词与生词本发声使用此音色")
-    }
-
-    private var voiceDropdownEntries: [YYPaperDropdownEntry] {
-        let _ = voiceTick
-        let trimmed = voiceID.trimmingCharacters(in: .whitespacesAndNewlines)
-        var entries: [YYPaperDropdownEntry] = [
-            .option(
-                id: "follow",
-                title: String(localized: "跟随朗读设置"),
-                detail: String(localized: "推荐"),
-                selected: trimmed.isEmpty
-            ) {
-                voiceID = ""
-                voiceError = nil
-            },
-            .option(
-                id: ForeignPrefs.systemVoiceSentinel,
-                title: String(localized: "系统自带语音"),
-                detail: accent == .american ? "en-US" : "en-GB",
-                selected: trimmed == ForeignPrefs.systemVoiceSentinel
-            ) {
-                voiceID = ForeignPrefs.systemVoiceSentinel
-                voiceError = nil
-            },
-        ]
-        let available = Voices.all(for: accent.rawValue)
-        if !available.isEmpty {
-            entries.append(.divider(id: "div-voices"))
-            for v in available {
-                entries.append(
-                    .option(
-                        id: "voice-\(v.id)",
-                        title: v.name,
-                        detail: v.qualityName,
-                        selected: trimmed == v.id
-                    ) {
-                        voiceID = v.id
-                        voiceError = nil
-                    }
-                )
-            }
-        }
-        return entries
     }
 
     var body: some View {
@@ -610,7 +569,14 @@ struct ForeignSettings: View {
                         .buttonStyle(YYPressStyle(scale: 0.96))
                         .fixedSize()
 
-                        YYPaperDropdown(entries: voiceDropdownEntries, align: .trailing, minWidth: 210, maxWidth: 280) {
+                        Button {
+                            if voicePreviewing {
+                                ForeignWordVoice.stop()
+                                voicePreviewing = false
+                            }
+                            voiceError = nil
+                            voicePickerOpen = true
+                        } label: {
                             HStack(spacing: 5) {
                                 Text(ForeignWordVoice.displayTitle(for: voiceID))
                                     .font(.yy(size: 12, weight: .medium))
@@ -624,9 +590,22 @@ struct ForeignSettings: View {
                             .frame(maxWidth: 190, alignment: .trailing)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
-                            .background(YYColor.inset, in: .capsule)
+                            .background(voicePickerHover ? YYColor.line.opacity(0.6) : YYColor.inset, in: .capsule)
                         }
+                        .buttonStyle(YYPressStyle(scale: 0.97))
+                        .onHover { voicePickerHover = $0 }
+                        .animation(YYMotion.quick, value: voicePickerHover)
                         .fixedSize()
+                        .accessibilityIdentifier("yy.settings.foreignVoice")
+                        .sheet(isPresented: $voicePickerOpen) {
+                            VoicePickerSheet.foreignWordPicker(
+                                voiceID: $voiceID,
+                                accent: accent,
+                                errorMessage: $voiceError,
+                                onClose: { voicePickerOpen = false }
+                            )
+                            .presentationBackground(YYColor.bg)
+                        }
                     }
                 }
                 .settingsAnchor(.foreignVoice)
@@ -722,8 +701,11 @@ struct ForeignSettings: View {
             Spacer(minLength: 0)
         }
         .onReceive(NotificationCenter.default.publisher(for: Player.voicePreferenceChanged)) { _ in voiceTick &+= 1 }
+        .onReceive(NotificationCenter.default.publisher(for: PokkaModel.ready)) { _ in voiceTick &+= 1 }
+        .onReceive(NotificationCenter.default.publisher(for: NeuTtsModel.ready)) { _ in voiceTick &+= 1 }
         .onReceive(NotificationCenter.default.publisher(for: KokoroModel.ready)) { _ in voiceTick &+= 1 }
         .onReceive(NotificationCenter.default.publisher(for: LiveVoiceModel.ready)) { _ in voiceTick &+= 1 }
+        .onReceive(NotificationCenter.default.publisher(for: ClonedVoices.changed)) { _ in voiceTick &+= 1 }
         .onDisappear {
             if voicePreviewing {
                 ForeignWordVoice.stop()

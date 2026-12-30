@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -354,14 +355,22 @@ fun VoicePickerSheet(
     language: String,
     selectedId: String?,
     nextBookSentence: String?,
+    title: String = t("声音"),
     readyVoiceId: String? = null,
     keepCurrentLabel: String? = null,
+    quickOptions: List<VoicePickerQuickOption> = emptyList(),
+    showCloneAction: Boolean = true,
     onSelect: (BookVoice) -> Unit,
     dismiss: () -> Unit,
 ) {
     var route by remember { mutableStateOf<PickerSubRoute>(PickerSubRoute.List) }
     var refreshTick by remember { mutableIntStateOf(0) }
     var showAllLanguages by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    var selectedCategory by remember { mutableStateOf<VoicePickerCategory?>(null) }
+    var genderFilter by remember { mutableStateOf(VoicePickerGenderFilter.ALL) }
+    var availableCategories by remember { mutableStateOf<List<Pair<VoicePickerCategory, Int>>>(emptyList()) }
+    var totalVoiceCount by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
 
     DisposableEffect(Unit) { onDispose { SystemVoice.Engine.stopPreview() } }
@@ -374,13 +383,13 @@ fun VoicePickerSheet(
     ) {
         when (val r = route) {
             PickerSubRoute.List -> {
-                Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().fillMaxHeight(0.84f)) {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text(t("声音"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = YY.c.t1, modifier = Modifier.weight(1f))
+                        Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = YY.c.t1, modifier = Modifier.weight(1f))
                         val chipShape = RoundedCornerShape(999.dp)
                         Box(
                             Modifier
@@ -416,14 +425,30 @@ fun VoicePickerSheet(
                             }
                         }
                     }
+                    VoicePickerSearchAndFilterBar(
+                        query = query,
+                        onQueryChange = { query = it },
+                        categories = availableCategories,
+                        totalCount = totalVoiceCount,
+                        selectedCategory = selectedCategory,
+                        onSelectCategory = { selectedCategory = it },
+                        genderFilter = genderFilter,
+                        onSelectGender = { genderFilter = it },
+                    )
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .weight(1f, fill = false)
+                            .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = 16.dp)
                             .padding(bottom = 24.dp),
                     ) {
+                        val matchingQuick = if (selectedCategory == null && genderFilter == VoicePickerGenderFilter.ALL) {
+                            quickOptions.filter {
+                                VoicePickerCatalog.matchesQuickOption(it.title, it.subtitle, it.keywords, query)
+                            }
+                        } else emptyList()
+                        VoicePickerQuickOptionsSection(matchingQuick)
                         VoiceGroupsContent(
                             core = core,
                             dataDir = dataDir,
@@ -438,6 +463,23 @@ fun VoicePickerSheet(
                             refreshKey = refreshTick,
                             showAllLanguages = showAllLanguages,
                             readyVoiceId = readyVoiceId,
+                            query = query,
+                            categoryFilter = selectedCategory,
+                            genderFilter = genderFilter,
+                            showCloneAction = showCloneAction,
+                            hasQuickAbove = matchingQuick.isNotEmpty(),
+                            onCategoriesComputed = { cats, total ->
+                                availableCategories = cats
+                                totalVoiceCount = total
+                                if (selectedCategory != null && cats.none { it.first == selectedCategory }) {
+                                    selectedCategory = null
+                                }
+                            },
+                            onResetFilters = {
+                                query = ""
+                                selectedCategory = null
+                                genderFilter = VoicePickerGenderFilter.ALL
+                            },
                             onPickFollowNarrator = null,
                             onPickVoice = { v ->
                                 onSelect(v)
@@ -549,6 +591,13 @@ fun VoiceGroupsContent(
     refreshKey: Int = 0,
     showAllLanguages: Boolean = false,
     readyVoiceId: String? = null,
+    query: String = "",
+    categoryFilter: VoicePickerCategory? = null,
+    genderFilter: VoicePickerGenderFilter = VoicePickerGenderFilter.ALL,
+    showCloneAction: Boolean = true,
+    hasQuickAbove: Boolean = false,
+    onCategoriesComputed: ((List<Pair<VoicePickerCategory, Int>>, Int) -> Unit)? = null,
+    onResetFilters: (() -> Unit)? = null,
     followTitle: String? = null,
     followSubtitle: String? = null,
     onPickFollowNarrator: (() -> Unit)? = null,
@@ -697,12 +746,94 @@ fun VoiceGroupsContent(
     fun previewErrorOf(key: String): String? =
         if (previewFailedKey == key) previewError ?: t("试听暂不可用，请检查网络或稍后再试") else null
 
-    val hasFollowRow = roleName != null && onPickFollowNarrator != null
-    val showPokka = (showAllLanguages || PokkaModel.supportsLanguage(language)) && !PokkaModel.deviceUnsupported
-    val showNeuTts = NeuTtsModel.supportsLanguage(language) && !NeuTtsModel.deviceUnsupported
-    val showRecommended = CardVoice.speaksLanguage(language)
+    val isFiltering = query.trim().isNotEmpty() || genderFilter != VoicePickerGenderFilter.ALL
+    val fPokka = remember(pokkaVoices, query, genderFilter) {
+        pokkaVoices.filter { v ->
+            VoicePickerCatalog.matchesVoice(
+                listOf(v.id, v.name, v.summaryLine, v.spec.variety, "pokka 离线 offline", VoicePickerCatalog.accentKeywords(v.spec.variety)),
+                v.spec.gender, query, genderFilter,
+            )
+        }
+    }
+    val fNeuTts = remember(neuTtsVoices, query, genderFilter) {
+        neuTtsVoices.filter { v ->
+            VoicePickerCatalog.matchesVoice(listOf(v.id, v.name, v.summaryLine, "neutts 离线 offline"), v.spec.gender, query, genderFilter)
+        }
+    }
+    val fKokoro = remember(kokoroVoices, query, genderFilter) {
+        kokoroVoices.filter { v ->
+            VoicePickerCatalog.matchesVoice(listOf(v.id, v.name, v.summaryLine, "kokoro 离线 offline"), v.speaker.gender, query, genderFilter)
+        }
+    }
+    val fCloned = remember(clonedCards, query, genderFilter) {
+        clonedCards.filter { c ->
+            VoicePickerCatalog.matchesVoice(listOf(c.id, c.name, "克隆 clone 我的"), c.gender, query, genderFilter)
+        }
+    }
+    val fCloudByProvider = remember(cloudVoices, query, genderFilter) {
+        CloudVoice.Provider.entries.mapNotNull { prov ->
+            val list = cloudVoices.filter { v ->
+                if (v.provider != prov) return@filter false
+                val g = when (v.gender?.lowercase()) {
+                    "female" -> CharacterGender.F
+                    "male" -> CharacterGender.M
+                    else -> CharacterGender.UNKNOWN
+                }
+                val lang = v.language.orEmpty()
+                VoicePickerCatalog.matchesVoice(
+                    listOf(v.id, v.name, lang, prov.title, prov.aliases, "云端 cloud", VoicePickerCatalog.accentKeywords(lang)),
+                    g, query, genderFilter,
+                )
+            }
+            if (list.isEmpty()) null else prov to list
+        }
+    }
+    val fSystem = remember(systemVoices, query, genderFilter) {
+        systemVoices.filter { v ->
+            val loc = v.localeTag.orEmpty()
+            VoicePickerCatalog.matchesVoice(
+                listOf(v.id, v.name, loc, v.qualityName.orEmpty(), "system android 系统自带 系统语音 本机", VoicePickerCatalog.accentKeywords(loc)),
+                v.inferredGender, query, genderFilter,
+            )
+        }
+    }
 
-    if (roleName != null && onPickFollowNarrator != null) {
+    LaunchedEffect(fPokka, fNeuTts, fKokoro, fCloned, fCloudByProvider, fSystem, showCloneAction) {
+        if (onCategoriesComputed != null) {
+            val cats = buildList<Pair<VoicePickerCategory, Int>> {
+                if (fPokka.isNotEmpty()) add(VoicePickerCategory.Pokka to fPokka.size)
+                if (fNeuTts.isNotEmpty()) add(VoicePickerCategory.NeuTts to fNeuTts.size)
+                if (fKokoro.isNotEmpty()) add(VoicePickerCategory.Kokoro to fKokoro.size)
+                if (fCloned.isNotEmpty()) add(VoicePickerCategory.Mine to fCloned.size)
+                fCloudByProvider.forEach { (p, list) -> add(VoicePickerCategory.Cloud(p) to list.size) }
+                if (fSystem.isNotEmpty()) add(VoicePickerCategory.System to fSystem.size)
+            }
+            onCategoriesComputed(cats, cats.sumOf { it.second })
+        }
+    }
+
+    val hasFollowRow = roleName != null && onPickFollowNarrator != null && categoryFilter == null && !isFiltering
+    val showPokka = (categoryFilter == null || categoryFilter == VoicePickerCategory.Pokka) &&
+        ((fPokka.isNotEmpty()) || (!isFiltering && (showAllLanguages || PokkaModel.supportsLanguage(language)) && !PokkaModel.deviceUnsupported && categoryFilter == null && pokkaVoices.isEmpty()))
+    val showNeuTts = (categoryFilter == null || categoryFilter == VoicePickerCategory.NeuTts) &&
+        ((fNeuTts.isNotEmpty()) || (!isFiltering && NeuTtsModel.supportsLanguage(language) && !NeuTtsModel.deviceUnsupported && categoryFilter == null && neuTtsVoices.isEmpty()))
+    val showRecommended = (categoryFilter == null || categoryFilter == VoicePickerCategory.Kokoro) &&
+        ((fKokoro.isNotEmpty()) || (!isFiltering && CardVoice.speaksLanguage(language) && categoryFilter == null && kokoroVoices.isEmpty()))
+    val showMine = (categoryFilter == null || categoryFilter == VoicePickerCategory.Mine) &&
+        (fCloned.isNotEmpty() || (!isFiltering && showCloneAction))
+    val visibleCloud = fCloudByProvider.filter { (prov, _) ->
+        categoryFilter == null || categoryFilter == VoicePickerCategory.Cloud(prov)
+    }
+    val showSystem = (categoryFilter == null || categoryFilter == VoicePickerCategory.System) &&
+        (fSystem.isNotEmpty() || (!isFiltering && categoryFilter == null))
+
+    val nothingShown = !hasFollowRow && !hasQuickAbove && !showPokka && !showNeuTts && !showRecommended && !showMine && visibleCloud.isEmpty() && !showSystem
+    if (nothingShown && onResetFilters != null) {
+        VoicePickerEmptyState(onReset = onResetFilters)
+        return
+    }
+
+    if (hasFollowRow) {
         val followKey = "__follow__"
         YYGroup(Modifier.padding(top = 4.dp)) {
             row {
@@ -728,12 +859,12 @@ fun VoiceGroupsContent(
         PokkaVoiceGroupSection(
             dataDir = dataDir,
             language = language,
-            pokkaVoices = pokkaVoices,
+            pokkaVoices = fPokka,
             roleName = roleName,
             roles = roles,
             selectedId = selectedId,
             readyVoiceId = readyVoiceId,
-            hasAboveSection = hasFollowRow,
+            hasAboveSection = hasFollowRow || hasQuickAbove,
             previewStateOf = ::previewStateOf,
             previewErrorOf = ::previewErrorOf,
             onPreview = { playPreview(it) },
@@ -745,12 +876,12 @@ fun VoiceGroupsContent(
         NeuTtsVoiceGroupSection(
             dataDir = dataDir,
             language = language,
-            neuTtsVoices = neuTtsVoices,
+            neuTtsVoices = fNeuTts,
             roleName = roleName,
             roles = roles,
             selectedId = selectedId,
             readyVoiceId = readyVoiceId,
-            hasAboveSection = hasFollowRow || showPokka,
+            hasAboveSection = hasFollowRow || hasQuickAbove || showPokka,
             previewStateOf = ::previewStateOf,
             previewErrorOf = ::previewErrorOf,
             onPreview = { playPreview(it) },
@@ -760,11 +891,11 @@ fun VoiceGroupsContent(
 
     if (showRecommended) {
         val defaultKokoroId = if (language.lowercase().startsWith("en")) "kokoro.af_maple" else "kokoro.zf_001"
-        val primaryNarratorId = if (kokoroVoices.isNotEmpty()) defaultKokoroId else if (language.lowercase().startsWith("en")) "card.b.33" else "card.b.01"
+        val primaryNarratorId = if (fKokoro.isNotEmpty()) defaultKokoroId else if (language.lowercase().startsWith("en")) "card.b.33" else "card.b.01"
         YYLabel(
             t("本机离线 · Kokoro"),
-            if (kokoroVoices.isNotEmpty() || recommended.isNotEmpty()) t("跨端离线好声音") else null,
-            top = if (!hasFollowRow && !showPokka && !showNeuTts) 4.dp else YY.s(18),
+            if (fKokoro.isNotEmpty() || recommended.isNotEmpty()) t("跨端离线好声音") else null,
+            top = if (!hasFollowRow && !hasQuickAbove && !showPokka && !showNeuTts) 4.dp else YY.s(18),
         )
         YYGroup {
             when {
@@ -778,7 +909,7 @@ fun VoiceGroupsContent(
                         }
                     }
                 }
-                kokoroVoices.isEmpty() && recommended.isEmpty() -> {
+                fKokoro.isEmpty() && recommended.isEmpty() -> {
                     row {
                         Row(
                             Modifier.fillMaxWidth().padding(vertical = 10.dp),
@@ -817,7 +948,7 @@ fun VoiceGroupsContent(
                     }
                 }
                 else -> {
-                    for (kv in kokoroVoices) {
+                    for (kv in fKokoro) {
                         val used = roles.filter { it.voiceOverride == kv.id && it.name != roleName }.map { it.name }
                         val isReady = kv.id == readyVoiceId
                         val isDef = kv.id == primaryNarratorId
@@ -885,107 +1016,117 @@ fun VoiceGroupsContent(
     }
 
     // 2. 我的
-    YYLabel(t("我的"), t("参考音色与克隆"), top = if (!hasFollowRow && !showPokka && !showNeuTts && !showRecommended) 4.dp else YY.s(18))
-    YYGroup {
-        for (card in clonedCards) {
-            val pokka = ClonedVoices.resolvePokkaVoice(card.id, card.name, card.lang)
-            val eleven = ClonedVoices.find(card.id)?.takeIf { it.isReady }
-            val v: BookVoice = pokka ?: eleven ?: CardVoice(card)
-            val toneCount = card.clips.size
-            val sub = when {
-                pokka != null -> t("Pokka 本地离线克隆")
-                eleven != null -> "ElevenLabs"
-                else -> t("参考音频已保存（%lld 档语气）· 连接 ElevenLabs 或生成 Pokka 本地音色后可朗读", toneCount.toLong())
-            }
-            row {
-                VoiceChoiceRow(
-                    avatar = card.name.take(1).ifEmpty { t("我") },
-                    title = card.name,
-                    badge = if (pokka != null) t("离线克隆") else t("克隆"),
-                    badgeAccent = pokka != null,
-                    subtitle = sub,
-                    selected = selectedId == card.id,
-                    previewState = previewStateOf(card.id),
-                    error = previewErrorOf(card.id),
-                    onPreview = if (pokka != null || eleven != null) ({ playPreview(v) }) else null,
-                    onMore = { onOpenDetail(card.id) },
-                    onClick = { onPickVoice(v) },
-                )
-            }
-        }
-        for (card in designedCards) {
-            val v = CardVoice(card, bookID)
-            val sub = if (!bookTitle.isNullOrEmpty()) {
-                t("为《%@》生成", bookTitle) + " · " + cardSummaryLine(card)
-            } else {
-                cardSummaryLine(card)
-            }
-            row {
-                VoiceChoiceRow(
-                    avatar = card.name.take(1).ifEmpty { t("角") },
-                    title = card.name,
-                    badge = t("本书角色"),
-                    badgeAccent = false,
-                    subtitle = sub,
-                    selected = selectedId == card.id,
-                    previewState = previewStateOf(card.id),
-                    error = previewErrorOf(card.id),
-                    onPreview = null,
-                    onMore = null,
-                    onClick = { onPickVoice(v) },
-                )
-            }
-        }
-        row {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable { onOpenClone(null, null) }
-                    .padding(vertical = 9.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Box(
-                    Modifier
-                        .size(28.dp)
-                        .background(YY.tint.accentSoft, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text("＋", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = YY.tint.accent)
+    if (showMine) {
+        YYLabel(t("我的"), t("参考音色与克隆"), top = if (!hasFollowRow && !hasQuickAbove && !showPokka && !showNeuTts && !showRecommended) 4.dp else YY.s(18))
+        YYGroup {
+            for (card in fCloned) {
+                val pokka = ClonedVoices.resolvePokkaVoice(card.id, card.name, card.lang)
+                val eleven = ClonedVoices.find(card.id)?.takeIf { it.isReady }
+                val v: BookVoice = pokka ?: eleven ?: CardVoice(card)
+                val toneCount = card.clips.size
+                val sub = when {
+                    pokka != null -> t("Pokka 本地离线克隆")
+                    eleven != null -> "ElevenLabs"
+                    else -> t("参考音频已保存（%lld 档语气）· 连接 ElevenLabs 或生成 Pokka 本地音色后可朗读", toneCount.toLong())
                 }
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        t("克隆一个声音"),
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = YY.tint.accent,
-                    )
-                    Text(
-                        t("录 10 秒参考原声 · 保存音色卡或接 ElevenLabs 云端克隆"),
-                        fontSize = 10.5.sp,
-                        color = YY.c.t3,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                row {
+                    VoiceChoiceRow(
+                        avatar = card.name.take(1).ifEmpty { t("我") },
+                        title = card.name,
+                        badge = if (pokka != null) t("离线克隆") else t("克隆"),
+                        badgeAccent = pokka != null,
+                        subtitle = sub,
+                        selected = selectedId == card.id,
+                        previewState = previewStateOf(card.id),
+                        error = previewErrorOf(card.id),
+                        onPreview = if (pokka != null || eleven != null) ({ playPreview(v) }) else null,
+                        onMore = { onOpenDetail(card.id) },
+                        onClick = { onPickVoice(v) },
                     )
                 }
-                Icon(Icons.chevronRight, null, tint = YY.c.t3, modifier = Modifier.size(12.dp))
+            }
+            for (card in designedCards) {
+                val v = CardVoice(card, bookID)
+                val sub = if (!bookTitle.isNullOrEmpty()) {
+                    t("为《%@》生成", bookTitle) + " · " + cardSummaryLine(card)
+                } else {
+                    cardSummaryLine(card)
+                }
+                row {
+                    VoiceChoiceRow(
+                        avatar = card.name.take(1).ifEmpty { t("角") },
+                        title = card.name,
+                        badge = t("本书角色"),
+                        badgeAccent = false,
+                        subtitle = sub,
+                        selected = selectedId == card.id,
+                        previewState = previewStateOf(card.id),
+                        error = previewErrorOf(card.id),
+                        onPreview = null,
+                        onMore = null,
+                        onClick = { onPickVoice(v) },
+                    )
+                }
+            }
+            if (showCloneAction && !isFiltering) {
+                row {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpenClone(null, null) }
+                            .padding(vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(
+                            Modifier
+                                .size(28.dp)
+                                .background(YY.tint.accentSoft, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("＋", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = YY.tint.accent)
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                t("克隆一个声音"),
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = YY.tint.accent,
+                            )
+                            Text(
+                                t("录 10 秒参考原声 · 保存音色卡或接 ElevenLabs 云端克隆"),
+                                fontSize = 10.5.sp,
+                                color = YY.c.t3,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Icon(Icons.chevronRight, null, tint = YY.c.t3, modifier = Modifier.size(12.dp))
+                    }
+                }
             }
         }
     }
 
-    // 3. 云端
-    if (cloudVoices.isNotEmpty()) {
-        YYLabel(t("云端"))
+    // 3. 云端（按服务商各自独立分组）
+    visibleCloud.forEach { (provider, providerVoices) ->
+        YYLabel("${provider.title} (${providerVoices.size})", provider.badge)
         YYGroup {
-            for (v in cloudVoices) {
+            for (v in providerVoices) {
                 val used = roles.filter { it.voiceOverride == v.id && it.name != roleName }.map { it.name }
+                val lang = v.language.orEmpty()
+                val sub = when {
+                    used.isNotEmpty() -> t("%@在用", used.joinToString(t("、")))
+                    lang.isNotEmpty() -> lang
+                    else -> t("云端")
+                }
                 row {
                     VoiceChoiceRow(
                         avatar = v.name.take(1).ifEmpty { "☁" },
                         title = v.name,
-                        badge = v.provider.title,
+                        badge = lang.ifEmpty { null },
                         badgeAccent = false,
-                        subtitle = if (used.isNotEmpty()) t("%@在用", used.joinToString(t("、"))) else t("云端"),
+                        subtitle = sub,
                         selected = selectedId == v.id,
                         previewState = previewStateOf(v.id),
                         error = previewErrorOf(v.id),
@@ -999,62 +1140,66 @@ fun VoiceGroupsContent(
     }
 
     // 4. 系统自带
-    YYLabel(t("系统自带"), t("免下载 · 跟随本机系统语音"))
-    YYGroup {
-        for (v in systemVoices) {
-            val used = roles.filter { it.voiceOverride == v.id && it.name != roleName }.map { it.name }
-            val sub = if (v.isSystemDefault) {
-                listOfNotNull(
-                    if (used.isNotEmpty()) t("%@在用", used.joinToString(t("、"))) else null,
-                    t("直接调用本机当前系统语音引擎"),
-                    if (!v.isOffline) t("联网") else null,
-                ).joinToString(" · ")
-            } else {
-                listOfNotNull(
-                    if (used.isNotEmpty()) t("%@在用", used.joinToString(t("、"))) else null,
-                    t("系统自带"),
-                    if (!v.isOffline) t("联网") else null,
-                ).joinToString(" · ")
+    if (showSystem) {
+        YYLabel("${t("系统自带")} (${fSystem.size})", t("免下载 · 跟随本机系统语音"))
+        YYGroup {
+            for (v in fSystem) {
+                val used = roles.filter { it.voiceOverride == v.id && it.name != roleName }.map { it.name }
+                val sub = if (v.isSystemDefault) {
+                    listOfNotNull(
+                        if (used.isNotEmpty()) t("%@在用", used.joinToString(t("、"))) else null,
+                        t("直接调用本机当前系统语音引擎"),
+                        if (!v.isOffline) t("联网") else null,
+                    ).joinToString(" · ")
+                } else {
+                    listOfNotNull(
+                        if (used.isNotEmpty()) t("%@在用", used.joinToString(t("、"))) else null,
+                        t("系统自带"),
+                        if (!v.isOffline) t("联网") else null,
+                    ).joinToString(" · ")
+                }
+                row {
+                    VoiceChoiceRow(
+                        avatar = if (v.isSystemDefault) t("系") else v.name.substringAfterLast(' ').take(1).ifEmpty { "A" },
+                        title = v.name,
+                        badge = if (v.isSystemDefault) (v.qualityName ?: t("系统默认")) else v.qualityName,
+                        badgeAccent = false,
+                        subtitle = sub,
+                        selected = selectedId == v.id,
+                        previewState = previewStateOf(v.id),
+                        error = previewErrorOf(v.id),
+                        onPreview = { playPreview(v) },
+                        onMore = null,
+                        onClick = { onPickVoice(v) },
+                    )
+                }
             }
-            row {
-                VoiceChoiceRow(
-                    avatar = if (v.isSystemDefault) t("系") else v.name.substringAfterLast(' ').take(1).ifEmpty { "A" },
-                    title = v.name,
-                    badge = if (v.isSystemDefault) (v.qualityName ?: t("系统默认")) else v.qualityName,
-                    badgeAccent = false,
-                    subtitle = sub,
-                    selected = selectedId == v.id,
-                    previewState = previewStateOf(v.id),
-                    error = previewErrorOf(v.id),
-                    onPreview = { playPreview(v) },
-                    onMore = null,
-                    onClick = { onPickVoice(v) },
-                )
-            }
-        }
-        row {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable { SystemVoice.Engine.openTtsSettings(context) }
-                    .padding(vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(t("打开系统文字转语音设置"), fontSize = 12.sp, color = YY.tint.accent, modifier = Modifier.weight(1f))
-                Icon(Icons.chevronRight, null, tint = YY.c.t3, modifier = Modifier.size(12.dp))
-            }
-        }
-        if (systemVoices.isEmpty()) {
-            row {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { SystemVoice.Engine.openSettings(context) }
-                        .padding(vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(t("下载系统文字转语音数据"), fontSize = 12.sp, color = YY.tint.accent, modifier = Modifier.weight(1f))
-                    Icon(Icons.chevronRight, null, tint = YY.c.t3, modifier = Modifier.size(12.dp))
+            if (!isFiltering) {
+                row {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { SystemVoice.Engine.openTtsSettings(context) }
+                            .padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(t("打开系统文字转语音设置"), fontSize = 12.sp, color = YY.tint.accent, modifier = Modifier.weight(1f))
+                        Icon(Icons.chevronRight, null, tint = YY.c.t3, modifier = Modifier.size(12.dp))
+                    }
+                }
+                if (systemVoices.isEmpty()) {
+                    row {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { SystemVoice.Engine.openSettings(context) }
+                                .padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(t("下载系统文字转语音数据"), fontSize = 12.sp, color = YY.tint.accent, modifier = Modifier.weight(1f))
+                            Icon(Icons.chevronRight, null, tint = YY.c.t3, modifier = Modifier.size(12.dp))
+                        }
+                    }
                 }
             }
         }

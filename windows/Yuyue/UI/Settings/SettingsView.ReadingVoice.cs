@@ -775,46 +775,55 @@ public sealed partial class SettingsView
         };
         foreignVoiceActs.Children.Add(foreignPrevBtn);
 
-        var foreignVoiceMenu = new MenuFlyout();
-        var followItem = new ToggleMenuFlyoutItem
+        var foreignVoiceBtn = new Button
         {
-            Text = L10n.T("跟随朗读设置"),
-            IsChecked = foreignVoiceMode == AudioPlayer.ForeignWordVoiceMode.FollowReading,
+            Style = (Style)Application.Current.Resources["YYFluentButtonStyle"],
+            Height = 28,
+            MinHeight = 28,
+            Content = L10n.T("换声音"),
         };
-        followItem.Click += (_, _) =>
-        {
-            _library.Prefs.ForeignVoiceId = "";
-            _library.SavePrefs();
-            BroadcastForeignPrefsWithoutSelfRefresh();
-            RenderActivePage();
-        };
-        foreignVoiceMenu.Items.Add(followItem);
-
-        var systemItem = new ToggleMenuFlyoutItem
-        {
-            Text = L10n.T("系统自带语音"),
-            IsChecked = foreignVoiceMode == AudioPlayer.ForeignWordVoiceMode.System,
-        };
-        systemItem.Click += (_, _) =>
-        {
-            _library.Prefs.ForeignVoiceId = AudioPlayer.ForeignVoiceSystemSentinel;
-            _library.SavePrefs();
-            BroadcastForeignPrefsWithoutSelfRefresh();
-            RenderActivePage();
-        };
-        foreignVoiceMenu.Items.Add(systemItem);
-        foreignVoiceMenu.Items.Add(new MenuFlyoutSeparator());
-
-        var pickSpecificItem = new MenuFlyoutItem
-        {
-            Text = L10n.T("指定其他音色…"),
-        };
-        pickSpecificItem.Click += async (_, _) =>
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(foreignVoiceBtn, "yy.settings.foreignVoice");
+        foreignVoiceBtn.Click += async (_, _) =>
         {
             if (RootGrid.XamlRoot is not { } xr) return;
             _settingsPreviewSeq++;
             _settingsPreviewingLang = null;
             AudioPlayer.StopActivePreview();
+
+            string wantLang = string.Equals(_library.Prefs.ForeignAccent, "us", StringComparison.OrdinalIgnoreCase) ? "en-US" : "en-GB";
+            string systemAccentBadge = string.Equals(_library.Prefs.ForeignAccent, "us", StringComparison.OrdinalIgnoreCase) ? "en-US" : "en-GB";
+            var quickOptions = new List<Yuyue.UI.Reader.ReaderPaneView.VoicePickerQuickOption>
+            {
+                new(
+                    Id: "",
+                    Title: L10n.T("跟随朗读设置"),
+                    Subtitle: $"{L10n.T("当前跟随")}：{enFollowInfo.DisplayLabel}",
+                    Badge: L10n.T("推荐"),
+                    SearchKeywords: "follow reading 推荐 默认",
+                    IsSelected: foreignVoiceMode == AudioPlayer.ForeignWordVoiceMode.FollowReading,
+                    PreviewAsync: () => AudioPlayer.SpeakForeignWordAsync(
+                        _library,
+                        "acknowledged",
+                        wantLang,
+                        prefOverride: "",
+                        onError: msg => DispatcherQueue?.TryEnqueue(() => _ownerWindow.ShowToast(msg)))
+                ),
+                new(
+                    Id: AudioPlayer.ForeignVoiceSystemSentinel,
+                    Title: L10n.T("系统自带语音"),
+                    Subtitle: L10n.T("始终使用本机系统语音朗读单词"),
+                    Badge: systemAccentBadge,
+                    SearchKeywords: $"system windows {systemAccentBadge} 英音 美音 uk us",
+                    IsSelected: foreignVoiceMode == AudioPlayer.ForeignWordVoiceMode.System,
+                    PreviewAsync: () => AudioPlayer.SpeakForeignWordAsync(
+                        _library,
+                        "acknowledged",
+                        wantLang,
+                        prefOverride: AudioPlayer.ForeignVoiceSystemSentinel,
+                        onError: msg => DispatcherQueue?.TryEnqueue(() => _ownerWindow.ShowToast(msg)))
+                ),
+            };
+
             await Yuyue.UI.Reader.ReaderPaneView.ShowVoicePickerDialogAsync(
                 xr,
                 _library,
@@ -822,24 +831,19 @@ public sealed partial class SettingsView
                 foreignVoiceMode == AudioPlayer.ForeignWordVoiceMode.Explicit ? foreignVoicePref : "",
                 vid =>
                 {
-                    _library.Prefs.ForeignVoiceId = CastScriptWorker.NormalizeVoiceId(vid) ?? vid;
+                    string nextPref = string.IsNullOrWhiteSpace(vid)
+                        ? ""
+                        : (string.Equals(vid, AudioPlayer.ForeignVoiceSystemSentinel, StringComparison.OrdinalIgnoreCase)
+                            ? AudioPlayer.ForeignVoiceSystemSentinel
+                            : (CastScriptWorker.NormalizeVoiceId(vid) ?? vid));
+                    _library.Prefs.ForeignVoiceId = nextPref;
                     _library.SavePrefs();
                     BroadcastForeignPrefsWithoutSelfRefresh();
                     RenderActivePage();
                 },
                 darkOverride: dark,
-                languageFilter: "en");
-        };
-        foreignVoiceMenu.Items.Add(pickSpecificItem);
-        UiTypography.ApplyFlyout(foreignVoiceMenu);
-
-        var foreignVoiceBtn = new Button
-        {
-            Style = (Style)Application.Current.Resources["YYFluentButtonStyle"],
-            Height = 28,
-            MinHeight = 28,
-            Content = $"{L10n.T("换声音")} ▾",
-            Flyout = foreignVoiceMenu,
+                languageFilter: "en",
+                quickOptions: quickOptions);
         };
         foreignVoiceActs.Children.Add(foreignVoiceBtn);
 

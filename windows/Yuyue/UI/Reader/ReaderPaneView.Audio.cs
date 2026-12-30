@@ -1109,6 +1109,15 @@ public sealed partial class ReaderPaneView : IMiniPlayerSource
         return subtags[0] == want;
     }
 
+    public sealed record VoicePickerQuickOption(
+        string Id,
+        string Title,
+        string Subtitle,
+        string? Badge,
+        string SearchKeywords,
+        bool IsSelected,
+        System.Func<System.Threading.Tasks.Task>? PreviewAsync = null);
+
     public static async Task ShowVoicePickerDialogAsync(
         XamlRoot xamlRoot,
         LibraryService library,
@@ -1119,7 +1128,8 @@ public sealed partial class ReaderPaneView : IMiniPlayerSource
         string? roleName = null,
         bool? darkOverride = null,
         string? languageFilter = null,
-        string? initialSourceFilter = null)
+        string? initialSourceFilter = null,
+        System.Collections.Generic.IReadOnlyList<VoicePickerQuickOption>? quickOptions = null)
     {
         bool dark = darkOverride ?? ThemeHelper.IsDark(library.Prefs.ToElementTheme());
         var p = ThemeHelper.Palette(dark);
@@ -1134,6 +1144,7 @@ public sealed partial class ReaderPaneView : IMiniPlayerSource
             ? "all"
             : DevicePrefs.VoiceLanguage(languageFilter);
         string activeSource = string.IsNullOrWhiteSpace(initialSourceFilter) ? "all" : initialSourceFilter;
+        string activeGender = "all";
         int quoteOffset = 0;
         bool userEditedSample = false;
         string? previewingVoiceId = null;
@@ -1339,6 +1350,151 @@ public sealed partial class ReaderPaneView : IMiniPlayerSource
                 };
                 sourceTabsHost.Children.Add(tabBtn);
             }
+        }
+
+        Border MakeQuickOptionCard(VoicePickerQuickOption opt)
+        {
+            var optCap = opt;
+            string previewKey = $"__quick__:{optCap.Id}";
+            bool isSel = optCap.IsSelected;
+            bool isPlaying = string.Equals(previewingVoiceId, previewKey, StringComparison.Ordinal);
+
+            var row = new Grid { ColumnSpacing = 9 };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(20) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            string glyph = string.IsNullOrEmpty(optCap.Id) ? "headphones" : "laptop";
+            var icon = YYIcons.Make(glyph, 14, ThemeHelper.Brush(isSel || isPlaying ? tc.Accent : p.T2));
+            Grid.SetColumn(icon, 0);
+            row.Children.Add(icon);
+
+            var meta = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
+            var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
+            titleRow.Children.Add(L10n.Skip(new TextBlock
+            {
+                Text = optCap.Title,
+                FontSize = 12.5,
+                FontWeight = (isSel || isPlaying) ? FontWeights.SemiBold : FontWeights.Normal,
+                Foreground = ThemeHelper.Brush(isSel || isPlaying ? tc.Accent : p.T1),
+                MaxLines = 1,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+            }));
+            if (!string.IsNullOrWhiteSpace(optCap.Badge))
+            {
+                titleRow.Children.Add(new Border
+                {
+                    CornerRadius = new CornerRadius(4),
+                    Background = ThemeHelper.Brush(p.Inset),
+                    Padding = new Thickness(5, 1, 5, 1),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Child = L10n.Skip(new TextBlock
+                    {
+                        Text = optCap.Badge,
+                        FontSize = 10,
+                        Foreground = ThemeHelper.Brush(p.T2),
+                    }),
+                });
+            }
+            meta.Children.Add(titleRow);
+            if (!string.IsNullOrWhiteSpace(optCap.Subtitle))
+            {
+                meta.Children.Add(L10n.Skip(new TextBlock
+                {
+                    Text = optCap.Subtitle,
+                    FontSize = 10.5,
+                    Foreground = ThemeHelper.Brush(isPlaying ? tc.Accent : p.T3),
+                    MaxLines = 1,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                }));
+            }
+            Grid.SetColumn(meta, 1);
+            row.Children.Add(meta);
+
+            if (optCap.PreviewAsync is not null)
+            {
+                var onAccent = ThemeHelper.OnAccentFill(tc.Fill);
+                var previewInner = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
+                previewInner.Children.Add(YYIcons.Make(isPlaying ? "stop" : "play", 10, ThemeHelper.Brush(isPlaying ? onAccent : p.T1), filled: true));
+                previewInner.Children.Add(L10n.Skip(new TextBlock
+                {
+                    Text = L10n.T(isPlaying ? "停止" : "试听"),
+                    FontSize = 11,
+                    Foreground = ThemeHelper.Brush(isPlaying ? onAccent : p.T1),
+                    VerticalAlignment = VerticalAlignment.Center,
+                }));
+                var previewBtn = new Button
+                {
+                    Style = (Style)Application.Current.Resources[isPlaying ? "YYFluentAccentButtonStyle" : "YYFluentButtonStyle"],
+                    Height = 26,
+                    MinHeight = 26,
+                    Padding = new Thickness(9, 0, 9, 0),
+                    Content = previewInner,
+                    VerticalAlignment = VerticalAlignment.Center,
+                };
+                previewBtn.Click += async (_, _) =>
+                {
+                    if (string.Equals(previewingVoiceId, previewKey, StringComparison.Ordinal))
+                    {
+                        previewSeq++;
+                        previewingVoiceId = null;
+                        AudioPlayer.StopActivePreview();
+                        rebuildListRef?.Invoke();
+                        return;
+                    }
+                    int mySeq = ++previewSeq;
+                    previewingVoiceId = previewKey;
+                    rebuildListRef?.Invoke();
+                    try
+                    {
+                        await optCap.PreviewAsync();
+                    }
+                    catch { }
+                    finally
+                    {
+                        if (dialogOpen && previewSeq == mySeq && string.Equals(previewingVoiceId, previewKey, StringComparison.Ordinal))
+                        {
+                            previewingVoiceId = null;
+                            rebuildListRef?.Invoke();
+                        }
+                    }
+                };
+                Grid.SetColumn(previewBtn, 2);
+                row.Children.Add(previewBtn);
+            }
+
+            var pickBtn = new Button
+            {
+                Style = (Style)Application.Current.Resources[isSel ? "YYFluentSoftAccentButtonStyle" : "YYFluentButtonStyle"],
+                Height = 26,
+                MinHeight = 26,
+                Padding = new Thickness(10, 0, 10, 0),
+                FontSize = 11,
+                Content = L10n.T(isSel ? "当前" : "选用"),
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            pickBtn.Click += (_, _) =>
+            {
+                previewSeq++;
+                previewingVoiceId = null;
+                AudioPlayer.StopActivePreview();
+                onPicked(optCap.Id);
+                dialogOpen = false;
+                dlgRef?.Hide();
+            };
+            Grid.SetColumn(pickBtn, 3);
+            row.Children.Add(pickBtn);
+
+            return new Border
+            {
+                CornerRadius = new CornerRadius(6),
+                Background = ThemeHelper.Brush(isSel || isPlaying ? tc.Soft : p.Card),
+                BorderBrush = ThemeHelper.Brush(isSel || isPlaying ? tc.Edge : p.Line),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(10, 7, 10, 7),
+                Child = row,
+            };
         }
 
         Border MakeVoiceRowCard(SpeechVoiceOption v, bool isPinnedCurrent)
@@ -1642,6 +1798,7 @@ public sealed partial class ReaderPaneView : IMiniPlayerSource
             {
                 if (activeSource != "all" && ResolveVoiceSourceFilterKey(v) != activeSource) return false;
                 if (!MatchesLanguageTag(v, activeLang)) return false;
+                if (activeGender != "all" && !string.Equals(v.Gender, activeGender, StringComparison.OrdinalIgnoreCase)) return false;
                 if (terms.Length > 0)
                 {
                     string hay = $"{v.Label} {v.Id} {v.Language ?? ""} {v.Gender ?? ""} {(v.Gender == "female" ? "女声" : v.Gender == "male" ? "男声" : "")}";
@@ -1649,6 +1806,25 @@ public sealed partial class ReaderPaneView : IMiniPlayerSource
                 }
                 return true;
             }).ToList();
+
+            var matchingQuick = quickOptions is { Count: > 0 } && activeSource == "all" && activeGender == "all"
+                ? quickOptions.Where(q => AudioPlayer.MatchesForeignVoiceQuickOption(
+                    q.Title, q.Subtitle, q.Badge, q.SearchKeywords, query)).ToList()
+                : new List<VoicePickerQuickOption>();
+
+            if (matchingQuick.Count > 0)
+            {
+                listStack.Children.Add(new TextBlock
+                {
+                    Text = L10n.T("发音方式"),
+                    FontSize = 11,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = ThemeHelper.Brush(p.T3),
+                    Margin = new Thickness(2, 0, 0, 0),
+                });
+                foreach (var q in matchingQuick)
+                    listStack.Children.Add(MakeQuickOptionCard(q));
+            }
 
             if (currentOpt is not null && terms.Length == 0 && (activeSource == "all" || ResolveVoiceSourceFilterKey(currentOpt) == activeSource))
             {
@@ -1658,12 +1834,12 @@ public sealed partial class ReaderPaneView : IMiniPlayerSource
                     FontSize = 11,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = ThemeHelper.Brush(tc.Accent),
-                    Margin = new Thickness(2, 0, 0, 0),
+                    Margin = new Thickness(2, listStack.Children.Count == 0 ? 0 : 6, 0, 0),
                 });
                 listStack.Children.Add(MakeVoiceRowCard(currentOpt, isPinnedCurrent: true));
             }
 
-            if (filtered.Count == 0)
+            if (filtered.Count == 0 && matchingQuick.Count == 0)
             {
                 listStack.Children.Add(new TextBlock
                 {
@@ -1849,12 +2025,27 @@ public sealed partial class ReaderPaneView : IMiniPlayerSource
 
         rebuildListRef = RebuildList;
 
-        // Language toggle + search row
+        // Language toggle + gender filter + search row
         var searchLangGrid = new Grid { ColumnSpacing = 8 };
         searchLangGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         searchLangGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        searchLangGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         Grid.SetColumn(searchBox, 0);
         searchLangGrid.Children.Add(searchBox);
+
+        var genderSeg = YYChrome.MakeSegmentedBar(
+            [("all", L10n.T("全部")), ("female", L10n.T("女声")), ("male", L10n.T("男声"))],
+            activeGender,
+            val =>
+            {
+                activeGender = val;
+                RebuildList();
+            },
+            dark,
+            fontSize: 11.5,
+            height: 32);
+        Grid.SetColumn(genderSeg, 1);
+        searchLangGrid.Children.Add(genderSeg);
 
         var langChoices = new List<(string Code, string Label)>
         {
@@ -1875,9 +2066,9 @@ public sealed partial class ReaderPaneView : IMiniPlayerSource
 
         var langCombo = new ComboBox
         {
-            MinWidth = 128,
+            MinWidth = 108,
             Height = 32,
-            FontSize = 12,
+            FontSize = 11.5,
             VerticalAlignment = VerticalAlignment.Center,
         };
         foreach (var (_, lbl) in langChoices) langCombo.Items.Add(lbl);
@@ -1891,7 +2082,7 @@ public sealed partial class ReaderPaneView : IMiniPlayerSource
                 sampleBox.Text = PickDailyAuditionQuote(activeLang, quoteOffset);
             RebuildList();
         };
-        Grid.SetColumn(langCombo, 1);
+        Grid.SetColumn(langCombo, 2);
         searchLangGrid.Children.Add(langCombo);
 
         // Calm warm-stationery audition quote strip: label + borderless serif line + subtle actions
@@ -2187,7 +2378,7 @@ public sealed partial class ReaderPaneView : IMiniPlayerSource
             Content = listStack,
         });
 
-        dlgRef = YYChrome.CreateFluentDialog(xamlRoot, dark, 600, root, tint: library.Prefs.Tint);
+        dlgRef = YYChrome.CreateFluentDialog(xamlRoot, dark, 560, root, tint: library.Prefs.Tint);
         dlgRef.Opened += (_, _) => searchBox.Focus(FocusState.Programmatic);
         dlgRef.Closed += (_, _) =>
         {

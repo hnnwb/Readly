@@ -493,6 +493,309 @@ enum ForeignWordVoice {
     }
 }
 
+/// Categorized & searchable model for lookup pronunciation voices, shared by macOS and iOS.
+enum ForeignVoiceCatalog {
+    enum Category: Hashable, Identifiable, Sendable {
+        case pokka
+        case neutts
+        case kokoro
+        case cloned
+        case cloud(CloudVoice.Provider)
+        case system
+
+        var id: String {
+            switch self {
+            case .pokka: "pokka"
+            case .neutts: "neutts"
+            case .kokoro: "kokoro"
+            case .cloned: "cloned"
+            case .cloud(let p): "cloud.\(p.rawValue)"
+            case .system: "system"
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .pokka: String(localized: "Pokka 离线")
+            case .neutts: String(localized: "NeuTTS 离线")
+            case .kokoro: String(localized: "Kokoro 离线")
+            case .cloned: String(localized: "我的克隆")
+            case .cloud(let p): p.title
+            case .system: String(localized: "系统自带")
+            }
+        }
+
+        var shortTitle: String {
+            switch self {
+            case .pokka: String(localized: "Pokka 离线")
+            case .neutts: String(localized: "NeuTTS 离线")
+            case .kokoro: String(localized: "Kokoro 离线")
+            case .cloned: String(localized: "我的克隆")
+            case .cloud(let p): p.tabTitle
+            case .system: String(localized: "系统自带")
+            }
+        }
+
+        var searchAliases: String {
+            switch self {
+            case .pokka: "pokka 离线 offline"
+            case .neutts: "neutts 离线 offline"
+            case .kokoro: "kokoro 离线 offline"
+            case .cloned: "clone cloned 克隆 我的克隆"
+            case .cloud(let p): "\(p.title) \(p.tabTitle) \(p.aliases) 云端 cloud"
+            case .system: "system apple 系统自带 系统语音 本机"
+            }
+        }
+
+        var serviceTileMark: ServiceTile.Mark? {
+            switch self {
+            case .pokka: .pokka
+            case .neutts: .neutts
+            case .kokoro: .kokoro
+            case .cloned: nil
+            case .cloud(let p): .cloud(p)
+            case .system:
+                #if os(macOS)
+                .laptop
+                #else
+                .phone
+                #endif
+            }
+        }
+    }
+
+    enum GenderFilter: String, CaseIterable, Identifiable, Sendable {
+        case all, female, male
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .all: String(localized: "全部")
+            case .female: String(localized: "女声")
+            case .male: String(localized: "男声")
+            }
+        }
+
+        func matches(_ gender: CharacterGender) -> Bool {
+            switch self {
+            case .all: true
+            case .female: gender == .f
+            case .male: gender == .m
+            }
+        }
+    }
+
+    struct Item: Identifiable, Hashable, Sendable {
+        let id: String
+        let name: String
+        let category: Category
+        let detail: String
+        let badge: String?
+        let gender: CharacterGender
+        let searchText: String
+    }
+
+    struct Section: Identifiable, Hashable, Sendable {
+        let category: Category
+        let items: [Item]
+
+        var id: String { category.id }
+        var title: String { category.title }
+        var shortTitle: String { category.shortTitle }
+    }
+
+    static func sections(for accentTag: String) -> [Section] {
+        sections(from: Voices.all(for: accentTag))
+    }
+
+    static func sections(from voices: [any Voice]) -> [Section] {
+        let items = voices.map(makeItem)
+        return group(items: items)
+    }
+
+    static func group(items: [Item]) -> [Section] {
+        var byCategory: [Category: [Item]] = [:]
+        for item in items {
+            byCategory[item.category, default: []].append(item)
+        }
+        var ordered: [Category] = [.pokka, .neutts, .kokoro, .cloned]
+        ordered += CloudVoice.Provider.allCases.map { .cloud($0) }
+        ordered.append(.system)
+
+        var out: [Section] = []
+        for cat in ordered {
+            if let list = byCategory[cat], !list.isEmpty {
+                out.append(Section(category: cat, items: list))
+            }
+        }
+        return out
+    }
+
+    static func filter(
+        sections: [Section],
+        query: String,
+        category: Category?,
+        gender: GenderFilter
+    ) -> [Section] {
+        let tokens = queryTokens(from: query)
+        return sections.compactMap { section in
+            if let category, section.category != category { return nil }
+            let matched = section.items.filter { item in
+                guard gender.matches(item.gender) else { return false }
+                guard !tokens.isEmpty else { return true }
+                return tokens.allSatisfy { item.searchText.contains($0) }
+            }
+            return matched.isEmpty ? nil : Section(category: section.category, items: matched)
+        }
+    }
+
+    static func hasGenderMetadata(in sections: [Section]) -> Bool {
+        sections.contains { sec in
+            sec.items.contains { $0.gender == .f || $0.gender == .m }
+        }
+    }
+
+    static func matchesQuickOption(
+        title: String,
+        detail: String,
+        keywords: String,
+        query: String
+    ) -> Bool {
+        let tokens = queryTokens(from: query)
+        guard !tokens.isEmpty else { return true }
+        let hay = "\(title) \(detail) \(keywords)".lowercased()
+        return tokens.allSatisfy { hay.contains($0) }
+    }
+
+    static func category(of voiceID: String, in sections: [Section]) -> Category? {
+        let trimmed = voiceID.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed != ForeignPrefs.systemVoiceSentinel else { return nil }
+        return sections.first { sec in sec.items.contains { $0.id == trimmed } }?.category
+    }
+
+    static func queryTokens(from query: String) -> [String] {
+        query
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+            .split(whereSeparator: \.isWhitespace)
+            .map(String.init)
+    }
+
+    static func genderKeywords(for gender: CharacterGender) -> String {
+        switch gender {
+        case .f: "女声 female woman"
+        case .m: "男声 male man"
+        case .unknown: ""
+        }
+    }
+
+    static func accentKeywords(for tag: String) -> String {
+        let lower = tag.replacingOccurrences(of: "_", with: "-").lowercased()
+        if lower.hasPrefix("en-gb") { return "en-gb uk british 英音 英国" }
+        if lower.hasPrefix("en-us") { return "en-us us american 美音 美国" }
+        if lower.hasPrefix("en-au") { return "en-au au australian 澳音 澳大利亚" }
+        if lower.hasPrefix("en-ie") { return "en-ie ie irish 爱尔兰" }
+        if lower.hasPrefix("en-in") { return "en-in in indian 印度" }
+        return lower
+    }
+
+    static func makeItem(from voice: any Voice) -> Item {
+        let category: Category
+        let detail: String
+        let badge: String?
+        let gender: CharacterGender
+        var extraTokens: [String] = []
+
+        if let p = voice as? PokkaVoice {
+            category = .pokka
+            detail = p.summaryLine
+            badge = p.spec.variety.isEmpty ? nil : p.spec.variety
+            gender = p.spec.gender
+            if !p.spec.variety.isEmpty { extraTokens.append(accentKeywords(for: p.spec.variety)) }
+        } else if let n = voice as? NeuTtsVoice {
+            category = .neutts
+            detail = n.summaryLine
+            badge = nil
+            gender = n.spec.gender
+        } else if let k = voice as? KokoroVoice {
+            category = .kokoro
+            detail = k.summaryLine
+            badge = nil
+            gender = k.speaker.gender
+        } else if let pc = voice as? PokkaClonedVoice {
+            category = .cloned
+            detail = pc.qualityName ?? String(localized: "Pokka 本地克隆")
+            badge = nil
+            gender = .unknown
+        } else if let nc = voice as? NeuTtsClonedVoice {
+            category = .cloned
+            detail = nc.qualityName ?? String(localized: "NeuTTS 本地克隆")
+            badge = nil
+            gender = .unknown
+        } else if let cl = voice as? ClonedVoice {
+            category = .cloned
+            detail = cl.qualityName ?? String(localized: "克隆")
+            badge = nil
+            gender = .unknown
+        } else if let c = voice as? CardVoice {
+            category = .cloned
+            detail = c.summaryLine
+            badge = nil
+            gender = c.card.gender
+        } else if let cloud = voice as? CloudVoice {
+            category = .cloud(cloud.provider)
+            let lang = cloud.language ?? ""
+            detail = lang.isEmpty ? cloud.provider.title : (Locale.current.localizedString(forIdentifier: lang) ?? lang)
+            badge = lang.isEmpty ? nil : lang
+            switch cloud.gender?.lowercased() {
+            case "female": gender = .f
+            case "male": gender = .m
+            default: gender = .unknown
+            }
+            if !lang.isEmpty { extraTokens.append(accentKeywords(for: lang)) }
+        } else if let sys = voice as? SystemVoice {
+            category = .system
+            let localizedLang = Locale.current.localizedString(forIdentifier: sys.language) ?? sys.language
+            detail = localizedLang
+            badge = sys.qualityName ?? sys.language
+            switch sys.gender {
+            case .female: gender = .f
+            case .male: gender = .m
+            default: gender = .unknown
+            }
+            extraTokens.append(sys.language)
+            extraTokens.append(accentKeywords(for: sys.language))
+        } else {
+            category = .system
+            detail = voice.qualityName ?? ""
+            badge = nil
+            gender = .unknown
+        }
+
+        let hayParts = [
+            voice.id,
+            voice.name,
+            detail,
+            badge ?? "",
+            category.title,
+            category.shortTitle,
+            category.searchAliases,
+            genderKeywords(for: gender),
+        ] + extraTokens
+
+        return Item(
+            id: voice.id,
+            name: voice.name,
+            category: category,
+            detail: detail,
+            badge: badge,
+            gender: gender,
+            searchText: hayParts.joined(separator: " ").lowercased()
+        )
+    }
+}
+
 #if os(iOS)
 @MainActor
 enum ReadingGlosses {

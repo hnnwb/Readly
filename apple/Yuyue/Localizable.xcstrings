@@ -65818,6 +65818,22 @@
         }
       }
     },
+    "当前跟随" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Following"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當前跟隨"
+          }
+        }
+      }
+    },
     "当前跟随系统字号；拨动刻度可单独指定" : {
       "localizations" : {
         "en" : {
@@ -75637,6 +75653,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜尋這本書"
+          }
+        }
+      }
+    },
+    "搜索音色、来源或特征…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search voices, sources, or traits…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索音色、來源或特徵…"
           }
         }
       }
@@ -87298,6 +87330,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "找不到符合的設定項，試試搜尋：標籤、系統匣、空白鍵、雲母、快速鍵、WebDAV、DeepSeek、Obsidian"
+          }
+        }
+      }
+    },
+    "未找到匹配的音色" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching voices"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到匹配的音色"
           }
         }
       }
@@ -101271,6 +101319,22 @@
         }
       }
     },
+    "清空筛选" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear filters"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空篩選"
+          }
+        }
+      }
+    },
     "清空记录" : {
       "localizations" : {
         "en" : {
@@ -113480,6 +113544,22 @@
         }
       }
     },
+    "系" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系"
+          }
+        }
+      }
+    },
     "系统" : {
       "localizations" : {
         "en" : {
@@ -124309,6 +124389,22 @@
         }
       }
     },
+    "试听：acknowledged" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview: acknowledged"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試聽：acknowledged"
+          }
+        }
+      }
+    },
     "试听：《%@》停着的那一句" : {
       "localizations" : {
         "en" : {
@@ -129713,6 +129809,22 @@
         }
       }
     },
+    "跟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "F"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟"
+          }
+        }
+      }
+    },
     "跟书" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -130261,6 +130373,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跨桌面空間與全屏應用置頂"
+          }
+        }
+      }
+    },
+    "跨端多语种离线" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cross-platform multilingual offline"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跨端多語種離線"
           }
         }
       }
@@ -131701,6 +131829,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "輕量極速"
+          }
+        }
+      }
+    },
+    "轻量离线旁白" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lightweight offline narration"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輕量離線旁白"
           }
         }
       }

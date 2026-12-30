@@ -124,19 +124,11 @@ fun ForeignPage(core: uniffi.yuyue_core.YuyueCore) {
     var voiceSheetOpen by remember { mutableStateOf(false) }
     var voiceLabel by remember { mutableStateOf(t("跟随朗读设置")) }
     var followDetail by remember { mutableStateOf("") }
-    var voiceChoices by remember { mutableStateOf<List<BookVoice>>(emptyList()) }
-    var previewingKey by remember { mutableStateOf<String?>(null) }
-    var previewError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(voiceId, accent) {
         withContext(Dispatchers.IO) {
             voiceLabel = WordVoice.displayTitle(voiceId)
             followDetail = WordVoice.followReadingDetail(accent)
-        }
-    }
-    LaunchedEffect(voiceSheetOpen, accent) {
-        if (voiceSheetOpen) {
-            voiceChoices = withContext(Dispatchers.IO) { Voices.all(accent) }
         }
     }
     DisposableEffect(Unit) {
@@ -154,7 +146,6 @@ fun ForeignPage(core: uniffi.yuyue_core.YuyueCore) {
                     value = voiceLabel,
                     chevron = true,
                 ) {
-                    previewError = null
                     voiceSheetOpen = true
                 }
             }
@@ -311,118 +302,68 @@ fun ForeignPage(core: uniffi.yuyue_core.YuyueCore) {
     }
 
     if (voiceSheetOpen) {
-        ModalBottomSheet(
-            onDismissRequest = {
+        val trimmedVoice = voiceId.trim()
+        val systemBadge = if (accent == "en-US") "en-US" else "en-GB"
+        val quickOptions = listOf(
+            app.yuyue.reader.VoicePickerQuickOption(
+                id = "__follow__",
+                avatarText = t("跟"),
+                title = t("跟随朗读设置"),
+                subtitle = followDetail,
+                badge = t("推荐"),
+                keywords = "follow reading 推荐 默认",
+                selected = trimmedVoice.isEmpty(),
+                onPreview = { WordVoice.say(context = context, text = "acknowledged", language = accent, prefOverride = "") },
+                onPick = {
+                    WordVoice.stop()
+                    voiceId = ""
+                    voiceSheetOpen = false
+                },
+            ),
+            app.yuyue.reader.VoicePickerQuickOption(
+                id = ForeignPrefs.SYSTEM_VOICE_SENTINEL,
+                avatarText = t("系"),
+                title = t("系统自带语音"),
+                subtitle = if (accent == "en-US") t("美音 (en-US)") else t("英音 (en-GB)"),
+                badge = systemBadge,
+                keywords = "system android $systemBadge ${app.yuyue.reader.VoicePickerCatalog.accentKeywords(systemBadge)}",
+                selected = trimmedVoice == ForeignPrefs.SYSTEM_VOICE_SENTINEL,
+                onPreview = {
+                    WordVoice.say(
+                        context = context,
+                        text = "acknowledged",
+                        language = accent,
+                        prefOverride = ForeignPrefs.SYSTEM_VOICE_SENTINEL,
+                    )
+                },
+                onPick = {
+                    WordVoice.stop()
+                    voiceId = ForeignPrefs.SYSTEM_VOICE_SENTINEL
+                    voiceSheetOpen = false
+                },
+            ),
+        )
+        val explicitSelected = trimmedVoice.takeIf { it.isNotEmpty() && it != ForeignPrefs.SYSTEM_VOICE_SENTINEL }
+        app.yuyue.reader.VoicePickerSheet(
+            core = core,
+            dataDir = app.yuyue.YuyueApp.instance.library.dataDir,
+            bookID = null,
+            bookTitle = null,
+            language = accent,
+            selectedId = explicitSelected,
+            nextBookSentence = "acknowledged",
+            title = t("查词发音音色"),
+            quickOptions = quickOptions,
+            showCloneAction = false,
+            onSelect = { v ->
                 WordVoice.stop()
-                previewingKey = null
+                voiceId = v.id
+            },
+            dismiss = {
+                WordVoice.stop()
                 voiceSheetOpen = false
             },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = YY.c.bg,
-            dragHandle = { YYSheetDragHandle() },
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 520.dp)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(t("查词发音音色"), style = YY.font(15f, FontWeight.SemiBold), color = YY.c.t1)
-                previewError?.takeIf { it.isNotBlank() }?.let { err ->
-                    Text(err, style = YY.font(11f), color = YY.c.danger)
-                }
-
-                @Composable
-                fun VoiceOptionRow(id: String, title: String, detail: String?) {
-                    val selected = voiceId.trim() == id
-                    val pKey = id.ifEmpty { "__follow__" }
-                    val playing = previewingKey == pKey
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                voiceId = id
-                                previewError = null
-                            }
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                title,
-                                style = YY.font(13f, if (selected) FontWeight.SemiBold else FontWeight.Normal),
-                                color = YY.c.t1,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            detail?.takeIf { it.isNotBlank() }?.let {
-                                Text(it, style = YY.font(11f), color = YY.c.t3, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                        if (selected) {
-                            Icon(Icons.check, null, tint = YY.tint.accent, modifier = Modifier.size(16.dp))
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(30.dp)
-                                .clip(CircleShape)
-                                .background(YY.c.inset)
-                                .clickable {
-                                    if (playing) {
-                                        WordVoice.stop()
-                                        previewingKey = null
-                                    } else {
-                                        previewError = null
-                                        previewingKey = pKey
-                                        WordVoice.say(
-                                            context = context,
-                                            text = "acknowledged",
-                                            language = accent,
-                                            prefOverride = id,
-                                            onFinished = { if (previewingKey == pKey) previewingKey = null },
-                                            onError = { msg ->
-                                                if (previewingKey == pKey) previewingKey = null
-                                                previewError = msg
-                                            },
-                                        )
-                                    }
-                                },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                if (playing) Icons.stop else Icons.play,
-                                if (playing) t("停止") else t("试听"),
-                                tint = if (playing) YY.tint.accent else YY.c.t2,
-                                modifier = Modifier.size(13.dp),
-                            )
-                        }
-                    }
-                }
-
-                YYGroup {
-                    row { VoiceOptionRow("", t("跟随朗读设置"), followDetail) }
-                    row {
-                        VoiceOptionRow(
-                            ForeignPrefs.SYSTEM_VOICE_SENTINEL,
-                            t("系统自带语音"),
-                            if (accent == "en-US") t("美音 (en-US)") else t("英音 (en-GB)"),
-                        )
-                    }
-                }
-                if (voiceChoices.isNotEmpty()) {
-                    YYLabel(t("指定音色"))
-                    YYGroup {
-                        voiceChoices.forEach { v ->
-                            row { VoiceOptionRow(v.id, v.name, v.qualityName) }
-                        }
-                    }
-                }
-            }
-        }
+        )
     }
 }
 

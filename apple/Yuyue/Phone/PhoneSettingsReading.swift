@@ -1099,6 +1099,8 @@ struct PhoneForeign: View {
     @AppStorage(ForeignPrefs.glossVocabKey) private var glossVocab = false
     @AppStorage(ForeignPrefs.glossSizeKey) private var glossSizeRaw = ForeignPrefs.GlossSize.md.rawValue
     @AppStorage(ForeignPrefs.glossColorKey) private var glossColor = ""
+    @State private var voicePickerShown = false
+    @State private var voicePickerError: String?
 
     private var glossSizeBinding: Binding<ForeignPrefs.GlossSize?> {
         Binding(
@@ -1113,8 +1115,9 @@ struct PhoneForeign: View {
             groupLabel(String(localized: "查词")).padding(.top, YYUI.s(16))
             YYGroup {
                 YYRow(title: String(localized: "查词时自动发音")) { YYSwitch(isOn: $speak, label: String(localized: "查词时自动发音")) }
-                NavigationLink {
-                    PhoneForeignVoicePicker(voiceID: $voiceID, accent: accent)
+                Button {
+                    voicePickerError = nil
+                    voicePickerShown = true
                 } label: {
                     YYRow(
                         String(localized: "查词发音音色"),
@@ -1124,6 +1127,15 @@ struct PhoneForeign: View {
                     .frame(minHeight: YYUI.s(38))
                 }
                 .buttonStyle(.plain)
+                .sheet(isPresented: $voicePickerShown) {
+                    VoicePickerSheet.foreignWordPicker(
+                        voiceID: $voiceID,
+                        accent: accent,
+                        errorMessage: $voicePickerError,
+                        onClose: { voicePickerShown = false }
+                    )
+                    .presentationBackground(YYColor.bg)
+                }
                 YYRow(title: String(localized: "英文发音")) {
                     YYSegments(items: [(ForeignPrefs.Accent.british, String(localized: "英音")), (ForeignPrefs.Accent.american, String(localized: "美音"))], selection: $accent, small: true)
                         .fixedSize(horizontal: true, vertical: false)
@@ -1279,115 +1291,6 @@ struct PhoneForeign: View {
             .padding(.bottom, YYUI.s(6))
         }
         .animation(YYMotion.standard, value: "\(gloss)\(level)\(glossVocab)\(glossSizeRaw)\(glossColor)")
-    }
-}
-
-private struct PhoneForeignVoicePicker: View {
-    @Binding var voiceID: String
-    let accent: ForeignPrefs.Accent
-    @State private var previewingID: String?
-    @State private var errorMessage: String?
-
-    var body: some View {
-        let trimmed = voiceID.trimmingCharacters(in: .whitespacesAndNewlines)
-        let voices = Voices.all(for: accent.rawValue)
-        YYPage {
-            if let errorMessage, !errorMessage.isEmpty {
-                Text(errorMessage)
-                    .font(YYUI.font(11))
-                    .foregroundStyle(YYColor.danger)
-                    .padding(.bottom, YYUI.s(8))
-            }
-            PhoneSettingsHeading(String(localized: "发音方式"))
-            YYGroup {
-                voiceRow(
-                    id: "",
-                    title: String(localized: "跟随朗读设置"),
-                    detail: ForeignWordVoice.followReadingDetail(for: accent.rawValue),
-                    selected: trimmed.isEmpty
-                )
-                voiceRow(
-                    id: ForeignPrefs.systemVoiceSentinel,
-                    title: String(localized: "系统自带语音"),
-                    detail: accent == .american ? String(localized: "美音 (en-US)") : String(localized: "英音 (en-GB)"),
-                    selected: trimmed == ForeignPrefs.systemVoiceSentinel
-                )
-            }
-            if !voices.isEmpty {
-                PhoneSettingsHeading(String(localized: "指定音色")).padding(.top, YYUI.s(14))
-                YYGroup {
-                    ForEach(voices, id: \.id) { v in
-                        voiceRow(
-                            id: v.id,
-                            title: v.name,
-                            detail: v.qualityName,
-                            selected: trimmed == v.id
-                        )
-                    }
-                }
-            }
-        }
-        .navigationTitle("查词发音音色")
-        .navigationBarTitleDisplayMode(.inline)
-        .onDisappear {
-            if previewingID != nil {
-                ForeignWordVoice.stop()
-                previewingID = nil
-            }
-        }
-    }
-
-    private func voiceRow(id: String, title: String, detail: String?, selected: Bool) -> some View {
-        let previewKey = id.isEmpty ? "__follow__" : id
-        let isPlaying = previewingID == previewKey
-        return HStack(spacing: YYUI.s(10)) {
-            Button {
-                voiceID = id
-                errorMessage = nil
-            } label: {
-                HStack(spacing: YYUI.s(8)) {
-                    VStack(alignment: .leading, spacing: YYUI.s(1)) {
-                        Text(title).font(YYUI.font(12, selected ? .semibold : .regular)).foregroundStyle(YYColor.t1)
-                        if let detail, !detail.isEmpty {
-                            Text(detail).font(YYUI.font(10)).foregroundStyle(YYColor.t3).lineLimit(1)
-                        }
-                    }
-                    Spacer(minLength: YYUI.s(6))
-                    if selected {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(YYTint.standard.accent)
-                    }
-                }
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-
-            Button {
-                if isPlaying {
-                    ForeignWordVoice.stop()
-                    previewingID = nil
-                } else {
-                    errorMessage = nil
-                    previewingID = previewKey
-                    ForeignWordVoice.speak("acknowledged", language: accent.rawValue, prefOverride: id, onFinished: {
-                        if previewingID == previewKey { previewingID = nil }
-                    }, onError: { msg in
-                        if previewingID == previewKey { previewingID = nil }
-                        errorMessage = msg
-                    })
-                }
-            } label: {
-                Image(systemName: isPlaying ? "stop.fill" : "play.fill")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(isPlaying ? YYTint.standard.accent : YYColor.t2)
-                    .frame(width: 28, height: 28)
-                    .background(YYColor.inset, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(isPlaying ? "停止" : "试听"))
-        }
-        .padding(.vertical, YYUI.s(7))
     }
 }
 

@@ -1803,6 +1803,20 @@ public sealed class AudioPlayer : IDisposable
         return false;
     }
 
+    public static bool MatchesForeignVoiceQuickOption(
+        string title,
+        string subtitle,
+        string? badge,
+        string searchKeywords,
+        string? query)
+    {
+        string trimmed = (query ?? "").Trim();
+        if (trimmed.Length == 0) return true;
+        string[] terms = trimmed.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string hay = $"{title} {subtitle} {badge ?? ""} {searchKeywords}";
+        return terms.All(t => hay.Contains(t, StringComparison.OrdinalIgnoreCase));
+    }
+
     public static string FormatForeignWordVoiceLabel(LibraryService library, string? prefOverride = null)
     {
         string pref = (prefOverride ?? library.Prefs.ForeignVoiceId ?? "").Trim();

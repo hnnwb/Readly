@@ -69,6 +69,11 @@ public sealed class ForeignAndCompanionTests
         Assert.Equal("en-US", AudioPlayer.EffectiveForeignWordLanguage("en", "us"));
         Assert.Equal("en-US", AudioPlayer.EffectiveForeignWordLanguage(null, "us"));
         Assert.Equal("fr-FR", AudioPlayer.EffectiveForeignWordLanguage("fr-FR", "uk"));
+
+        Assert.True(AudioPlayer.MatchesForeignVoiceQuickOption("跟随朗读设置", "当前跟随：Daniel", "推荐", "follow reading", ""));
+        Assert.True(AudioPlayer.MatchesForeignVoiceQuickOption("跟随朗读设置", "当前跟随：Daniel", "推荐", "follow reading", "跟随 daniel"));
+        Assert.True(AudioPlayer.MatchesForeignVoiceQuickOption("系统自带语音", "始终使用本机系统语音朗读单词", "en-GB", "system uk 英音", "系统 英音"));
+        Assert.False(AudioPlayer.MatchesForeignVoiceQuickOption("系统自带语音", "始终使用本机系统语音朗读单词", "en-GB", "system uk 英音", "kokoro"));
     }
 
     [Fact]
