@@ -274,7 +274,7 @@ public static class SnapshotAndConflictDialogs
                 // Mandatory safety snapshot before overwrite (1:1 Snapshots.swift)
                 string safetyDir = Path.Combine(library.DataDir, "snapshots");
                 Directory.CreateDirectory(safetyDir);
-                safetyPath = Path.Combine(safetyDir, $"语阅快照-覆盖前-{DateTime.Now:yyyyMMdd-HHmmss}.yuyue");
+                safetyPath = Path.Combine(safetyDir, $"Readly 快照-覆盖前-{DateTime.Now:yyyyMMdd-HHmmss}.yuyue");
                 await Task.Run(() => library.Core.MakeSnapshot(safetyPath, new SnapshotParts(true, true, true, true, false)));
             }
             await Task.Run(() => library.Core.RestoreSnapshot(snapPath, replaceMode));
@@ -473,7 +473,7 @@ public static class SnapshotAndConflictDialogs
         {
             string? outPath = await NativePickerHelper.PickSaveFileAsync(
                 ownerWindow,
-                site == ReadingSite.Goodreads ? "语阅-goodreads" : "语阅-storygraph",
+                site == ReadingSite.Goodreads ? "Readly-goodreads" : "Readly-storygraph",
                 [(L10n.T("CSV 表格"), [".csv"])]);
             if (!string.IsNullOrEmpty(outPath))
                 await File.WriteAllTextAsync(outPath, currentExport.Csv, Encoding.UTF8);

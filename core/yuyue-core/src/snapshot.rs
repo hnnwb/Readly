@@ -446,14 +446,14 @@ impl YuyueCore {
     }
 
     fn read_header(path: &str) -> Result<(Header, ZipArchive<File>)> {
-        let mut zip = ZipArchive::new(File::open(path)?).map_err(|_| CoreError::Invalid { detail: crate::i18n::tr("不是有效的语阅快照文件", "This isn't a Yuyue snapshot") })?;
+        let mut zip = ZipArchive::new(File::open(path)?).map_err(|_| CoreError::Invalid { detail: crate::i18n::tr("不是有效的 Readly 快照文件", "This isn't a Yuyue snapshot") })?;
         if zip.len() > SNAPSHOT_MAX_ENTRIES {
             return Err(snapshot_structure_too_large());
         }
         let mut text = String::new();
         let mut header_entry = zip
             .by_name(HEADER)
-            .map_err(|_| CoreError::Invalid { detail: crate::i18n::tr("不是有效的语阅快照文件", "This isn't a Yuyue snapshot") })?;
+            .map_err(|_| CoreError::Invalid { detail: crate::i18n::tr("不是有效的 Readly 快照文件", "This isn't a Yuyue snapshot") })?;
         check_header_size(header_entry.size())?;
         (&mut header_entry).take(SNAPSHOT_MAX_HEADER_BYTES + 1).read_to_string(&mut text)?;
         check_header_size(text.len() as u64)?;
@@ -465,10 +465,10 @@ impl YuyueCore {
             ),
         })?;
         if header.format != FORMAT {
-            return Err(CoreError::Invalid { detail: crate::i18n::tr("不是有效的语阅快照文件", "This isn't a Yuyue snapshot") });
+            return Err(CoreError::Invalid { detail: crate::i18n::tr("不是有效的 Readly 快照文件", "This isn't a Yuyue snapshot") });
         }
         if header.version > 1 {
-            return Err(CoreError::Invalid { detail: crate::i18n::tr("该快照由更新版本的语阅生成，请先升级应用后再导入", "This snapshot is from a newer version of Yuyue. Update the app, then import it") });
+            return Err(CoreError::Invalid { detail: crate::i18n::tr("该快照由更新版本的 Readly 生成，请先升级应用后再导入", "This snapshot is from a newer version of Yuyue. Update the app, then import it") });
         }
         Ok((header, zip))
     }
@@ -742,7 +742,7 @@ impl YuyueCore {
     /// Who made a snapshot, when, and what's in it, without reading it all.
     pub fn peek_snapshot(&self, path: String) -> Result<SnapshotAbout> {
         let bytes = std::fs::metadata(&path)?.len();
-        let not_one = || CoreError::Invalid { detail: crate::i18n::tr("不是有效的语阅快照文件", "This isn't a Yuyue snapshot") };
+        let not_one = || CoreError::Invalid { detail: crate::i18n::tr("不是有效的 Readly 快照文件", "This isn't a Yuyue snapshot") };
         let mut zip = ZipArchive::new(File::open(&path)?).map_err(|_| not_one())?;
         let mut text = String::new();
         let mut about_entry = zip.by_name(ABOUT).map_err(|_| not_one())?;

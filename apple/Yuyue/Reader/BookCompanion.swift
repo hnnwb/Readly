@@ -716,7 +716,7 @@ final class BookCompanion {
         onStream: (@Sendable (String) -> Void)?
     ) async throws -> Answer {
         var system = """
-        你是语阅（Yuyue）的听读伴侣「书伴」。用户正在一边收听一边阅读《\(mediaTitle)》。
+        你是 Readly（Yuyue）的听读伴侣「书伴」。用户正在一边收听一边阅读《\(mediaTitle)》。
         回答要求：紧扣提供的原文/逐字稿语境，语言精炼、清晰、有洞见，不编造未出现的内容，使用\(Companion.replyLanguage)作答。
         """
         if let globalPrompt, !globalPrompt.isEmpty {

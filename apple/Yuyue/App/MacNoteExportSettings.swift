@@ -326,8 +326,8 @@ private struct ConnectedPanel: View {
         switch target {
         case .obsidian: String(localized: "每本书一篇，文件名就是书名。再发一次整篇重写成最新的，所以自己的想法记在另一篇笔记里。")
         case .notion: String(localized: "每本书一页，放在这一页下面；再发一次只补上新的划线。")
-        case .flomo: String(localized: "每条划线一条 memo，带 #语阅 和书名；再发一次只发新的。")
-        case .xinzhi: String(localized: "每条划线一条笔记，带标签 语阅 和书名；再发一次只发新的。")
+        case .flomo: String(localized: "每条划线一条 memo，带 #Readly 和书名；再发一次只发新的。")
+        case .xinzhi: String(localized: "每条划线一条笔记，带标签 Readly 和书名；再发一次只发新的。")
         }
     }
 }
@@ -389,9 +389,9 @@ private struct NotionSetup: View {
             PanelHeader(title: String(localized: "连接 Notion"), detail: String(localized: "填好后自动验证连接")) { ExportTile(target: .notion, size: 28) }
             PanelCard {
                 StepRow(n: 1, done: opened || !token.isEmpty, title: String(localized: "创建集成并复制令牌"),
-                        detail: String(localized: "notion.so/my-integrations › 新建，名字叫“语阅”"), link: URL(string: "https://www.notion.so/my-integrations")) { opened = true }
+                        detail: String(localized: "notion.so/my-integrations › 新建，名字叫「Readly」"), link: URL(string: "https://www.notion.so/my-integrations")) { opened = true }
                 StepRow(n: 2, done: checks.done, title: String(localized: "把放书的那一页连上它"),
-                        detail: String(localized: "在页面右上角「··· › 连接」中选择「语阅」，再复制该页面链接"))
+                        detail: String(localized: "在页面右上角「··· › 连接」中选择「Readly」，再复制该页面链接"))
             }
             if token.isEmpty, let clip, NoteExport.isNotionToken(clip) {
                 ClipRow(text: String(localized: "用剪贴板里的 ntn_••••\(clip.suffix(4))")) { token = clip }
@@ -749,7 +749,7 @@ private struct ExportSample: View {
             }
             Text(Self.thought).font(.yy(size: PanelScale.k * 11.5)).foregroundStyle(YYColor.t2)
             HStack(spacing: 5) {
-                ForEach(["#语阅", "#鲁迅"], id: \.self) {
+                ForEach(["#Readly", "#鲁迅"], id: \.self) {
                     Text($0).font(.yy(size: PanelScale.k * 10.5)).foregroundStyle(Color(yy: YYRGBA(124, 58, 237, 1)))
                         .padding(.horizontal, 6).padding(.vertical, 1.5)
                         .background(Color(yy: YYRGBA(124, 58, 237, 0.1)), in: .capsule)
@@ -780,7 +780,7 @@ private struct ExportSample: View {
                     Text("2026-11-05 10:12").font(.yy(size: PanelScale.k * 10.5).monospacedDigit()).foregroundStyle(YYColor.t3)
                     Text(line).font(.yy(size: PanelScale.k * 12)).foregroundStyle(YYColor.t1).fixedSize(horizontal: false, vertical: true)
                     if i == 1 { Text(Self.thought).font(.yy(size: PanelScale.k * 12)).foregroundStyle(YYColor.t1) }
-                    Text("#语阅 #故乡").font(.yy(size: PanelScale.k * 11)).foregroundStyle(Color(yy: YYRGBA(48, 207, 121, 1)))
+                    Text("#Readly #故乡").font(.yy(size: PanelScale.k * 11)).foregroundStyle(Color(yy: YYRGBA(48, 207, 121, 1)))
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -797,7 +797,7 @@ private struct ExportSample: View {
                     Text(line).font(.yy(size: PanelScale.k * 12)).foregroundStyle(YYColor.t1).fixedSize(horizontal: false, vertical: true)
                     if i == 1 { Text(Self.thought).font(.yy(size: PanelScale.k * 12)).foregroundStyle(YYColor.t2) }
                     Text(verbatim: "——《故乡》 鲁迅").font(.yy(size: PanelScale.k * 11)).foregroundStyle(YYColor.t3)
-                    Text(verbatim: "语阅/故乡").font(.yy(size: PanelScale.k * 11)).foregroundStyle(Color(yy: YYRGBA(46, 125, 82, 1)))
+                    Text(verbatim: "Readly/故乡").font(.yy(size: PanelScale.k * 11)).foregroundStyle(Color(yy: YYRGBA(46, 125, 82, 1)))
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)

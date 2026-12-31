@@ -1401,7 +1401,7 @@ struct PhoneWebSearchSettings: View {
 
 // MARK: - 通用
 
-/// 通用, as the Mac's: what opening 语阅 does, and how books come in — 书库来源 and Wi‑Fi 传书
+/// 通用, as the Mac's: what opening Readly does, and how books come in — 书库来源 and Wi‑Fi 传书
 /// being the phone's ways in, where the Mac takes them dragged onto its window.
 struct PhoneGeneral: View {
     let library: Library
@@ -1435,7 +1435,7 @@ struct PhoneGeneral: View {
             PhoneSettingsHeading(String(localized: "导入"))
             YYGroup {
                 VStack(alignment: .leading, spacing: YYUI.s(4)) {
-                    Text("在「文件」中选择书籍，用语阅打开即可导入").font(YYUI.font(11.5)).foregroundStyle(YYColor.t1)
+                    Text("在「文件」中选择书籍，用 Readly 打开即可导入").font(YYUI.font(11.5)).foregroundStyle(YYColor.t1)
                     Text("文件会复制到书库，移动或删除原文件不受影响").font(YYUI.font(10)).foregroundStyle(YYColor.t3)
                     Text(verbatim: "EPUB  PDF  MOBI  AZW3  TXT  MD").font(YYUI.font(9.5, design: .monospaced)).foregroundStyle(YYColor.t2)
                         .padding(.top, YYUI.s(2))
@@ -1496,11 +1496,11 @@ struct PhoneGeneral: View {
             Text({
                 switch pending.effective {
                 case .en:
-                    String(localized: "下次启动语阅时将切换为 English。如需立即生效，请在多任务界面关闭语阅后重新打开。")
+                    String(localized: "下次启动 Readly 时将切换为 English。如需立即生效，请在多任务界面关闭 Readly 后重新打开。")
                 case .zhHant:
-                    String(localized: "下次启动语阅时将切换为繁體中文。如需立即生效，请在多任务界面关闭语阅后重新打开。")
+                    String(localized: "下次启动 Readly 时将切换为繁體中文。如需立即生效，请在多任务界面关闭 Readly 后重新打开。")
                 default:
-                    String(localized: "下次启动语阅时将切换为简体中文。如需立即生效，请在多任务界面关闭语阅后重新打开。")
+                    String(localized: "下次启动 Readly 时将切换为简体中文。如需立即生效，请在多任务界面关闭 Readly 后重新打开。")
                 }
             }())
         }
@@ -1582,19 +1582,19 @@ struct PhoneGeneral: View {
 
     private var languageSubtitle: String {
         if pendingRestart {
-            return String(localized: "待重开语阅后生效")
+            return String(localized: "待重开 Readly 后生效")
         }
         if language == .system {
             switch AppLanguage.systemLanguage {
             case .en:
-                return String(localized: "当前：English · 切换需重新打开语阅")
+                return String(localized: "当前：English · 切换需重新打开 Readly")
             case .zhHant:
-                return String(localized: "当前：繁體中文 · 切换需重新打开语阅")
+                return String(localized: "当前：繁體中文 · 切换需重新打开 Readly")
             default:
-                return String(localized: "当前：简体中文 · 切换需重新打开语阅")
+                return String(localized: "当前：简体中文 · 切换需重新打开 Readly")
             }
         }
-        return String(localized: "切换需重新打开语阅")
+        return String(localized: "切换需重新打开 Readly")
     }
 
     private var triggerFill: Color {

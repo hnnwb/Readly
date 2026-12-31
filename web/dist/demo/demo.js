@@ -822,8 +822,8 @@
     dictDef.textContent = entry
       ? pick(entry)
       : pick({
-        zh: '在线演示词表仅含精选词；在语阅 App 中可导入完整 ECDICT 或 .mdx 离线词典。',
-        'zh-Hant': '線上示範詞表僅含精選詞；在語閱 App 中可匯入完整 ECDICT 或 .mdx 離線詞典。',
+        zh: '在线演示词表仅含精选词；在Readly App 中可导入完整 ECDICT 或 .mdx 离线词典。',
+        'zh-Hant': '線上示範詞表僅含精選詞；在Readly App 中可匯入完整 ECDICT 或 .mdx 離線詞典。',
         en: 'Sample glossary covers key words; the Yuyue app supports full offline .mdx & ECDICT dictionaries.',
       });
     updateDictSaveBtn();

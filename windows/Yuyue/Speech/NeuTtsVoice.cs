@@ -28,13 +28,13 @@ public sealed class NeuTtsVoiceModel
 {
     public const string ModelName = "neutts-mini-1";
     public const string BaseArchiveName = "neutts-mini-1-base.zip";
-    public const string BaseBundleUrl = "https://github.com/inokoru/yuyue/releases/download/models-1/neutts-mini-1-base.zip";
+    public const string BaseBundleUrl = "https://github.com/hnnwb/Readly/releases/download/models-1/neutts-mini-1-base.zip";
     public const string BaseBundleDigest = "sha256:a10d917bb28273dec430da2dbf6ba651587f6ef7d1a1f8b67e22781dd43911f7";
     public const long BaseBundleBytes = 69_814_342L;
     public const int TotalMb = 67;
 
     public const string JaArchiveName = "neutts-mini-1-ja.zip";
-    public const string JaBundleUrl = "https://github.com/inokoru/yuyue/releases/download/models-1/neutts-mini-1-ja.zip";
+    public const string JaBundleUrl = "https://github.com/hnnwb/Readly/releases/download/models-1/neutts-mini-1-ja.zip";
     public const string JaBundleDigest = "sha256:1a76d899cb1ca2f05ff5c418f5f06e0317a435df3db4bbf335596448ead92564";
     public const long JaBundleBytes = 23_643_018L;
     public const int JaTotalMb = 23;

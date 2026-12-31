@@ -451,7 +451,7 @@ mod tests {
 
     #[test]
     fn item_url_encodes_colons_utf8_and_rejects_traversal() {
-        let url = onedrive_item_url("dev:1 语阅.yuyue-sync.json".into(), "/content".into()).unwrap();
+        let url = onedrive_item_url("dev:1 Readly.yuyue-sync.json".into(), "/content".into()).unwrap();
         assert_eq!(
             url,
             "https://graph.microsoft.com/v1.0/me/drive/special/approot:/dev%3A1%20%E8%AF%AD%E9%98%85.yuyue-sync.json:/content"

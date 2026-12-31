@@ -3,7 +3,7 @@
     x:Class="Yuyue.UI.Shell.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="语阅">
+    Title="Readly">
 
     <!-- Windows 11 原生单主窗口 + 40px Warm Mica Alt 标题栏与 prototype-win11 贴底多标签条 -->
     <Grid
@@ -135,7 +135,7 @@
             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <TextBlock
                     x:Name="FullScreenTitleText"
-                    Text="语阅 · 沉浸阅读"
+                    Text="Readly · 沉浸阅读"
                     FontSize="12"
                     FontWeight="Medium"
                     Foreground="{ThemeResource YYText1Brush}"

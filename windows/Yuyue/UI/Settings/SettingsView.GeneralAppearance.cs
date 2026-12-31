@@ -39,7 +39,7 @@ public sealed partial class SettingsView
         [
             ("tray_when_playing", "听书时最小化到托盘，否则退出"),
             ("always_tray", "始终最小化到系统托盘"),
-            ("exit", "直接退出语阅"),
+            ("exit", "直接退出 Readly"),
         ];
         foreach (var (_, lbl) in closeModes) closeCombo.Items.Add(L10n.T(lbl));
         closeCombo.SelectedIndex = Math.Max(0, Array.FindIndex(closeModes, x => x.Key == _library.Prefs.CloseWindowBehavior));
@@ -138,7 +138,7 @@ public sealed partial class SettingsView
         assocBtn.Click += (_, _) => RegisterWindowsFileAssociations();
         PageBodyStack.Children.Add(new FluentSettingsCard(
             "Windows 文件格式关联 (.epub / .pdf / .txt / .md / .mobi / .azw3)",
-            "注册当前用户打开方式，在资源管理器双击电子书可直接用语阅新标签打开",
+            "注册当前用户打开方式，在资源管理器双击电子书可直接用 Readly 新标签打开",
             "folder",
             assocBtn,
             dark: dark));
@@ -225,7 +225,7 @@ public sealed partial class SettingsView
         }
         PageBodyStack.Children.Add(new FluentSettingsCard(
             "自动导入文件夹",
-            !hasWatchedFolder ? "放进这个文件夹的书，下次打开语阅时自动导入" : _library.Prefs.WatchedFolder,
+            !hasWatchedFolder ? "放进这个文件夹的书，下次打开 Readly 时自动导入" : _library.Prefs.WatchedFolder,
             "folder-plus",
             watchActs,
             dark: dark));

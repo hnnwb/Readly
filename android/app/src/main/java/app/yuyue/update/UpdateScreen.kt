@@ -123,7 +123,7 @@ private fun FailedDownload(why: String, retry: () -> Unit) {
     Head(t("下载未完成"), o?.display ?: "", danger = true)
     Text(why.ifEmpty { t("网络连接中断，请检查网络后重试。书籍和笔记不受影响。") }, style = YY.font(12.5f), color = YY.c.t2, modifier = Modifier.padding(top = YY.s(14)))
     YYButton(t("重试"), ButtonKind.Main, wide = true, modifier = Modifier.padding(top = YY.s(14))) { retry() }
-    Text(t("当前网络环境下访问 GitHub 可能不稳定或下载中断，语阅未内置第三方镜像。"), style = YY.font(11.5f), color = YY.c.t3, modifier = Modifier.padding(top = YY.s(10)))
+    Text(t("当前网络环境下访问 GitHub 可能不稳定或下载中断，Readly 未内置第三方镜像。"), style = YY.font(11.5f), color = YY.c.t3, modifier = Modifier.padding(top = YY.s(10)))
 }
 
 @Composable
@@ -138,8 +138,8 @@ private fun Ready(install: () -> Unit) {
 @Composable
 private fun Permission(openSettings: () -> Unit, later: () -> Unit) {
     Hero(kicker = t("先允许安装"), version = t("未知应用"), versionPx = 32f, meta = null)
-    Text(t("新版本已下载完成。系统尚未允许语阅安装应用，请先开启「允许来自此来源」，安装完成后可再关闭。"), style = YY.font(14.5f), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(16)))
-    Note(t("接下来将跳转至系统设置。允许后返回语阅，即可交由系统完成安装。"))
+    Text(t("新版本已下载完成。系统尚未允许 Readly 安装应用，请先开启「允许来自此来源」，安装完成后可再关闭。"), style = YY.font(14.5f), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(16)))
+    Note(t("接下来将跳转至系统设置。允许后返回 Readly，即可交由系统完成安装。"))
     YYButton(t("前往系统设置开启"), ButtonKind.Main, wide = true, modifier = Modifier.padding(top = YY.s(14))) { openSettings() }
     Ghost(t("稍后安装"), wide = true) { later() }
     Text(t("安装包已保存在本机，无需重新下载。"), style = YY.font(11.5f), color = YY.c.t3, modifier = Modifier.padding(top = YY.s(10)))
@@ -151,7 +151,7 @@ private fun Status(checking: Boolean) {
     val context = LocalContext.current
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Mark(64)
-        Text(t("语阅"), style = YY.font(17f, FontWeight.Bold), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(8)))
+        Text(t("Readly"), style = YY.font(17f, FontWeight.Bold), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(8)))
         Text(u.currentLabel, style = YY.font(12.5f), color = YY.c.t3)
         if (checking) Text(t("正在检查更新…"), style = YY.font(12.5f), color = YY.c.t2, modifier = Modifier.padding(top = YY.s(8)))
         else if (u.lastWasCurrent && u.lastSuccess != null) Text(u.checkedLine(), style = YY.font(13f, FontWeight.SemiBold), color = YY.c.ok, modifier = Modifier.padding(top = YY.s(8)))
@@ -169,7 +169,7 @@ private fun FailedCheck() {
     val context = LocalContext.current
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Mark(64)
-        Text(t("语阅"), style = YY.font(17f, FontWeight.Bold), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(8)))
+        Text(t("Readly"), style = YY.font(17f, FontWeight.Bold), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(8)))
         Text(u.currentLabel, style = YY.font(12.5f), color = YY.c.t3)
         Text(t("无法检查更新，请检查网络连接后重试。"), style = YY.font(13f, FontWeight.SemiBold), color = YY.c.danger, textAlign = TextAlign.Center, modifier = Modifier.padding(top = YY.s(8)))
     }
@@ -305,7 +305,7 @@ private fun NotesCard(offer: UpdateOffer) {
             modifier = Modifier.padding(top = YY.s(12)).clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(offer.info.page))) },
         )
         Row(Modifier.padding(top = YY.s(14)).fillMaxWidth()) {
-            val footer = offer.edition?.let { t("语阅 · 第 %lld 版 · v%@", it, offer.display) } ?: t("语阅 · v%@", offer.display)
+            val footer = offer.edition?.let { t("Readly · 第 %lld 版 · v%@", it, offer.display) } ?: t("Readly · v%@", offer.display)
             Text(footer, fontFamily = YY.serif, fontSize = 11.sp, color = ink2, style = YY.tnum, modifier = Modifier.weight(1f))
             Text(Updates.monthDay(offer.info.date) ?: "", fontFamily = YY.serif, fontSize = 11.sp, color = ink2, style = YY.tnum)
         }

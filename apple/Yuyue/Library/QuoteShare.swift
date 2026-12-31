@@ -5,7 +5,7 @@ import AppKit
 #endif
 
 /// 分享书摘: one highlighted sentence on a card, with a little cover and
-/// where it comes from, a small 语阅 in the corner, and the thought if wanted. Four looks — the
+/// where it comes from, a small Readly in the corner, and the thought if wanted. Four looks — the
 /// cover's own colour, 纸本, 素白, 暗黑 — and three shapes. The last look and shape are kept.
 struct QuoteShare: Identifiable {
     let id = UUID()
@@ -139,7 +139,7 @@ struct QuoteCard: View {
                 }
                 .lineLimit(1)
                 Spacer(minLength: 8)
-                Text("语阅").font(.yy(size: 9.5)).tracking(1.2).foregroundStyle(c.ink2.opacity(0.8))
+                Text("Readly").font(.yy(size: 9.5)).tracking(1.2).foregroundStyle(c.ink2.opacity(0.8))
                     .frame(maxHeight: .infinity, alignment: .bottom)
             }
             .fixedSize(horizontal: false, vertical: true)

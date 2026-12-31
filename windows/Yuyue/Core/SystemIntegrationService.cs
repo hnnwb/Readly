@@ -591,8 +591,8 @@ public sealed class SystemIntegrationService : IDisposable
                 uCallbackMessage = WM_APP_TRAY,
                 hIcon = iconToShow,
                 szTip = string.IsNullOrEmpty(ActivePlaybackTitle)
-                    ? L10n.T("语阅")
-                    : $"{L10n.T("语阅")} · {(IsAudioPlaying ? L10n.T("正在播放") : L10n.T("已暂停"))}：{ActivePlaybackTitle}",
+                    ? L10n.T("Readly")
+                    : $"{L10n.T("Readly")} · {(IsAudioPlaying ? L10n.T("正在播放") : L10n.T("已暂停"))}：{ActivePlaybackTitle}",
                 szInfo = "",
                 szInfoTitle = "",
             };
@@ -796,7 +796,7 @@ public sealed class SystemIntegrationService : IDisposable
             AppendMenuW(menu, MF_STRING, 2, L10n.Tr("打开书架", "Open Shelf"));
             AppendMenuW(menu, MF_STRING, 3, L10n.Tr("设置…", "Settings…"));
             AppendMenuW(menu, MF_SEPARATOR, 0, null);
-            AppendMenuW(menu, MF_STRING, 4, L10n.Tr("退出语阅", "Quit Yuyue"));
+            AppendMenuW(menu, MF_STRING, 4, L10n.Tr("退出 Readly", "Quit Yuyue"));
 
             GetCursorPos(out var pt);
             SetForegroundWindow(_msgHwnd);

@@ -278,7 +278,7 @@ private struct AudiobookPair: View {
         place(icon: ThisDevice.icon, title: String(localized: "这台 Mac"), recommended: true, value: about(audiobook.total / ThisDevice.speed), note: String(localized: "可以去做别的，好了会通知你"), noteIcon: nil, on: true)
         #else
         HStack(alignment: .top, spacing: YYUI.s(8)) {
-            place(icon: "laptopcomputer", title: String(localized: "Mac 上"), recommended: true, value: about(audiobook.total / 40), note: String(localized: "把录音拖进 Mac 上的语阅"), noteIcon: nil, on: false)
+            place(icon: "laptopcomputer", title: String(localized: "Mac 上"), recommended: true, value: about(audiobook.total / 40), note: String(localized: "把录音拖进 Mac 上的 Readly"), noteIcon: nil, on: false)
             place(icon: ThisDevice.icon, title: String(localized: "这台 \(ThisDevice.name)"), recommended: false, value: about(audiobook.total / ThisDevice.speed), note: String(localized: "要接上电源"), noteIcon: "battery.100percent.bolt", on: true)
         }
         #endif
@@ -699,7 +699,7 @@ private struct AudiobookPage: View {
         #if os(macOS)
         String(localized: "可以离开这一页，也可以去做别的，好了会通知你。")
         #else
-        String(localized: "可以离开这一页，好了会通知你。离开语阅一会儿后会先停下，回来接着做。")
+        String(localized: "可以离开这一页，好了会通知你。离开 Readly 一会儿后会先停下，回来接着做。")
         #endif
     }
 

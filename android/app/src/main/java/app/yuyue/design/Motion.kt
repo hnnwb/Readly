@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
 
 /**
- * 语阅全端动效语义表（对应 docs/motion-spec.md & design/tokens.json）：
+ * Readly 全端动效语义表（对应 docs/motion-spec.md & design/tokens.json）：
  * - Tier 0（瞬达）：墨水屏 / 减弱动态效果下关闭位移与弹性
  * - Tier 1（微交互与浮层）：强 ease-out (0.23, 1, 0.32, 1)，锚定触发点
  * - Tier 2（导航、面板、手势）：临界阻尼弹簧 (ζ = 1.0) + 全宽视差推进，拒绝 WinUI 1/6 微移

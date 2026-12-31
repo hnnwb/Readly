@@ -11,7 +11,7 @@ import android.provider.Settings
 import android.util.Log
 
 /**
- * Registers 语阅 with HyperOS's pen engine so Focus Pen Pro gestures are
+ * Registers Readly with HyperOS's pen engine so Focus Pen Pro gestures are
  * delivered while the app is in front (#7875). Uses the public Binder protocol,
  * not the vendor AAR; on other devices the bind fails and [registered] stays
  * false. Gestures are routed through [XiaomiPenKeys] to the page-turn handler.
@@ -28,7 +28,7 @@ class XiaomiPenEngine(context: Context) : ServiceConnection {
     var registered = false
         private set
 
-    // The engine reports colour picks here; 语阅 ignores them.
+    // The engine reports colour picks here; Readly ignores them.
     private val callback = object : Binder() {
         override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
             if (code != FIRST_CALL_TRANSACTION) return super.onTransact(code, data, reply, flags)

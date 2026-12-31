@@ -2322,7 +2322,7 @@ private struct CaptionFallbackCoverView: View {
     var body: some View {
         let bg = Color(red: tone.midRGB.0, green: tone.midRGB.1, blue: tone.midRGB.2)
         let ink = Color(red: tone.inkRGB.0, green: tone.inkRGB.1, blue: tone.inkRGB.2)
-        let label = title.isEmpty ? String(localized: "语阅") : title
+        let label = title.isEmpty ? String(localized: "Readly") : title
 
         ZStack {
             bg
@@ -2575,7 +2575,7 @@ private struct MacCaptionQuickSheet: View {
         let activeLine = engine.displayLine
         let titleText: String = {
             if !engine.isSessionActive {
-                return String(localized: "语阅 · 桌面书词")
+                return String(localized: "Readly · 桌面书词")
             }
             return activeLine.chapterTitle.isEmpty
                 ? "《\(activeLine.bookTitle)》"

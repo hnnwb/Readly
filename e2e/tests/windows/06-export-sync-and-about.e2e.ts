@@ -18,7 +18,7 @@ test.describe(
 
     test('浅色与深色模式「笔记导出」四款品牌图标与卡片一致性校验', async ({ agent, yuyueWin }) => {
       await yuyueWin.launch({ theme: 'light', settings: 'export' });
-      await agent.waitFor('语阅设置窗口已打开浅色模式的「笔记导出」页面', {
+      await agent.waitFor('Readly 设置窗口已打开浅色模式的「笔记导出」页面', {
         timeout: 20_000,
         vision: true,
       });
@@ -29,7 +29,7 @@ test.describe(
 
       await yuyueWin.close();
       await yuyueWin.launch({ theme: 'dark', settings: 'export' });
-      await agent.waitFor('语阅设置窗口已打开深色模式的「笔记导出」页面', {
+      await agent.waitFor('Readly 设置窗口已打开深色模式的「笔记导出」页面', {
         timeout: 20_000,
         vision: true,
       });
@@ -42,7 +42,7 @@ test.describe(
 
     test('「同步」与「数据」快照备份恢复入口完整性校验', async ({ agent, yuyueWin }) => {
       await yuyueWin.launch({ theme: 'light', settings: 'sync' });
-      await agent.waitFor('语阅设置窗口已打开「同步」页面', {
+      await agent.waitFor('Readly 设置窗口已打开「同步」页面', {
         timeout: 20_000,
         vision: true,
       });
@@ -69,12 +69,12 @@ test.describe(
 
     test('「关于」双栏藏书票排版与点击手写签名校验（浅色与深色）', async ({ agent, yuyueWin }) => {
       await yuyueWin.launch({ theme: 'light', settings: 'about' });
-      await agent.waitFor('语阅设置窗口已打开浅色模式的「关于」页面', {
+      await agent.waitFor('Readly 设置窗口已打开浅色模式的「关于」页面', {
         timeout: 20_000,
         vision: true,
       });
       await agent.assert(
-        '关于页面为左右双栏布局：左侧为藏书票名片，包含「阅」印章、宋体「语阅」、副标题「Yuyue for Windows」、版本号以及底部「by nowtin · GPL-3.0」，此时底部上方默认未绘制手写铅笔签名（留白干净）；右侧为版本更新、反馈等 Fluent 2 设置卡片，整体雅致对齐、无文字溢出或重叠',
+        '关于页面为左右双栏布局：左侧为藏书票名片，包含「阅」印章、宋体「Readly」、副标题「Yuyue for Windows」、版本号以及底部「by nowtin · GPL-3.0」，此时底部上方默认未绘制手写铅笔签名（留白干净）；右侧为版本更新、反馈等 Fluent 2 设置卡片，整体雅致对齐、无文字溢出或重叠',
         { vision: true },
       );
 
@@ -87,7 +87,7 @@ test.describe(
 
       await yuyueWin.close();
       await yuyueWin.launch({ theme: 'dark', settings: 'about' });
-      await agent.waitFor('语阅设置窗口已打开深色模式的「关于」页面', {
+      await agent.waitFor('Readly 设置窗口已打开深色模式的「关于」页面', {
         timeout: 20_000,
         vision: true,
       });

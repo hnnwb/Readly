@@ -7,7 +7,7 @@ import YuyueCore
 /// and 新枝 get the reader's own token, kept in the keychain.
 ///
 /// Notion, flomo, and 新枝 only get what they haven't had yet, so sending again after reading on
-/// just adds the new highlights. Obsidian notes are written whole each time; they are 语阅's copy.
+/// just adds the new highlights. Obsidian notes are written whole each time; they are Readly's copy.
 enum NoteExport {
     /// One book's highlights, chapter by chapter in reading order.
     struct Book: Sendable {
@@ -63,7 +63,7 @@ enum NoteExport {
                 #else
                 String(localized: "\(t.title) 的访问令牌无效，请在「我的 › 笔记导出」中重新填写")
                 #endif
-            case .notShared: String(localized: "Notion 页面尚未共享给语阅：请在该页面右上角「⋯ › 连接」中选择已创建的集成")
+            case .notShared: String(localized: "Notion 页面尚未共享给 Readly：请在该页面右上角「⋯ › 连接」中选择已创建的集成")
             case .limited(let t): String(localized: "\(t.title) 今日发送已达上限，请明天再继续导出")
             case .server(let t, let code, let message): message.map { String(localized: "\(t.title) 返回错误（\(code)）：\($0)") } ?? String(localized: "\(t.title) 返回错误（\(code)）")
             }
@@ -262,7 +262,7 @@ enum NoteExport {
         func yaml(_ s: String) -> String { "\"" + s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\"" }
         var out = "---\ntitle: \(yaml(b.title))\n"
         if let a = b.author { out += "author: \(yaml(a))\n" }
-        out += "source: 语阅\ntags:\n  - 语阅\nupdated: \(isoFormatter.string(from: Date()))\n---\n\n# \(b.title)\n"
+        out += "source: Readly\ntags:\n  - Readly\nupdated: \(isoFormatter.string(from: Date()))\n---\n\n# \(b.title)\n"
         for (chapter, marks) in b.chapters {
             out += "\n## \(chapter)\n"
             for m in marks {
@@ -276,7 +276,7 @@ enum NoteExport {
 
     // MARK: flomo
 
-    /// One memo per highlight, tagged #语阅 and the book.
+    /// One memo per highlight, tagged #Readly and the book.
     private static func flomo(_ books: [Book]) async throws -> Int {
         guard let link = Keychain.read(flomoKey), let url = URL(string: link.trimmingCharacters(in: .whitespacesAndNewlines)),
               url.scheme == "https" else { throw Failure.notSetUp(.flomo) }
@@ -284,7 +284,7 @@ enum NoteExport {
         var n = 0
         defer { sent.save() }
         for b in books {
-            let tag = "#语阅/" + b.title.replacingOccurrences(of: #"[\s#/]+"#, with: "_", options: .regularExpression)
+            let tag = "#Readly/" + b.title.replacingOccurrences(of: #"[\s#/]+"#, with: "_", options: .regularExpression)
             for m in b.marks where !sent.has(m) {
                 var content = m.text
                 if let note = m.note { content += "\n\n" + note }
@@ -313,7 +313,7 @@ enum NoteExport {
 
     // MARK: 新枝
 
-    /// One memo per highlight, tagged 语阅/书名. `containerId` stays unset, so the memo lands in
+    /// One memo per highlight, tagged Readly/书名. `containerId` stays unset, so the memo lands in
     /// the account's default place.
     private static func xinzhi(_ books: [Book]) async throws -> Int {
         guard let token = Keychain.read(xinzhiKey)?.trimmingCharacters(in: .whitespacesAndNewlines), !token.isEmpty else {
@@ -324,7 +324,7 @@ enum NoteExport {
         defer { sent.save() }
         for b in books {
             let book = b.title.replacingOccurrences(of: #"[\s#/]+"#, with: "_", options: .regularExpression)
-            let tags = book.isEmpty ? ["语阅"] : ["语阅/\(book)"]
+            let tags = book.isEmpty ? ["Readly"] : ["Readly/\(book)"]
             for m in b.marks where !sent.has(m) {
                 var content = m.text
                 if let note = m.note { content += "\n\n" + note }

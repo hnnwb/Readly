@@ -3,7 +3,7 @@ import ServiceManagement
 import SwiftUI
 import YuyueCore
 
-/// 菜单栏里的语阅: shown while a podcast issue is active, a book is being listened to, or 声音工坊 is working.
+/// 菜单栏里的 Readly: shown while a podcast issue is active, a book is being listened to, or 声音工坊 is working.
 @MainActor
 final class MacMenuBar: NSObject, NSMenuDelegate {
     private let library: Library
@@ -30,13 +30,13 @@ final class MacMenuBar: NSObject, NSMenuDelegate {
         if on, item == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
             item.button?.image = MenuBarIcon.still
-            item.button?.toolTip = String(localized: "语阅")
+            item.button?.toolTip = String(localized: "Readly")
             let menu = NSMenu()
             menu.delegate = self
             item.menu = menu
             self.item = item
         } else if on, let item {
-            item.button?.toolTip = String(localized: "语阅")
+            item.button?.toolTip = String(localized: "Readly")
         } else if !on, let item {
             NSStatusBar.system.removeStatusItem(item)
             self.item = nil
@@ -185,7 +185,7 @@ final class MacMenuBar: NSObject, NSMenuDelegate {
             Self.openWindow?(id: "library")
             NSApp.activate()
         })
-        let quit = NSMenuItem(title: String(localized: "退出语阅"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: String(localized: "退出 Readly"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quit)
     }
 
@@ -233,7 +233,7 @@ enum MenuBarIcon {
     }()
 }
 
-/// 开机时打开语阅: a login item, so shows are written at their time after a restart too. Started
+/// 开机时打开 Readly: a login item, so shows are written at their time after a restart too. Started
 /// that way it opens no window, only the menu bar (see `AppDelegate`).
 enum LoginItem {
     private static var cachedStatus: SMAppService.Status?

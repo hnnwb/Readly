@@ -843,7 +843,7 @@ public sealed class Win11RebuildTests : IDisposable
             var libDefault = global::Yuyue.UI.Shell.MainWindow.FormatFileDropHintCopy(collection: null);
             Assert.Equal("松开即可导入书库", libDefault.Headline);
             Assert.Equal("放进「书架」· 书名、作者和封面从文件里读出来，之后都能改", libDefault.Subtitle);
-            Assert.Equal("导入到语阅书库", libDefault.DragCaption);
+            Assert.Equal("导入到 Readly 书库", libDefault.DragCaption);
 
             var colCopy = global::Yuyue.UI.Shell.MainWindow.FormatFileDropHintCopy(collection: "随笔");
             Assert.Equal("松开即可导入「随笔」", colCopy.Headline);

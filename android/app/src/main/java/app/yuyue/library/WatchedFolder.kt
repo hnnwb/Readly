@@ -12,7 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** 监听一个文件夹, as on iPhone: books put in it are taken in
- *  the next time 语阅 comes to the front. Each file is taken once — by name, size and date — so
+ *  the next time Readly comes to the front. Each file is taken once — by name, size and date — so
  *  one deleted from the shelf stays deleted. */
 class WatchedFolder(private val context: Context) {
     /** The folder's name, while there is one. */

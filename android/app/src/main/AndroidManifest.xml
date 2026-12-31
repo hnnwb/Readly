@@ -58,7 +58,7 @@
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density">
-            <!-- 用语阅打开: books and 有声书 shared or opened from other apps. -->
+            <!-- 用 Readly 打开: books and 有声书 shared or opened from other apps. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <action android:name="android.intent.action.SEND" />
@@ -204,7 +204,7 @@
             android:name=".caption.FloatingCaptionService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
-        <!-- Android Auto: 语阅 is a media app whose list is the books being read. -->
+        <!-- Android Auto: Readly is a media app whose list is the books being read. -->
         <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
     </application>
 </manifest>

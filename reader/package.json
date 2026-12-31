@@ -2,7 +2,7 @@
   "name": "yuyue-reader",
   "private": true,
   "version": "0.1.0",
-  "description": "语阅 reader: lays out a book section in pages inside the system WebView and reports geometry to native.",
+  "description": "Readly reader: lays out a book section in pages inside the system WebView and reports geometry to native.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",

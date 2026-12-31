@@ -56,7 +56,7 @@ const CAPTION_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>语阅 · 桌面书词</title>
+  <title>Readly · 桌面书词</title>
   <link rel="stylesheet" href="./caption.css" />
 </head>
 <body>

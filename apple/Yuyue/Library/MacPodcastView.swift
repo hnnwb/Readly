@@ -4,7 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import YuyueCore
 
-/// macOS 播客首页 — 语阅宣白纸面 + 0.5pt 净白卡片 + 双栏留白书桌 + 右缘悬浮圆形抽屉入口。
+/// macOS 播客首页 — Readly 宣白纸面 + 0.5pt 净白卡片 + 双栏留白书桌 + 右缘悬浮圆形抽屉入口。
 /// 完整还原「左侧分组收听台（独立滚动）+ 右侧留白书桌（固定贴顶：问候 / 命令搜索条 / 5 颗圆形快捷入口 / 桌面播放卡）
 /// + 右缘独立悬浮圆形书摘与声音卡抽屉」；全局纸色与点缀自动跟随「设置 · 外观」。
 struct MacPodcastView: View {

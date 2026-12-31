@@ -8465,7 +8465,7 @@ public sealed partial class PodcastWorkspaceBuilder : IDisposable
             string reply = _library.Companion.IsConfigured
                 ? await _library.Companion.ChatAsync(
                     $"播客《{issue.Title}》听众在 {FormatClock(atSec)} 处插话问：{q}\n当前原文：{contextLine}",
-                    "你是语阅书房电台的主播，请简明亲切地回答听众插话（120字以内），绝不剧透未读后文。",
+                    "你是 Readly 书房电台的主播，请简明亲切地回答听众插话（120字以内），绝不剧透未读后文。",
                     source: UsageSource.Podcast)
                 : L10n.T("请先在「设置 · 书伴」中配置模型密钥或本地 Ollama，即可开启实时插话问答。");
 

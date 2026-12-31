@@ -41,7 +41,7 @@ describe(
 
       await agent.act('切换到设置中的「关于」页面');
       await pause(800);
-      await agent.assert('关于页面清晰展示语阅标识、版本号与相关信息，排版克制工整、无遮挡或异常报错', {
+      await agent.assert('关于页面清晰展示 Readly 标识、版本号与相关信息，排版克制工整、无遮挡或异常报错', {
         vision: true,
       });
     });

@@ -13,12 +13,12 @@ struct S3SyncTests {
             accessKeyID: "AKIA_TEST",
             secretAccessKey: "SECRET_TEST",
             region: "",
-            prefix: "/语阅/",
+            prefix: "/Readly/",
             addressing: .auto
         ).coreConfig)
         #expect(r2.region == "auto")
         #expect(!r2.virtualHosted)
-        #expect(r2.prefix == "语阅")
+        #expect(r2.prefix == "Readly")
 
         let oss = try s3ResolveEndpoint(config: Sync.S3Account(
             endpoint: "https://oss-cn-hangzhou.aliyuncs.com",
@@ -26,7 +26,7 @@ struct S3SyncTests {
             accessKeyID: "AKIA_TEST",
             secretAccessKey: "SECRET_TEST",
             region: "",
-            prefix: "语阅",
+            prefix: "Readly",
             addressing: .auto
         ).coreConfig)
         #expect(oss.region == "cn-hangzhou")
@@ -54,7 +54,7 @@ struct S3SyncTests {
             accessKeyID: "AKIAIOSFODNN7EXAMPLE",
             secretAccessKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
             region: "",
-            prefix: "语阅",
+            prefix: "Readly",
             addressing: .auto
         )
         let folder = S3Folder(account)
@@ -79,14 +79,14 @@ struct S3SyncTests {
           <IsTruncated>true</IsTruncated>
           <NextContinuationToken>tok-2</NextContinuationToken>
           <Contents>
-            <Key>语阅/dev1.yuyue-sync.json</Key>
+            <Key>Readly/dev1.yuyue-sync.json</Key>
             <LastModified>2026-12-01T00:00:00.000Z</LastModified>
             <ETag>"abc123"</ETag>
             <Size>99</Size>
           </Contents>
         </ListBucketResult>
         """
-        let page = try s3ParseList(xml: xml, prefix: "语阅")
+        let page = try s3ParseList(xml: xml, prefix: "Readly")
         #expect(page.nextContinuationToken == "tok-2")
         #expect(page.items.count == 1)
         #expect(page.items[0].name == "dev1.yuyue-sync.json")

@@ -61,7 +61,7 @@ for title, base in groups:
 
 doc = f"""<!DOCTYPE html>
 <html lang="zh"><head><meta charset="utf-8">
-<title>语阅 · 界面快照</title>
+<title>Readly · 界面快照</title>
 <style>
   body {{ font: 15px/1.6 -apple-system, "PingFang SC", sans-serif; margin: 0; background: #f5f4f1; color: #2c2b28; }}
   header {{ padding: 28px 32px 10px; }}
@@ -76,7 +76,7 @@ doc = f"""<!DOCTYPE html>
   img {{ max-height: 520px; max-width: 100%; border: 1px solid #e4e2dc; border-radius: 8px; display: block; background: #faf9f6; }}
   figcaption {{ color: #98968e; font-size: 12px; margin-top: 4px; word-break: break-all; }}
 </style></head><body>
-<header><h1>语阅 · 界面快照</h1>
+<header><h1>Readly · 界面快照</h1>
 <p>{total} 张 · 书架、阅读条、设置和 App 自己画的弹层。系统权限框、Sparkle 安装窗、网页书页看 scripts/window-gallery.py。</p></header>
 {"".join(sections)}
 </body></html>

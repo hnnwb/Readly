@@ -722,7 +722,7 @@ private fun when_(ms: Long): String = SimpleDateFormat(if (L10nChinese()) "M 月
 private fun L10nChinese() = app.yuyue.L10n.chinese
 
 private fun snapshotName(note: String? = null) =
-    t("语阅快照-%@%@.yuyue", note?.let { "$it-" } ?: "", SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()))
+    t("Readly 快照-%@%@.yuyue", note?.let { "$it-" } ?: "", SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()))
 
 /** 数据, as the Mac's: what goes in and how big, 生成快照, 导入快照, and the ones
  *  made before, to send on. The same .yuyue file moves between iPhone, Mac and Android. */
@@ -881,7 +881,7 @@ fun SnapshotPage(library: Library) {
                 }
             }
         }
-        YYNote(t("快照为单个 .yuyue 文件，在各端设备上的语阅中打开即可恢复书库。"))
+        YYNote(t("快照为单个 .yuyue 文件，在各端设备上的 Readly 中打开即可恢复书库。"))
         if (saved.isNotEmpty()) {
             YYLabel(t("历史快照"))
             YYGroup {
@@ -954,7 +954,7 @@ private fun ReadingExportSheet(library: Library, dismiss: () -> Unit) {
             YYButton(if (e == null) t("导出 · CSV") else t("导出 %lld 本 · CSV", n), ButtonKind.Main, ButtonSize.Large, wide = true, enabled = e != null && n > 0) {
                 val made = export ?: return@YYButton
                 val dir = File(YuyueApp.instance.cacheDir, "export").apply { mkdirs() }
-                val file = File(dir, if (site == uniffi.yuyue_core.ReadingSite.GOODREADS) t("语阅-goodreads.csv") else t("语阅-storygraph.csv"))
+                val file = File(dir, if (site == uniffi.yuyue_core.ReadingSite.GOODREADS) t("Readly-goodreads.csv") else t("Readly-storygraph.csv"))
                 file.writeText(made.csv)
                 val ctx = YuyueApp.instance
                 val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", file)

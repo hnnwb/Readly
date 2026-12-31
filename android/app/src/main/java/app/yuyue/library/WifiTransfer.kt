@@ -186,13 +186,13 @@ class WifiTransfer(private val context: Context, private val library: Library) {
         fun js(s: String) = JSONObject.quote(s)
         val words = mapOf(
             "lang" to if (L10n.chinese) "zh-Hans" else "en",
-            "title" to t("语阅 · Wi‑Fi 传书"),
+            "title" to t("Readly · Wi‑Fi 传书"),
             "heading" to html(t("传书到「%@」", Library.deviceName(context))),
             "formats" to t("支持 EPUB、PDF、TXT、MD、MOBI、AZW3，传输完成后自动加入书架。"),
             "drop" to t("将文件拖拽到此处，或点击选择文件"),
             "many" to t("支持一次选择多个文件"),
             "sending" to t("正在传输"),
-            "gone" to t("与设备的连接已断开。请回到语阅的「Wi‑Fi 传书」页面，传输将自动从断点继续。"),
+            "gone" to t("与设备的连接已断开。请回到 Readly 的「Wi‑Fi 传书」页面，传输将自动从断点继续。"),
             "awake" to t("传输过程中请保持当前设备上的传书页面常亮。"),
             "files" to js(t("%d 个文件")),
             "done" to js(t("已加入书架")),

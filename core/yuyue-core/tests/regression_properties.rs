@@ -73,9 +73,9 @@ proptest! {
     // Commit ad8010ed: Non-ASCII / CJK resource paths and S3 endpoints never panic on UTF-8 char boundaries.
     #[test]
     fn reg_ad8010ed_utf8_boundary_safe_resource_paths_and_s3_endpoints(
-        raw_path in "[/a-zA-Z0-9._\\-書籍圖片語閱🔑𠀀 :]{0,40}",
-        endpoint in "[hHtTpPsS:/a-zA-Z0-9._\\-書籍語閱🔑𠀀]{0,40}",
-        prefix in "[/a-zA-Z0-9._\\-語閱🔑𠀀]{0,25}",
+        raw_path in "[/a-zA-Z0-9._\\-書籍圖片 Readly🔑𠀀 :]{0,40}",
+        endpoint in "[hHtTpPsS:/a-zA-Z0-9._\\-書籍 Readly🔑𠀀]{0,40}",
+        prefix in "[/a-zA-Z0-9._\\-Readly🔑𠀀]{0,25}",
     ) {
         let escaped = yuyue_core::dom::escape(&raw_path);
         let root = parse_markup(&format!(r#"<html><body><p><img src="{escaped}" alt="x"/>正文。</p></body></html>"#));

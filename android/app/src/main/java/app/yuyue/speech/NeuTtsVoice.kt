@@ -42,13 +42,13 @@ object NeuTtsModel {
     const val DATA_FOLDER_NAME = "neutts-mini-1-data"
 
     const val BASE_BUNDLE_NAME = "neutts-mini-1-base.zip"
-    const val BASE_BUNDLE_URL = "https://github.com/inokoru/yuyue/releases/download/models-1/neutts-mini-1-base.zip"
+    const val BASE_BUNDLE_URL = "https://github.com/hnnwb/Readly/releases/download/models-1/neutts-mini-1-base.zip"
     const val BASE_BUNDLE_DIGEST = "sha256:a10d917bb28273dec430da2dbf6ba651587f6ef7d1a1f8b67e22781dd43911f7"
     const val BASE_BUNDLE_BYTES = 69_814_342L
     const val TOTAL_MB = 67L
 
     const val JA_BUNDLE_NAME = "neutts-mini-1-ja.zip"
-    const val JA_BUNDLE_URL = "https://github.com/inokoru/yuyue/releases/download/models-1/neutts-mini-1-ja.zip"
+    const val JA_BUNDLE_URL = "https://github.com/hnnwb/Readly/releases/download/models-1/neutts-mini-1-ja.zip"
     const val JA_BUNDLE_DIGEST = "sha256:1a76d899cb1ca2f05ff5c418f5f06e0317a435df3db4bbf335596448ead92564"
     const val JA_BUNDLE_BYTES = 23_643_018L
     const val JA_TOTAL_MB = 23L

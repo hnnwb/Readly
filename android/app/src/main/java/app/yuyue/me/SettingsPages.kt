@@ -191,7 +191,7 @@ object General {
         if (reopenLast && lastBook.isNotEmpty() && lastBook in availableIds) lastBook else null
 }
 
-/** 通用, as the Mac's: what opening 语阅 does, and how books come in — 书库来源 and Wi‑Fi 传书
+/** 通用, as the Mac's: what opening Readly does, and how books come in — 书库来源 and Wi‑Fi 传书
  *  being the phone's ways in, where the Mac takes them dragged onto its window. */
 @Composable
 fun GeneralPage(library: Library, push: (MePage) -> Unit) {
@@ -216,7 +216,7 @@ fun GeneralPage(library: Library, push: (MePage) -> Unit) {
         YYGroup {
             row {
                 Column(Modifier.padding(vertical = YY.s(10)), verticalArrangement = Arrangement.spacedBy(YY.s(3))) {
-                    Text(t("在文件管理中打开或分享至语阅即可导入"), style = YY.font(11.5f), color = YY.c.t1)
+                    Text(t("在文件管理中打开或分享至 Readly 即可导入"), style = YY.font(11.5f), color = YY.c.t1)
                     Text(t("文件会复制到书库，移动或删除原文件不受影响"), style = YY.font(10f), color = YY.c.t3)
                     Text("EPUB  PDF  MOBI  AZW3  TXT  MD", style = YY.font(9.5f).copy(fontFamily = FontFamily.Monospace), color = YY.c.t2, modifier = Modifier.padding(top = YY.s(2)))
                 }
@@ -250,7 +250,7 @@ private fun LanguageSettingRow(choice: String, systemLanguage: String, pick: (St
             else -> t("当前：简体中文")
         }
     } else {
-        t("仅用于语阅界面")
+        t("仅用于 Readly 界面")
     }
     val triggerFill = when {
         dark && menuOpen -> Color(0xFF303237)
@@ -969,7 +969,7 @@ fun ReadingPage(library: Library, push: (MePage) -> Unit) {
             row { DetailSwitch(t("关闭翻页动画"), t("直接切换整页，无滑动过渡"), still) { still = it } }
             row { DetailSwitch(t("专注模式联动"), t("沉浸阅读时自动开启系统勿扰，退出后恢复；不影响手动开启的勿扰"), quiet) { quiet = it } }
             // Not let in yet: the way to the system page, as a row of its own under the switch.
-            if (quiet && !allowed) row { YYRow(t("在系统设置中允许语阅管理勿扰"), titleColor = YY.c.warn, chevron = true) { DoNotDisturb.ask(context) } }
+            if (quiet && !allowed) row { YYRow(t("在系统设置中允许 Readly 管理勿扰"), titleColor = YY.c.warn, chevron = true) { DoNotDisturb.ask(context) } }
         }
         Spacer(Modifier.height(YY.s(12)))
         }
@@ -2085,7 +2085,7 @@ internal fun DestructiveCard(text: String, onClick: () -> Unit) {
     }
 }
 
-/** A row that leaves 语阅 for a page (拿一个 API Key, 下载更自然的声音): ↗ and its words. */
+/** A row that leaves Readly for a page (拿一个 API Key, 下载更自然的声音): ↗ and its words. */
 @Composable
 internal fun LinkRow(title: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = YY.s(40)).clickable(onClick = onClick), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(YY.s(10))) {
@@ -2149,7 +2149,7 @@ internal fun ChecksCard(items: List<String>, next: String?, failure: String?, do
     }
 }
 
-/** Opens a link outside 语阅. */
+/** Opens a link outside Readly. */
 internal fun openLink(context: android.content.Context, url: String) {
     runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }

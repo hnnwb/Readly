@@ -360,13 +360,13 @@ extension WifiTransfer {
         }
         let words: [String: String] = [
             "lang": Bundle.main.preferredLocalizations.first ?? "zh-Hans",
-            "title": String(localized: "语阅 · Wi‑Fi 传书"),
+            "title": String(localized: "Readly · Wi‑Fi 传书"),
             "heading": html(String(localized: "传书到「\(device)」")),
             "formats": String(localized: "支持 EPUB、PDF、TXT、MD、MOBI、AZW3，传输完成后自动加入书架。"),
             "drop": String(localized: "将文件拖拽到此处，或点击选择文件"),
             "many": String(localized: "支持一次选择多个文件"),
             "sending": String(localized: "正在传输"),
-            "gone": String(localized: "与设备的连接已断开。请回到语阅的「Wi‑Fi 传书」页面，传输将自动从断点继续。"),
+            "gone": String(localized: "与设备的连接已断开。请回到 Readly 的「Wi‑Fi 传书」页面，传输将自动从断点继续。"),
             "awake": String(localized: "传输过程中请保持当前设备上的传书页面常亮。"),
             "files": js(String(localized: "%d 个文件")),
             "done": js(String(localized: "已加入书架")),

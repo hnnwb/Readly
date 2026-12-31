@@ -60,8 +60,8 @@ struct MacUpdateDialog: View {
             HStack { Spacer(); UpdateButton(title: String(localized: "稍后提醒")) { center.remindLater() }; UpdateButton(title: String(localized: "跳过此版本")) { center.skip() }; Spacer() }
                 .padding(.top, 8)
             Text(center.isStaged
-                ? String(localized: "安装包已在后台备好，重启即可应用；不立即重启也会在退出语阅时自动更新。")
-                : String(localized: "下载并校验签名后将自动更新并重启语阅。正在进行的朗读会暂时中断，阅读进度不会丢失。"))
+                ? String(localized: "安装包已在后台备好，重启即可应用；不立即重启也会在退出 Readly 时自动更新。")
+                : String(localized: "下载并校验签名后将自动更新并重启 Readly。正在进行的朗读会暂时中断，阅读进度不会丢失。"))
                 .font(YYUI.font(11.5)).foregroundStyle(YYColor.t3).padding(.top, 10)
         }
     }
@@ -152,10 +152,10 @@ struct MacUpdateSettings: View {
     @State private var releases: [StructuredRelease] = BundledChangelog.load()
 
     private static let author = URL(string: "https://github.com/nowtin")!
-    private static let source = URL(string: "https://github.com/inokoru/yuyue")!
-    private static let issues = URL(string: "https://github.com/inokoru/yuyue/issues")!
-    private static let releasesURL = URL(string: "https://github.com/inokoru/yuyue/releases")!
-    private static let noticeURL = URL(string: "https://github.com/inokoru/yuyue/blob/main/NOTICE")!
+    private static let source = URL(string: "https://github.com/hnnwb/Readly")!
+    private static let issues = URL(string: "https://github.com/hnnwb/Readly/issues")!
+    private static let releasesURL = URL(string: "https://github.com/hnnwb/Readly/releases")!
+    private static let noticeURL = URL(string: "https://github.com/hnnwb/Readly/blob/main/NOTICE")!
     private static let hair = Color.yyDynamic(light: YYRGBA(223, 219, 211), dark: YYRGBA(53, 50, 46))
 
     private var buildNumber: String {
@@ -213,18 +213,18 @@ struct MacUpdateSettings: View {
                 .frame(width: 54, height: 54)
                 .accessibilityHidden(true)
             if isEn {
-                Text("语阅")
+                Text("Readly")
                     .font(.system(size: 28, weight: .semibold, design: .serif))
                     .tracking(0.6)
                     .foregroundStyle(YYColor.t1)
                     .padding(.top, 18)
-                Text(verbatim: "语阅 · for macOS")
+                Text(verbatim: "Readly · for macOS")
                     .font(.system(size: 13, design: .serif).italic())
                     .tracking(0.26)
                     .foregroundStyle(YYColor.t3)
                     .padding(.top, 5)
             } else {
-                Text("语阅")
+                Text("Readly")
                     .font(YYUI.serif(28, .semibold))
                     .tracking(3.92)
                     .foregroundStyle(YYColor.t1)
@@ -368,7 +368,7 @@ struct MacUpdateSettings: View {
                         .font(.yy(size: 12.5, weight: .medium))
                         .foregroundStyle(YYColor.t1)
                     Spacer(minLength: 12)
-                    AboutLinkButton(title: "github.com/inokoru/yuyue", prominent: true) {
+                    AboutLinkButton(title: "github.com/hnnwb/Readly", prominent: true) {
                         NSWorkspace.shared.open(Self.source)
                     }
                 }
@@ -796,7 +796,7 @@ private struct AboutStarButton: View {
                 Image(systemName: "star.fill")
                     .font(.system(size: 11.5, weight: .medium))
                     .foregroundStyle(starColor)
-                Text("给语阅点个 Star")
+                Text("给 Readly 点个 Star")
                     .font(.yy(size: 12.5, weight: .medium))
                     .foregroundStyle(YYColor.t1)
                     .lineLimit(1)
@@ -1041,9 +1041,9 @@ private struct PrivacySheetContent: View {
     private var items: [(String, String)] {
         [
             (String(localized: "没有账号，也没有广告"),
-             String(localized: "语阅没有账号、没有广告，也不做跨应用追踪。默认开启匿名使用统计，仅记录功能使用形态（如导入格式、界面浏览、朗读与音频功能使用），不关联身份，绝不收集书名、笔记、搜索词、网址或邮箱，可随时在「关于」页关闭。")),
+             String(localized: "Readly 没有账号、没有广告，也不做跨应用追踪。默认开启匿名使用统计，仅记录功能使用形态（如导入格式、界面浏览、朗读与音频功能使用），不关联身份，绝不收集书名、笔记、搜索词、网址或邮箱，可随时在「关于」页关闭。")),
             (String(localized: "书与笔记留在本地"),
-             String(localized: "书、进度、笔记和生词都保存在这台设备上。开启同步后，它们只在你的设备和你选择的网盘（iCloud 云盘、WebDAV、Google Drive 或 S3 对象存储）之间传输，语阅看不到。")),
+             String(localized: "书、进度、笔记和生词都保存在这台设备上。开启同步后，它们只在你的设备和你选择的网盘（iCloud 云盘、WebDAV、Google Drive 或 S3 对象存储）之间传输，Readly 看不到。")),
             (String(localized: "你自己的服务密钥"),
              String(localized: "书伴默认使用设备自带模型，无需联网。当你填写自己的密钥时，提问和书中相关片段会直接发给你所选的服务商，费用和隐私条款按你与服务商的约定；密钥仅保存在本机应用目录中，仅限当前系统账号访问，不同步、不上传。")),
             (String(localized: "云端声音与笔记导出"),
@@ -1115,7 +1115,7 @@ private struct LicencesSheetContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: "语阅 Yuyue")
+                Text(verbatim: "Readly Yuyue")
                     .font(YYUI.serif(15, .semibold))
                     .foregroundStyle(UpdatePaper.ink)
                 Spacer()

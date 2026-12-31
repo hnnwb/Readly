@@ -214,7 +214,7 @@ struct MacSettings: View {
                 pendingLanguage = nil
             }
         } message: { _ in
-            Text("切换界面语言会重新启动语阅，并自动回到当前设置页。")
+            Text("切换界面语言会重新启动 Readly，并自动回到当前设置页。")
         }
         .overlay {
             if let sweep {
@@ -227,7 +227,7 @@ struct MacSettings: View {
             guard let to = note.object as? AppLanguage else { return }
             pendingLanguage = to
         }
-        // A new language: a new 语阅 takes this window's place, and the words are swept into it.
+        // A new language: a new Readly takes this window's place, and the words are swept into it.
         .onReceive(NotificationCenter.default.publisher(for: .relaunchForLanguage)) { note in
             guard let to = note.object as? AppLanguage,
                   let window = windowBox.window ?? NSApp.keyWindow ?? NSApp.mainWindow else { return }
@@ -996,8 +996,8 @@ private struct GeneralSettings: View {
                 .settingsAnchor(.generalImport)
                 SettingsRow(
                     String(localized: "自动导入文件夹"),
-                    detail: library.watched.name.map { String(localized: "已开启自动导入「\($0)」，返回语阅时自动扫描新书") }
-                        ?? String(localized: "放进这个文件夹的书，下次打开语阅时自动导入")
+                    detail: library.watched.name.map { String(localized: "已开启自动导入「\($0)」，返回 Readly 时自动扫描新书") }
+                        ?? String(localized: "放进这个文件夹的书，下次打开 Readly 时自动导入")
                 ) {
                     HStack(spacing: 10) {
                         Button(library.watched.name == nil ? String(localized: "选择文件夹") : String(localized: "更换文件夹")) {
@@ -1251,7 +1251,7 @@ struct AppearanceSettings: View {
                     HStack(alignment: .firstTextBaseline) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("应用图标").font(.yy(size: 13, weight: .medium)).foregroundStyle(YYColor.t1)
-                            Text("运行语阅时应用于程序坞，退出后显示默认图标").font(.yy(size: 11.5)).foregroundStyle(YYColor.t2)
+                            Text("运行 Readly 时应用于程序坞，退出后显示默认图标").font(.yy(size: 11.5)).foregroundStyle(YYColor.t2)
                         }
                         Spacer()
                         Text(activeIcon.title).font(.yy(size: 11.5, weight: .medium)).foregroundStyle(YYColor.t2)
@@ -2004,7 +2004,7 @@ private struct ReadingSettings: View {
                     .settingsAnchor(.readingImmersiveHints)
                 SettingsRow(String(localized: "关闭翻页动画"), detail: String(localized: "直接切换整页，无滑动过渡")) { SettingsSwitch(isOn: $immersiveStill) }
                     .settingsAnchor(.readingImmersiveStill)
-                SettingsRow(String(localized: "专注模式联动"), detail: String(localized: "在系统「阅读」专注模式中关联语阅")) {
+                SettingsRow(String(localized: "专注模式联动"), detail: String(localized: "在系统「阅读」专注模式中关联 Readly")) {
                     Button {
                         if let url = URL(string: "x-apple.systempreferences:com.apple.Focus-Settings.extension") { NSWorkspace.shared.open(url) }
                     } label: {
@@ -2251,7 +2251,7 @@ private struct DataSettings: View {
                     }
                 }
             }
-            SettingsNote(String(localized: "快照为单个 .yuyue 文件，在各端设备上的语阅中打开即可恢复书库。"))
+            SettingsNote(String(localized: "快照为单个 .yuyue 文件，在各端设备上的 Readly 中打开即可恢复书库。"))
             Spacer(minLength: 0)
         }
         .task { await snapshots.load() }
@@ -2852,7 +2852,7 @@ nonisolated struct StorageUsage: Sendable {
 }
 
 #if os(macOS)
-/// 设置 · 通用 · 开机时打开语阅. Shows are written at their time only while 语阅 runs.
+/// 设置 · 通用 · 开机时打开 Readly. Shows are written at their time only while Readly runs.
 struct LoginItemRow: View {
     @State private var status: SMAppService.Status = LoginItem.cached
     @State private var problem: String?

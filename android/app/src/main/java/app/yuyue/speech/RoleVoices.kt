@@ -186,7 +186,7 @@ object ClonedVoices {
         c.setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
         c.outputStream.use { out ->
             fun field(k: String, v: String) = out.write("--$boundary\r\nContent-Disposition: form-data; name=\"$k\"\r\n\r\n$v\r\n".toByteArray())
-            field("name", "语阅 · $name")
+            field("name", "Readly · $name")
             field("remove_background_noise", "true")
             val type = when (sample.extension) { "wav" -> "audio/wav"; "m4a", "mp4" -> "audio/mp4"; else -> "audio/mpeg" }
             out.write("--$boundary\r\nContent-Disposition: form-data; name=\"files\"; filename=\"${sample.name}\"\r\nContent-Type: $type\r\n\r\n".toByteArray())

@@ -9,7 +9,7 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- WinUI 3 Fluent Design 2 × 语阅东方纸墨暖色系统 -->
+            <!-- WinUI 3 Fluent Design 2 × Readly 东方纸墨暖色系统 -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="YYMicaTintBrush" Color="#D8F2EFEA" />
@@ -1107,7 +1107,7 @@
                 </Setter>
             </Style>
 
-            <!-- 语阅浮层菜单行按钮（左边文字、右边图标，无按压缩放畸变，圆角柔滑悬停态） -->
+            <!-- Readly 浮层菜单行按钮（左边文字、右边图标，无按压缩放畸变，圆角柔滑悬停态） -->
             <Style x:Key="YYMenuRowButtonStyle" TargetType="Button">
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="Foreground" Value="{ThemeResource YYText1Brush}" />

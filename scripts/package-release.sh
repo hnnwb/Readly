@@ -83,7 +83,7 @@ mac_dmg() { # arch derived-data-folder
   ln -s /Applications "$stage/Applications"
   out="$DIST/Yuyue-$VERSION-mac-$arch.dmg"
   rm -f "$out"
-  hdiutil create -quiet -volname "语阅 $VERSION" -srcfolder "$stage" -format UDZO "$out"
+  hdiutil create -quiet -volname "Readly $VERSION" -srcfolder "$stage" -format UDZO "$out"
   rm -rf "$stage"
   echo "$out"
 }

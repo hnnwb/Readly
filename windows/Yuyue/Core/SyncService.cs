@@ -393,7 +393,7 @@ public sealed class SyncService
                 q.TryGetValue("state", out var gotState);
                 bool ok = !string.IsNullOrEmpty(gotCode) && gotState == state && !q.ContainsKey("error");
 
-                string msg = ok ? "已完成 Google Drive 授权，现在可以返回语阅。" : "授权未完成，请返回语阅重试。";
+                string msg = ok ? "已完成 Google Drive 授权，现在可以返回 Readly。" : "授权未完成，请返回 Readly 重试。";
                 byte[] html = Encoding.UTF8.GetBytes(
                     $"<!doctype html><meta charset=utf-8><body style='font:16px \"Microsoft YaHei UI\",sans-serif;padding:48px 24px;text-align:center'>{msg}</body>");
                 byte[] head = Encoding.UTF8.GetBytes(
@@ -536,7 +536,7 @@ public sealed class SyncService
                 q.TryGetValue("state", out var gotState);
                 bool ok = !string.IsNullOrEmpty(gotCode) && gotState == state && !q.ContainsKey("error");
 
-                string msg = ok ? "已完成 OneDrive 授权，现在可以返回语阅。" : "授权未完成，请返回语阅重试。";
+                string msg = ok ? "已完成 OneDrive 授权，现在可以返回 Readly。" : "授权未完成，请返回 Readly 重试。";
                 byte[] html = Encoding.UTF8.GetBytes(
                     $"<!doctype html><meta charset=utf-8><body style='font:16px \"Microsoft YaHei UI\",sans-serif;padding:48px 24px;text-align:center'>{msg}</body>");
                 byte[] head = Encoding.UTF8.GetBytes(

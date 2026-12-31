@@ -137,12 +137,12 @@ object NoteExport {
                 when (response.code) {
                     in 200..299 -> return out
                     401 -> throw Failure(t("访问令牌无效，请复制集成页上的「内部集成令牌」"))
-                    404 -> throw Failure(t("Notion 页面尚未共享给语阅：请在页面右上角「··· › 连接」中选择你创建的集成"))
+                    404 -> throw Failure(t("Notion 页面尚未共享给 Readly：请在页面右上角「··· › 连接」中选择你创建的集成"))
                     else -> throw Failure(out.optString("message").ifEmpty { null } ?: t("%@ 返回错误（%lld）", "Notion", response.code))
                 }
             }
         }
-        val bot = get("users/me").optString("name").ifEmpty { t("语阅") }
+        val bot = get("users/me").optString("name").ifEmpty { t("Readly") }
         val props = get("pages/$page").optJSONObject("properties")
         var title = ""
         props?.keys()?.forEach { k ->
@@ -194,7 +194,7 @@ object NoteExport {
         fun yaml(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
         append("---\ntitle: ${yaml(b.book.title)}\n")
         b.book.author?.let { append("author: ${yaml(it)}\n") }
-        append("source: 语阅\ntags:\n  - 语阅\nupdated: ${Instant.now()}\n---\n\n# ${b.book.title}\n")
+        append("source: Readly\ntags:\n  - Readly\nupdated: ${Instant.now()}\n---\n\n# ${b.book.title}\n")
         for ((chapter, marks) in b.chapters()) {
             append("\n## $chapter\n")
             for (m in marks) {
@@ -207,14 +207,14 @@ object NoteExport {
 
     // MARK: flomo
 
-    /** One memo per highlight, tagged #语阅 and the book. */
+    /** One memo per highlight, tagged #Readly and the book. */
     private fun flomo(books: List<NotedBook>): Int {
         val url = Keys.read(FLOMO)?.trim()?.takeIf { it.startsWith("https://") } ?: throw Failure(t("尚未配置 %@，请先在「我的 › 笔记导出」中填写", "flomo"))
         val sent = Sent(Target.Flomo)
         var n = 0
         try {
             for (b in books) {
-                val tag = "#语阅/" + b.book.title.replace(Regex("""[\s#/]+"""), "_")
+                val tag = "#Readly/" + b.book.title.replace(Regex("""[\s#/]+"""), "_")
                 for (m in b.marks) {
                     if (sent.has(m)) continue
                     var content = m.text
@@ -247,7 +247,7 @@ object NoteExport {
 
     // MARK: 新枝
 
-    /** One memo per highlight, tagged 语阅/书名. No container, so it lands in the account's default place. */
+    /** One memo per highlight, tagged Readly/书名. No container, so it lands in the account's default place. */
     private fun xinzhi(books: List<NotedBook>): Int {
         val token = Keys.read(XINZHI)?.trim()?.takeIf { it.isNotEmpty() } ?: throw Failure(t("尚未配置 %@，请先在「我的 › 笔记导出」中填写", "新枝"))
         val sent = Sent(Target.Xinzhi)
@@ -255,7 +255,7 @@ object NoteExport {
         try {
             for (b in books) {
                 val book = b.book.title.replace(Regex("""[\s#/]+"""), "_")
-                val tag = if (book.isEmpty()) "语阅" else "语阅/$book"
+                val tag = if (book.isEmpty()) "Readly" else "Readly/$book"
                 for (m in b.marks) {
                     if (sent.has(m)) continue
                     var content = m.text
@@ -375,7 +375,7 @@ object NoteExport {
             return when (response.code) {
                 in 200..299 -> out
                 401 -> throw Failure(t("%@ 的访问令牌无效，请在「我的 › 笔记导出」中重新填写", "Notion"), httpCode = 401)
-                404 -> if (first) throw Failure(t("Notion 页面尚未共享给语阅：请在页面右上角「··· › 连接」中选择你创建的集成"), httpCode = 404) else throw Failure(t("%@ 返回错误（%lld）", "Notion", 404), httpCode = 404)
+                404 -> if (first) throw Failure(t("Notion 页面尚未共享给 Readly：请在页面右上角「··· › 连接」中选择你创建的集成"), httpCode = 404) else throw Failure(t("%@ 返回错误（%lld）", "Notion", 404), httpCode = 404)
                 429 -> throw Failure(t("%@ 今日发送已达上限，请明天再继续导出", "Notion"), httpCode = 429)
                 else -> throw Failure(out.optString("message").ifEmpty { null }?.let { t("%@ 返回错误（%lld）：%@", "Notion", response.code, it) } ?: t("%@ 返回错误（%lld）", "Notion", response.code), httpCode = response.code)
             }
@@ -602,8 +602,8 @@ private fun Connected(target: NoteExport.Target, changed: () -> Unit) {
     YYNote(when (target) {
         NoteExport.Target.Obsidian -> t("每本书生成一篇笔记，文件名为书名。重新发送会更新为最新内容，个人想法建议记在独立笔记中。")
         NoteExport.Target.Notion -> t("每本书生成一页，位于所选页面下方；后续发送仅补充新增划线。")
-        NoteExport.Target.Flomo -> t("每条划线生成一条笔记，自动添加 #语阅 与书名标签；后续发送仅补充新增划线。")
-        NoteExport.Target.Xinzhi -> t("每条划线生成一条笔记，自动添加「语阅」与书名标签；后续发送仅补充新增划线。")
+        NoteExport.Target.Flomo -> t("每条划线生成一条笔记，自动添加 #Readly 与书名标签；后续发送仅补充新增划线。")
+        NoteExport.Target.Xinzhi -> t("每条划线生成一条笔记，自动添加「Readly」与书名标签；后续发送仅补充新增划线。")
     })
     app.yuyue.me.DestructiveCard(t("断开 %@", target.title)) { leaving = true }
     if (leaving) androidx.compose.material3.AlertDialog(
@@ -676,8 +676,8 @@ private fun NotionSetup(changed: () -> Unit) {
     }
     app.yuyue.me.PanelHeader(t("连接 Notion"), t("填好后自动验证连接")) { ExportTile(NoteExport.Target.Notion, 34f) }
     YYGroup {
-        row { app.yuyue.me.StepRow(1, opened || token.isNotEmpty(), t("创建集成并复制令牌"), t("notion.so/my-integrations › 新建，名称填写「语阅」")) { opened = true; app.yuyue.me.openLink(context, "https://www.notion.so/my-integrations") } }
-        row { app.yuyue.me.StepRow(2, done, t("将目标页面关联至此集成"), t("在页面右上角「··· › 连接」中选择「语阅」，再复制该页面链接")) }
+        row { app.yuyue.me.StepRow(1, opened || token.isNotEmpty(), t("创建集成并复制令牌"), t("notion.so/my-integrations › 新建，名称填写「Readly」")) { opened = true; app.yuyue.me.openLink(context, "https://www.notion.so/my-integrations") } }
+        row { app.yuyue.me.StepRow(2, done, t("将目标页面关联至此集成"), t("在页面右上角「··· › 连接」中选择「Readly」，再复制该页面链接")) }
     }
     Spacer(Modifier.height(YY.s(10)))
     YYGroup {
@@ -784,7 +784,7 @@ private fun ExportSample(target: NoteExport.Target) {
                 }
                 Text(t("这句是全篇的落点"), style = YY.font(11f), color = YY.c.t2)
                 if (target == NoteExport.Target.Obsidian) Row(horizontalArrangement = Arrangement.spacedBy(YY.s(6))) {
-                    for (tag in listOf(t("#语阅"), t("#鲁迅"))) Text(tag, style = YY.font(10.5f, FontWeight.Medium), color = accent,
+                    for (tag in listOf(t("#Readly"), t("#鲁迅"))) Text(tag, style = YY.font(10.5f, FontWeight.Medium), color = accent,
                         modifier = Modifier.background(accent.copy(alpha = 0.1f), RoundedCornerShape(50)).padding(horizontal = YY.s(7), vertical = YY.s(2)))
                 }
             }
@@ -792,7 +792,7 @@ private fun ExportSample(target: NoteExport.Target) {
                 Text("2026-11-05 10:12", style = YY.font(10.5f), color = YY.c.t3)
                 Text(quotes[1], fontFamily = serif, fontSize = YY.sp(12.5f), color = YY.c.t1)
                 Text(t("这句是全篇的落点"), style = YY.font(11f), color = YY.c.t2)
-                Text(if (target == NoteExport.Target.Flomo) t("#语阅 #故乡") else t("语阅 · 故乡"), style = YY.font(11f), color = Color(0xFF30CF79))
+                Text(if (target == NoteExport.Target.Flomo) t("#Readly #故乡") else t("Readly · 故乡"), style = YY.font(11f), color = Color(0xFF30CF79))
             }
         }
     }

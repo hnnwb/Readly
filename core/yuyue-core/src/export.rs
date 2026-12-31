@@ -532,7 +532,7 @@ const CONTAINER: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 </container>
 "#;
 
-/// The 划线 colours as 语阅 draws them, and the thoughts at the end of a section.
+/// The 划线 colours as Readly draws them, and the thoughts at the end of a section.
 const CSS: &str = "mark.yy-mark { color: inherit; background: none; }
 mark.yy-yellow { background: rgba(240, 200, 80, 0.38); }
 mark.yy-blue { background: rgba(110, 160, 230, 0.30); }

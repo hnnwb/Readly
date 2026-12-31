@@ -16,7 +16,7 @@ describe(
     test('验证 Web 书页真实 iframe 渲染、翻页、换纸与字号调节', async ({ app, browser, screen }) => {
       await app.open();
 
-      await expect(screen.getByRole('heading', /语阅 reader/)).toBeVisible();
+      await expect(screen.getByRole('heading', /Readly reader/)).toBeVisible();
       const pageInfo = browser.locator('#pageinfo');
       await expect(pageInfo).toContainText('/');
 

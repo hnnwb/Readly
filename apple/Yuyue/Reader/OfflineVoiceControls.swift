@@ -96,9 +96,9 @@ struct OfflineVoiceMicButton: View {
         Task {
             guard await SampleRecorder.allowed() else {
                 #if os(macOS)
-                showHint(String(localized: "请在「系统设置」中允许语阅使用麦克风"))
+                showHint(String(localized: "请在「系统设置」中允许 Readly 使用麦克风"))
                 #else
-                showHint(String(localized: "请在「设置」中允许语阅使用麦克风"))
+                showHint(String(localized: "请在「设置」中允许 Readly 使用麦克风"))
                 #endif
                 return
             }
@@ -1690,9 +1690,9 @@ struct ShadowingPracticeSheet: View {
             requestingMic = false
             guard allowed else {
                 #if os(macOS)
-                errorHint = String(localized: "请在「系统设置」中允许语阅使用麦克风")
+                errorHint = String(localized: "请在「系统设置」中允许 Readly 使用麦克风")
                 #else
-                errorHint = String(localized: "请在「设置」中允许语阅使用麦克风")
+                errorHint = String(localized: "请在「设置」中允许 Readly 使用麦克风")
                 #endif
                 return
             }

@@ -3,7 +3,7 @@ import SwiftUI
 import YuyueCore
 import os
 
-/// A PDF page as 语阅 draws it: the colours of highlights laid under the ink, as a marker on
+/// A PDF page as Readly draws it: the colours of highlights laid under the ink, as a marker on
 /// paper would be, and on the phone 夜间 (views there take no filters). Nothing is written
 /// into the file.
 nonisolated final class MarkedPage: PDFPage {

@@ -136,7 +136,7 @@ fi
 
 if [ "$ONLY_MS" -eq 0 ]; then
   [ "$(gh repo view "$REPO" --json visibility -q .visibility)" = PUBLIC ] || { echo "$REPO 不是公开仓库，别人下载会是 404" >&2; exit 1; }
-  gh release view models-1 -R "$REPO" >/dev/null 2>&1 || gh release create models-1 -R "$REPO" --latest=false --title "语阅本机模型 1" --notes "语阅按需下载的本机离线模型：Kokoro-82M-v1.1-zh 离线旁白语音模型（Apache-2.0）、Cohere Transcribe 2.0 Nano / Full 14 语语音识别与对齐模型（Apache-2.0）、Silero VAD v6.2（MIT）、NVIDIA Sortformer v2.1 4 说话人分离模型（NVIDIA Open Model License）。"
+  gh release view models-1 -R "$REPO" >/dev/null 2>&1 || gh release create models-1 -R "$REPO" --latest=false --title "Readly 本机模型 1" --notes "Readly 按需下载的本机离线模型：Kokoro-82M-v1.1-zh 离线旁白语音模型（Apache-2.0）、Cohere Transcribe 2.0 Nano / Full 14 语语音识别与对齐模型（Apache-2.0）、Silero VAD v6.2（MIT）、NVIDIA Sortformer v2.1 4 说话人分离模型（NVIDIA Open Model License）。"
   # shellcheck disable=SC2086
   gh release upload models-1 -R "$REPO" --clobber $FILES
 

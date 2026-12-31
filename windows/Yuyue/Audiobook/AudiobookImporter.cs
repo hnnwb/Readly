@@ -116,7 +116,7 @@ public static class AudiobookImporter
                 }
                 if (locked)
                 {
-                    throw new UserFacingException("这份有声书带有 DRM 数字版权保护（如 Audible .aax 或受保护的 .m4b/.m4p），语阅无法直接播放。请导入无加密保护的音频文件。");
+                    throw new UserFacingException("这份有声书带有 DRM 数字版权保护（如 Audible .aax 或受保护的 .m4b/.m4p），Readly 无法直接播放。请导入无加密保护的音频文件。");
                 }
             }
 

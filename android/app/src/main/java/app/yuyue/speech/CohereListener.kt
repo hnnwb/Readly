@@ -40,7 +40,7 @@ enum class AsrModelTier(
     NANO(
         key = "nano",
         fileName = "cohere-transcribe-2.0-nano-Q4_K_M.gguf",
-        officialUrl = "https://github.com/inokoru/yuyue/releases/download/models-1/cohere-transcribe-2.0-nano-Q4_K_M.gguf",
+        officialUrl = "https://github.com/hnnwb/Readly/releases/download/models-1/cohere-transcribe-2.0-nano-Q4_K_M.gguf",
         hfUrl = "https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/main/cohere-transcribe-2.0-nano-Q4_K_M.gguf",
         digest = "ad4afeba0dd8b069d64edc4dc69e6f98d130052c7dca7f9ee978dfbf69501cea",
         bytes = 334_728_224L,
@@ -49,7 +49,7 @@ enum class AsrModelTier(
     FULL(
         key = "full",
         fileName = "cohere-transcribe-2.0-Q4_K_M.gguf",
-        officialUrl = "https://github.com/inokoru/yuyue/releases/download/models-1/cohere-transcribe-2.0-Q4_K_M.gguf",
+        officialUrl = "https://github.com/hnnwb/Readly/releases/download/models-1/cohere-transcribe-2.0-Q4_K_M.gguf",
         hfUrl = "https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf/resolve/main/cohere-transcribe-2.0-Q4_K_M.gguf",
         digest = "sha256:27ce7f9d9a69bf00353e8d69a17a4a79f070fad993a3e836ab76514589da8890",
         bytes = 1_404_711_296L,
@@ -71,13 +71,13 @@ object CohereListener {
     const val FULL_FILE = "cohere-transcribe-2.0-Q4_K_M.gguf"
 
     const val VAD_FILE = "silero-vad-v6.2-F32.gguf"
-    const val VAD_URL = "https://github.com/inokoru/yuyue/releases/download/models-1/silero-vad-v6.2-F32.gguf"
+    const val VAD_URL = "https://github.com/hnnwb/Readly/releases/download/models-1/silero-vad-v6.2-F32.gguf"
     const val VAD_HF_URL = "https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/resolve/main/silero-vad-v6.2-F32.gguf"
     const val VAD_DIGEST = "sha256:0d871a800c420fdd5d1b17a3aea4296d1c39608f0ff4a9295eb76457eb1c88e6"
     const val VAD_BYTES = 1_241_056L
 
     const val DIARIZE_FILE = "diar_streaming_sortformer_4spk-v2.1-Q8_0.gguf"
-    const val DIARIZE_URL = "https://github.com/inokoru/yuyue/releases/download/models-1/diar_streaming_sortformer_4spk-v2.1-Q8_0.gguf"
+    const val DIARIZE_URL = "https://github.com/hnnwb/Readly/releases/download/models-1/diar_streaming_sortformer_4spk-v2.1-Q8_0.gguf"
     const val DIARIZE_HF_URL = "https://huggingface.co/handy-computer/diar_streaming_sortformer_4spk-v2.1-gguf/resolve/main/diar_streaming_sortformer_4spk-v2.1-Q8_0.gguf"
     const val DIARIZE_DIGEST = "sha256:a5dacdc650790266c7a362e54e6bf51952015487edaa606c4e11632bc32442a9"
     const val DIARIZE_BYTES = 139_310_336L

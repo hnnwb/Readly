@@ -7,7 +7,7 @@ import AppKit
 import AVKit
 #endif
 
-/// 有声书阅读界面：直接复用语阅阅读器外壳（纸色、Aa 排版、顶部极简工具胶囊、自动隐藏 392pt 底部胶囊、
+/// 有声书阅读界面：直接复用 Readly 阅读器外壳（纸色、Aa 排版、顶部极简工具胶囊、自动隐藏 392pt 底部胶囊、
 /// 右侧悬浮目录卡片与只听封面模式），正文以连贯书页形式呈现电子书同步文本或本机实时转写文稿。
 struct AudiobookScreen: View {
     let library: Library

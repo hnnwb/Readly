@@ -14,7 +14,7 @@ namespace Yuyue.Speech;
 /// </summary>
 public static class ModelDownload
 {
-    public const string GitHubReleaseBase = "https://github.com/inokoru/yuyue/releases/download/models-1/";
+    public const string GitHubReleaseBase = "https://github.com/hnnwb/Readly/releases/download/models-1/";
     public const string ModelScopeRepo = "nowtin/yuyue-models";
     public const string ModelScopeBase = $"https://modelscope.cn/models/{ModelScopeRepo}/resolve/master/";
 

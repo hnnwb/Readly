@@ -362,7 +362,7 @@ public static class LibraryLocation
             try
             {
                 if (Directory.EnumerateFileSystemEntries(resolved).Any())
-                    return new LibraryTargetValidation(false, "目标目录非空且不含语阅书库，请选择空文件夹或新建子文件夹", null, false, resolved);
+                    return new LibraryTargetValidation(false, "目标目录非空且不含 Readly 书库，请选择空文件夹或新建子文件夹", null, false, resolved);
             }
             catch
             {
@@ -378,7 +378,7 @@ public static class LibraryLocation
         }
 
         string? warning = IsCloudSyncPath(resolved)
-            ? "该目录位于网盘实时同步文件夹内，直接同步本地书库数据容易引发冲突或损坏，建议使用语阅自带的同步功能。"
+            ? "该目录位于网盘实时同步文件夹内，直接同步本地书库数据容易引发冲突或损坏，建议使用 Readly 自带的同步功能。"
             : null;
 
         return new LibraryTargetValidation(true, null, warning, hasExisting, resolved);

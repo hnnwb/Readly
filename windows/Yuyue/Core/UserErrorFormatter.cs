@@ -56,8 +56,8 @@ public static class UserErrorFormatter
         if (root is WebView2InitException wv)
         {
             return wv.IsMissingRuntime
-                ? L10n.T("未检测到系统阅读组件（Microsoft Edge WebView2），请先安装后重启语阅")
-                : L10n.T("阅读页面加载失败，请点击「重试」或重启语阅");
+                ? L10n.T("未检测到系统阅读组件（Microsoft Edge WebView2），请先安装后重启 Readly")
+                : L10n.T("阅读页面加载失败，请点击「重试」或重启 Readly");
         }
 
         if (root is CoreException ce)
@@ -96,7 +96,7 @@ public static class UserErrorFormatter
         CoreException.BadBook => L10n.T("无法读取此书，文件可能已损坏或格式不匹配"),
         CoreException.NotFound => L10n.T("找不到此书文件，可能已被移动或删除。请从书架移除后重新导入。"),
         CoreException.Io => L10n.T("读写文件失败，请确认文件未被占用或损坏后重试"),
-        CoreException.Db => L10n.T("本地书库读写异常，请重启语阅后重试"),
+        CoreException.Db => L10n.T("本地书库读写异常，请重启 Readly 后重试"),
         CoreException.Invalid inv => !string.IsNullOrWhiteSpace(inv.detail)
             ? inv.detail
             : L10n.T("文件格式或内容异常，无法处理"),

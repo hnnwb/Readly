@@ -207,7 +207,7 @@ enum UpdatePhase: Equatable {
 @MainActor @Observable
 final class UpdateCenter {
     static let shared = UpdateCenter()
-    nonisolated static let latest = "https://github.com/inokoru/yuyue/releases/latest/download/"
+    nonisolated static let latest = "https://github.com/hnnwb/Readly/releases/latest/download/"
     nonisolated static let mirrorLatest = "https://cnb.cool/inokoru/yuyue/-/releases/latest/download/"
 
     private(set) var phase: UpdatePhase = .idle

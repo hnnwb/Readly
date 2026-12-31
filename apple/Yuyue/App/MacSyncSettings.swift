@@ -961,7 +961,7 @@ private struct ICloudInspector: View {
                         pickFolder()
                     }
                 }
-                PanelHint(String(localized: "在 iCloud 云盘里选一个文件夹（比如新建一个“语阅”），每台 Apple 设备选同一个即可自动同步。"))
+                PanelHint(String(localized: "在 iCloud 云盘里选一个文件夹（比如新建一个「Readly」），每台 Apple 设备选同一个即可自动同步。"))
             }
         }
         .padding(.horizontal, 16)
@@ -974,7 +974,7 @@ private struct ICloudInspector: View {
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
         panel.prompt = String(localized: "用这个文件夹同步")
-        panel.message = String(localized: "在 iCloud 云盘里选一个文件夹（比如新建一个“语阅”），每台设备选同一个")
+        panel.message = String(localized: "在 iCloud 云盘里选一个文件夹（比如新建一个「Readly」），每台设备选同一个")
         panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser
             .appending(path: "Library/Mobile Documents/com~apple~CloudDocs", directoryHint: .isDirectory)
         guard panel.runModal() == .OK, let url = panel.url else { return }
@@ -1015,7 +1015,7 @@ private struct GoogleDriveInspector: View {
                             .foregroundStyle(YYColor.t2)
                     }
                 }
-                PanelHint(String(localized: "数据存放在你自己的 Google Drive 隐藏应用目录里，语阅看不到其他文件。"))
+                PanelHint(String(localized: "数据存放在你自己的 Google Drive 隐藏应用目录里，Readly 看不到其他文件。"))
                 if case .failed = sync.state {
                     PanelCard {
                         PanelButton(systemImage: "arrow.clockwise", tint: YYColor.t1) {
@@ -1121,7 +1121,7 @@ private struct OneDriveInspector: View {
                             .foregroundStyle(YYColor.t2)
                     }
                 }
-                PanelHint(String(localized: "数据存放在你自己的 OneDrive 应用专属目录（Apps/语阅），语阅看不到其他文件。"))
+                PanelHint(String(localized: "数据存放在你自己的 OneDrive 应用专属目录（Apps/Readly），Readly 看不到其他文件。"))
                 if case .failed = sync.state {
                     PanelCard {
                         PanelButton(systemImage: "arrow.clockwise", tint: YYColor.t1) {

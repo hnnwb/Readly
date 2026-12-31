@@ -55,7 +55,7 @@
 ## 四端功能对齐硬规则（macOS / iOS / Android / Windows）
 
 1. **默认四端对齐，支持“两阶段交付”以降低探索期返工**
-   - 语阅包含 **macOS、iOS（含 `apple/Yuyue/Phone/` 与共享 SwiftUI 视图）、Android、Windows** 四套原生界面。
+   - Readly 包含 **macOS、iOS（含 `apple/Yuyue/Phone/` 与共享 SwiftUI 视图）、Android、Windows** 四套原生界面。
    - **常规跨端改动**：凡新增或改动用户可见功能、设置项、阅读器交互、书架/笔记/PDF/听书体验、Core UniFFI 接口或 `reader/` 书页能力，默认必须同步落地四端，禁止静默漏端。
    - **探索型新功能（两阶段交付，推荐）**：
      - **Stage A（主端打样定稿）**：新功能在交互/手感未定型前，可先在主平台（`core/` + `reader/` + macOS）跑通并多轮微调，提交信息显式标注 `Platform-Parity: stage-a(<feature>)`，并将暂缓接口记入 `docs/parity-exceptions.json`（`tracked_gap`），避免交互还在改时把四端来回返工。

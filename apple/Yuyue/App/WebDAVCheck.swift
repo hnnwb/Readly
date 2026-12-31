@@ -423,7 +423,7 @@ struct WebDAVCheck: Equatable {
                     case 507:
                         return stop(at: 3, String(localized: "网盘空间不足"), "HTTP 507", code: true, Fix(
                             headline: String(localized: "请清理部分网盘空间后重试。"),
-                            before: String(localized: "语阅仅需存放少量同步文件，预留几百 KB 空间即可。")))
+                            before: String(localized: "Readly 仅需存放少量同步文件，预留几百 KB 空间即可。")))
                     case 409:
                         return stop(at: 3, String(localized: "上级目录不存在"), "MKCOL 409", code: true, Fix(
                             headline: String(localized: "无法逐级创建这个文件夹路径。"),
@@ -476,7 +476,7 @@ struct WebDAVCheck: Equatable {
                 case 507:
                     return stop(at: 3, String(localized: "网盘空间不足"), "HTTP 507", code: true, Fix(
                         headline: String(localized: "请清理部分网盘空间后重试。"),
-                        before: String(localized: "语阅仅需存放少量同步文件，预留几百 KB 空间即可。")))
+                        before: String(localized: "Readly 仅需存放少量同步文件，预留几百 KB 空间即可。")))
                 case 405:
                     return stop(at: 3, String(localized: "无法写入文件"), "PUT 405", code: true, Fix(
                         headline: String(localized: "服务器拒绝向此目录写入文件（HTTP 405）。"),

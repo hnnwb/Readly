@@ -90,7 +90,7 @@ if ($Arch -eq "x64") {
         $TcSha = "D30604227513B5B6545544940806379B5D4E2349EFD47265D4DB6611CDAB453F"
         $TcUrls = @(
             "https://github.com/handy-computer/transcribe.cpp/releases/download/v0.6.0/transcribe-native-0.6.0-windows-x86_64-cpu-vulkan.tar.gz",
-            "https://github.com/inokoru/yuyue/releases/download/build-deps/transcribe-native-0.6.0-windows-x86_64-cpu-vulkan.tar.gz"
+            "https://github.com/hnnwb/Readly/releases/download/build-deps/transcribe-native-0.6.0-windows-x86_64-cpu-vulkan.tar.gz"
         )
         $TcTmp = Join-Path ([System.IO.Path]::GetTempPath()) ("yy-tc-" + [System.Guid]::NewGuid().ToString("N"))
         New-Item -ItemType Directory -Force -Path $TcTmp | Out-Null
@@ -127,7 +127,7 @@ if ($Arch -eq "x64") {
     if (-not (Test-Path $NtSentinel) -or -not (Test-Path $NtDataSentinel)) {
         Write-Host "▸ NeuTTS 2.0.0 Windows x64 runtime"
         $NtSha = "E792EAE3B2A55FD1F3E69E9920AE7E8D14EFE90D987DEB67EC080D0F7CACE56E"
-        $NtUrl = "https://github.com/inokoru/yuyue/releases/download/build-deps/neutts-native-2.0.0-windows-x64.tar.gz"
+        $NtUrl = "https://github.com/hnnwb/Readly/releases/download/build-deps/neutts-native-2.0.0-windows-x64.tar.gz"
         $NtTmp = Join-Path ([System.IO.Path]::GetTempPath()) ("yy-nt-" + [System.Guid]::NewGuid().ToString("N"))
         New-Item -ItemType Directory -Force -Path $NtTmp | Out-Null
         try {

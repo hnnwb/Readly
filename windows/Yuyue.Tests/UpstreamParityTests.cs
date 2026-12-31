@@ -193,8 +193,8 @@ public sealed class UpstreamParityTests : IDisposable
         const string json = """
         {
           "windows": {
-            "x64": { "url": "https://github.com/inokoru/yuyue/releases/download/v0.2.0/Yuyue-0.2.0-windows-x64-Setup.exe", "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
-            "arm64": { "url": "https://github.com/inokoru/yuyue/releases/download/v0.2.0/Yuyue-0.2.0-windows-arm64-Setup.exe", "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+            "x64": { "url": "https://github.com/hnnwb/Readly/releases/download/v0.2.0/Yuyue-0.2.0-windows-x64-Setup.exe", "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+            "arm64": { "url": "https://github.com/hnnwb/Readly/releases/download/v0.2.0/Yuyue-0.2.0-windows-arm64-Setup.exe", "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
           }
         }
         """;

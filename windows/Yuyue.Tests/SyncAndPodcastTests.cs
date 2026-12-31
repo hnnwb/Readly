@@ -16,7 +16,7 @@ public sealed class SyncAndPodcastTests
     [Fact]
     public void BuildWebDavFolderUrl_EscapesNestedCjkAndSpaceSegments()
     {
-        string url = SyncService.BuildWebDavFolderUrl("https://dav.jianguoyun.com/dav/", "语阅 书库/子目录/sync");
+        string url = SyncService.BuildWebDavFolderUrl("https://dav.jianguoyun.com/dav/", "Readly 书库/子目录/sync");
         Assert.StartsWith("https://dav.jianguoyun.com/dav/", url);
         Assert.EndsWith("/sync/", url);
         Assert.DoesNotContain(" ", url);
@@ -71,13 +71,13 @@ public sealed class SyncAndPodcastTests
             "AKIAIOSFODNN7EXAMPLE",
             "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
             "",
-            "语阅",
+            "Readly",
             S3Addressing.Auto,
             "");
         var resolved = YuyueCoreMethods.S3ResolveEndpoint(r2);
         Assert.Equal("auto", resolved.Region);
         Assert.False(resolved.VirtualHosted);
-        Assert.Equal("语阅", resolved.Prefix);
+        Assert.Equal("Readly", resolved.Prefix);
         Assert.Equal("Yuyue/1.0", resolved.UserAgent);
 
         var listReq = YuyueCoreMethods.S3SignList(r2, null, 100u, 1_700_000_000L);
@@ -96,7 +96,7 @@ public sealed class SyncAndPodcastTests
             "AKIAIOSFODNN7EXAMPLE",
             "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
             "",
-            "语阅",
+            "Readly",
             S3Addressing.Auto,
             "  MyClient/1.0  ");
         Assert.Equal("MyClient/1.0", YuyueCoreMethods.S3ResolveEndpoint(customUa).UserAgent);
@@ -113,14 +113,14 @@ public sealed class SyncAndPodcastTests
               <IsTruncated>true</IsTruncated>
               <NextContinuationToken>next-tok</NextContinuationToken>
               <Contents>
-                <Key>语阅/devA.yuyue-sync.json</Key>
+                <Key>Readly/devA.yuyue-sync.json</Key>
                 <LastModified>2026-12-01T00:00:00.000Z</LastModified>
                 <ETag>"etagA"</ETag>
                 <Size>42</Size>
               </Contents>
             </ListBucketResult>
             """;
-        var page = YuyueCoreMethods.S3ParseList(xml, "语阅");
+        var page = YuyueCoreMethods.S3ParseList(xml, "Readly");
         Assert.Equal("next-tok", page.NextContinuationToken);
         Assert.Single(page.Items);
         Assert.Equal("devA.yuyue-sync.json", page.Items[0].Name);

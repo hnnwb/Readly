@@ -1,4 +1,4 @@
-//! 语阅 core: everything that is a rule rather than a pixel.
+//! Readly core: everything that is a rule rather than a pixel.
 //!
 //! Imports books and normalizes them into per-section HTML with sentence spans, keeps the
 //! library, progress and settings in an operation log that syncs between devices, and plans

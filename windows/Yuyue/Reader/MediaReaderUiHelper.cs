@@ -1093,7 +1093,7 @@ public static class MediaReaderUiHelper
             answerTb.Text = L10n.T("书伴正在思考…");
 
             string sysPrompt =
-                $"你是语阅的 AI 书伴，正在陪伴用户收听《{mediaTitle}》。请严格基于提供的当前文稿片段，用{CompanionClient.ReplyLanguage}清晰、简洁、有条理地回答用户问题，不编造未出现的内容。";
+                $"你是 Readly 的 AI 书伴，正在陪伴用户收听《{mediaTitle}》。请严格基于提供的当前文稿片段，用{CompanionClient.ReplyLanguage}清晰、简洁、有条理地回答用户问题，不编造未出现的内容。";
             string userPrompt = string.IsNullOrWhiteSpace(initialQuote)
                 ? $"【当前收听文稿片段】\n{transcriptWindow}\n\n【用户问题】\n{q}"
                 : $"【当前收听文稿片段】\n{transcriptWindow}\n\n【用户选中的原句】\n{initialQuote}\n\n【用户问题】\n{q}";

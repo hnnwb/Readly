@@ -210,7 +210,7 @@ public sealed partial class DesktopCaptionWindow : Window
     public DesktopCaptionWindow(LibraryService library)
     {
         _library = library;
-        Title = L10n.T("语阅 · 桌面书词");
+        Title = L10n.T("Readly · 桌面书词");
         _service.RefreshCatalogInBackground();
 
         BuildVisualTree();
@@ -1435,7 +1435,7 @@ public sealed partial class DesktopCaptionWindow : Window
             return;
         }
         var active = _service.DisplayLine;
-        string title = string.IsNullOrEmpty(active.BookTitle) ? L10n.T("语阅") : active.BookTitle;
+        string title = string.IsNullOrEmpty(active.BookTitle) ? L10n.T("Readly") : active.BookTitle;
         var tone = ClothToneForKey(title);
         var pal = ResolveBackdrop(hovered: _hovered || HasOpenPopover || _coverFlipped);
         var ruleInk = pal.Accent;

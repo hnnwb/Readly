@@ -363,12 +363,12 @@ private struct ExportFile: FileDocument {
     let done: String
 
     @MainActor static func anki(_ words: [VocabWord], title: (VocabWord) -> String) -> ExportFile {
-        ExportFile(text: Vocab.anki(words, title: title), type: .plainText, name: String(localized: "语阅生词 Anki.txt"),
+        ExportFile(text: Vocab.anki(words, title: title), type: .plainText, name: String(localized: "Readly 生词 Anki.txt"),
                    done: String(localized: "\(words.count) 个词。在 Anki 里选“文件 › 导入”打开它"))
     }
 
     @MainActor static func csv(_ words: [VocabWord], title: (VocabWord) -> String) -> ExportFile {
-        ExportFile(text: Vocab.csv(words, title: title), type: .commaSeparatedText, name: String(localized: "语阅生词.csv"), done: String(localized: "\(words.count) 个词"))
+        ExportFile(text: Vocab.csv(words, title: title), type: .commaSeparatedText, name: String(localized: "Readly 生词.csv"), done: String(localized: "\(words.count) 个词"))
     }
 
     init(text: String, type: UTType, name: String, done: String) {

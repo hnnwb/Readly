@@ -513,34 +513,34 @@
         }
       }
     },
-    "# 语阅笔记\n" : {
+    "# Readly 笔记\n" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "# Yuyue notes\n"
+            "value" : "# Readly notes\n"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "# 語閱筆記\n"
+            "value" : "# Readly 筆記\n"
           }
         }
       }
     },
-    "#语阅 #故乡" : {
+    "#Readly #故乡" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "#Yuyue #MyOldHome"
+            "value" : "#Readly #MyOldHome"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "#語閱 #故鄉"
+            "value" : "#Readly #故鄉"
           }
         }
       }
@@ -563,7 +563,7 @@
         }
       }
     },
-    "%@\t%@\t语阅\n" : {
+    "%@\t%@\tReadly\n" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -574,13 +574,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@\t%2$@\t语阅\n"
+            "value" : "%1$@\t%2$@\tReadly\n"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@\t%2$@\t語閱\n"
+            "value" : "%1$@\t%2$@\tReadly\n"
           }
         }
       }
@@ -1307,18 +1307,18 @@
         }
       }
     },
-    "%@ · 语阅自带" : {
+    "%@ · Readly 自带" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · Built into Yuyue"
+            "value" : "%@ · Built into Readly"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · 語閱內建"
+            "value" : "%@ · Readly 內建"
           }
         }
       }
@@ -9853,7 +9853,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impactor is a third-party tool and asks for an Apple ID; a secondary account is best. Apple may change this way of installing, and Yuyue can't promise it will keep working."
+            "value" : "Impactor is a third-party tool and asks for an Apple ID; a secondary account is best. Apple may change this way of installing, and Readly can't promise it will keep working."
           }
         },
         "zh-Hant" : {
@@ -10791,35 +10791,35 @@
         }
       }
     },
-    "Notion 页面尚未共享给语阅：请在该页面右上角「⋯ › 连接」中选择已创建的集成" : {
+    "Notion 页面尚未共享给 Readly：请在该页面右上角「⋯ › 连接」中选择已创建的集成" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This Notion page isn't shared with Yuyue yet: open “⋯ › Connections” at the top right of the page and select your integration"
+            "value" : "This Notion page isn't shared with Readly yet: open “⋯ › Connections” at the top right of the page and select your integration"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notion 頁面尚未共享給語閱：請在該頁面右上角「⋯ › 連接」中選擇已創建的集成"
+            "value" : "Notion 頁面尚未共享給 Readly：請在該頁面右上角「⋯ › 連接」中選擇已創建的集成"
           }
         }
       }
     },
-    "Notion 页面还没共享给语阅：在那个页面右上角 ⋯ › 连接，选你建的集成" : {
+    "Notion 页面还没共享给 Readly：在那个页面右上角 ⋯ › 连接，选你建的集成" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The Notion page isn't shared with Yuyue yet: on that page, choose ⋯ › Connections at the top right and pick your integration"
+            "value" : "The Notion page isn't shared with Readly yet: on that page, choose ⋯ › Connections at the top right and pick your integration"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notion 頁面還沒共用給語閱：在那個頁面右上角 ⋯ › 連接，選你建的整合"
+            "value" : "Notion 頁面還沒共用給 Readly：在那個頁面右上角 ⋯ › 連接，選你建的整合"
           }
         }
       }
@@ -12362,18 +12362,18 @@
       }
     },
     "mi" : {},
-    "notion.so/my-integrations › 新建，名字叫“语阅”" : {
+    "notion.so/my-integrations › 新建，名字叫“Readly”" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "notion.so/my-integrations › New, name it “Yuyue”"
+            "value" : "notion.so/my-integrations › New, name it “Readly”"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "notion.so/my-integrations › 建立，名字叫「語閱」"
+            "value" : "notion.so/my-integrations › 建立，名字叫「Readly」"
           }
         }
       }
@@ -15932,19 +15932,19 @@
         }
       }
     },
-    "下好后核对签名，换掉语阅，再打开。正在听的会停一下，进度还在。" : {
+    "下好后核对签名，换掉 Readly，再打开。正在听的会停一下，进度还在。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Once downloaded, the signature is checked, Yuyue is replaced and reopened. Anything playing pauses briefly; your place is kept."
+            "value" : "Once downloaded, the signature is checked, Readly is replaced and reopened. Anything playing pauses briefly; your place is kept."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下好後核對簽章，換掉語閱，再打開。正在聽的會停一下，進度還在。"
+            "value" : "下好後核對簽章，換掉 Readly，再打開。正在聽的會停一下，進度還在。"
           }
         }
       }
@@ -15966,101 +15966,101 @@
         }
       }
     },
-    "下次启动语阅时将切换为 English。如需立即生效，请在多任务界面关闭语阅后重新打开。" : {
+    "下次启动 Readly 时将切换为 English。如需立即生效，请在多任务界面关闭 Readly 后重新打开。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue will switch to English on next launch. To apply immediately, close Yuyue from the app switcher and reopen it."
+            "value" : "Readly will switch to English on next launch. To apply immediately, close Readly from the app switcher and reopen it."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下次啟動語閱時將切換為 English。如需立即生效，請在多任務界面關閉語閱後重新打開。"
+            "value" : "下次啟動 Readly 時將切換為 English。如需立即生效，請在多任務界面關閉 Readly 後重新打開。"
           }
         }
       }
     },
-    "下次启动语阅时将切换为简体中文。如需立即生效，请在多任务界面关闭语阅后重新打开。" : {
+    "下次启动 Readly 时将切换为简体中文。如需立即生效，请在多任务界面关闭 Readly 后重新打开。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue will switch to Simplified Chinese on next launch. To apply immediately, close Yuyue from the app switcher and reopen it."
+            "value" : "Readly will switch to Simplified Chinese on next launch. To apply immediately, close Readly from the app switcher and reopen it."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下次啟動語閱時將切換為簡體中文。如需立即生效，請在多任務界面關閉語閱後重新打開。"
+            "value" : "下次啟動 Readly 時將切換為簡體中文。如需立即生效，請在多任務界面關閉 Readly 後重新打開。"
           }
         }
       }
     },
-    "下次启动语阅时将切换为繁體中文。如需立即生效，请在多任务界面关闭语阅后重新打开。" : {
+    "下次启动 Readly 时将切换为繁體中文。如需立即生效，请在多任务界面关闭 Readly 后重新打开。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue will switch to Traditional Chinese on next launch. To apply immediately, close Yuyue from the app switcher and reopen it."
+            "value" : "Readly will switch to Traditional Chinese on next launch. To apply immediately, close Readly from the app switcher and reopen it."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下次啟動語閱時將切換為繁體中文。如需立即生效，請在多任務界面關閉語閱後重新打開。"
+            "value" : "下次啟動 Readly 時將切換為繁體中文。如需立即生效，請在多任務界面關閉 Readly 後重新打開。"
           }
         }
       }
     },
-    "下次打开语阅换成 English。想现在就换：从后台划掉语阅，再打开。" : {
+    "下次打开 Readly 换成 English。想现在就换：从后台划掉 Readly，再打开。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue switches to English the next time it opens. To switch now, swipe Yuyue away and open it again."
+            "value" : "Readly switches to English the next time it opens. To switch now, swipe Readly away and open it again."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下次打開語閱換成 English。想現在就換：從背景滑掉語閱，再打開。"
+            "value" : "下次打開 Readly 換成 English。想現在就換：從背景滑掉 Readly，再打開。"
           }
         }
       }
     },
-    "下次打开语阅换成简体中文。想现在就换：从后台划掉语阅，再打开。" : {
+    "下次打开 Readly 换成简体中文。想现在就换：从后台划掉 Readly，再打开。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue switches to Simplified Chinese the next time it opens. To switch now, swipe Yuyue away and open it again."
+            "value" : "Readly switches to Simplified Chinese the next time it opens. To switch now, swipe Readly away and open it again."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下次打開語閱換成簡體中文。想現在就換：從背景滑掉語閱，再打開。"
+            "value" : "下次打開 Readly 換成簡體中文。想現在就換：從背景滑掉 Readly，再打開。"
           }
         }
       }
     },
-    "下次打开语阅换成繁體中文。想现在就换：从后台划掉语阅，再打开。" : {
+    "下次打开 Readly 换成繁體中文。想现在就换：从后台划掉 Readly，再打开。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The next time you open Yuyue, it will be in Traditional Chinese. To switch now, swipe Yuyue away from the app switcher, then open it again."
+            "value" : "The next time you open Readly, it will be in Traditional Chinese. To switch now, swipe Readly away from the app switcher, then open it again."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下次打開語閱換成繁體中文。想現在就換：從背景滑掉語閱，再打開。"
+            "value" : "下次打開 Readly 換成繁體中文。想現在就換：從背景滑掉 Readly，再打開。"
           }
         }
       }
@@ -16387,135 +16387,135 @@
         }
       }
     },
-    "下载「语阅离线语音（Kokoro）」可断网畅听，也可直接使用手机「系统语音」或免 Key 的「在线自然语音」。" : {
+    "下载「Readly 离线语音（Kokoro）」可断网畅听，也可直接使用手机「系统语音」或免 Key 的「在线自然语音」。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download Yuyue Offline Voices (Kokoro) to listen offline, or use your phone’s System Voices or keyless Online Natural Voices."
+            "value" : "Download Readly Offline Voices (Kokoro) to listen offline, or use your phone’s System Voices or keyless Online Natural Voices."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下載「語閱離線語音（Kokoro）」可斷網暢聽，也可直接使用手機「系統語音」或免 Key 的「在線自然語音」。"
+            "value" : "下載「Readly 離線語音（Kokoro）」可斷網暢聽，也可直接使用手機「系統語音」或免 Key 的「在線自然語音」。"
           }
         }
       }
     },
-    "下载「语阅离线语音（Kokoro）」可断网畅听，也可直接使用设备「系统语音」或免 Key 的「在线自然语音」。" : {
+    "下载「Readly 离线语音（Kokoro）」可断网畅听，也可直接使用设备「系统语音」或免 Key 的「在线自然语音」。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download Yuyue Offline Voices (Kokoro) to listen offline, or use your device’s System Voices or keyless Online Natural Voices."
+            "value" : "Download Readly Offline Voices (Kokoro) to listen offline, or use your device’s System Voices or keyless Online Natural Voices."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下載「語閱離線語音（Kokoro）」可斷網暢聽，也可直接使用裝置「系統語音」或免 Key 的「在線自然語音」。"
+            "value" : "下載「Readly 離線語音（Kokoro）」可斷網暢聽，也可直接使用裝置「系統語音」或免 Key 的「在線自然語音」。"
           }
         }
       }
     },
-    "下载「语阅离线语音（Kokoro）」可断网畅听，也可直接使用设备「系统语音」或免 Key 的「百度在线语音」。" : {
+    "下载「Readly 离线语音（Kokoro）」可断网畅听，也可直接使用设备「系统语音」或免 Key 的「百度在线语音」。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download Yuyue Offline Voices (Kokoro) to listen offline, or use your device’s System Voices or keyless Baidu Online Voice."
+            "value" : "Download Readly Offline Voices (Kokoro) to listen offline, or use your device’s System Voices or keyless Baidu Online Voice."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下載「語閱離線語音（Kokoro）」可斷網暢聽，也可直接使用裝置「系統語音」或免 Key 的「百度線上語音」。"
+            "value" : "下載「Readly 離線語音（Kokoro）」可斷網暢聽，也可直接使用裝置「系統語音」或免 Key 的「百度線上語音」。"
           }
         }
       }
     },
-    "下载「语阅离线语音（Kokoro）」可断网畅听，也可直接使用设备「系统语音」或免密钥的「百度在线语音」。" : {
+    "下载「Readly 离线语音（Kokoro）」可断网畅听，也可直接使用设备「系统语音」或免密钥的「百度在线语音」。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download Yuyue Offline Voice (Kokoro) to listen offline, or use System Voice or keyless Baidu Online Voice right away."
+            "value" : "Download Readly Offline Voice (Kokoro) to listen offline, or use System Voice or keyless Baidu Online Voice right away."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下載「語閱離線語音（Kokoro）」可斷網暢聽，也可直接使用裝置「系統語音」或免金鑰的「百度線上語音」。"
+            "value" : "下載「Readly 離線語音（Kokoro）」可斷網暢聽，也可直接使用裝置「系統語音」或免金鑰的「百度線上語音」。"
           }
         }
       }
     },
-    "下载「语阅离线语音（Kokoro）」可跨端断网畅听，也可直接使用系统自带语音或免 Key 的「在线自然语音」。" : {
+    "下载「Readly 离线语音（Kokoro）」可跨端断网畅听，也可直接使用系统自带语音或免 Key 的「在线自然语音」。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download Yuyue Offline Voices (Kokoro) to listen offline across devices, or use built-in System Voices or keyless Online Natural Voices."
+            "value" : "Download Readly Offline Voices (Kokoro) to listen offline across devices, or use built-in System Voices or keyless Online Natural Voices."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下載「語閱離線語音（Kokoro）」可跨端斷網暢聽，也可直接使用系統自帶語音或免 Key 的「在線自然語音」。"
+            "value" : "下載「Readly 離線語音（Kokoro）」可跨端斷網暢聽，也可直接使用系統自帶語音或免 Key 的「在線自然語音」。"
           }
         }
       }
     },
-    "下载「语阅离线语音（Kokoro）」可跨端断网畅听，也可直接使用系统自带语音或免 Key 的「百度在线语音」。" : {
+    "下载「Readly 离线语音（Kokoro）」可跨端断网畅听，也可直接使用系统自带语音或免 Key 的「百度在线语音」。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download Yuyue Offline Voices (Kokoro) to listen offline across devices, or use built-in System Voices or keyless Baidu Online Voice."
+            "value" : "Download Readly Offline Voices (Kokoro) to listen offline across devices, or use built-in System Voices or keyless Baidu Online Voice."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下載「語閱離線語音（Kokoro）」可跨端斷網暢聽，也可直接使用系統內建語音或免 Key 的「百度線上語音」。"
+            "value" : "下載「Readly 離線語音（Kokoro）」可跨端斷網暢聽，也可直接使用系統內建語音或免 Key 的「百度線上語音」。"
           }
         }
       }
     },
-    "下载「语阅离线语音（Kokoro）」可跨端断网畅听，也可直接使用系统自带语音或免密钥的「百度在线语音」。" : {
+    "下载「Readly 离线语音（Kokoro）」可跨端断网畅听，也可直接使用系统自带语音或免密钥的「百度在线语音」。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download Yuyue Offline Voice (Kokoro) to listen offline across devices, or use system voices or keyless Baidu Online Voice right away."
+            "value" : "Download Readly Offline Voice (Kokoro) to listen offline across devices, or use system voices or keyless Baidu Online Voice right away."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下載「語閱離線語音（Kokoro）」可跨端斷網暢聽，也可直接使用系統自帶語音或免金鑰的「百度線上語音」。"
+            "value" : "下載「Readly 離線語音（Kokoro）」可跨端斷網暢聽，也可直接使用系統自帶語音或免金鑰的「百度線上語音」。"
           }
         }
       }
     },
-    "下载「语阅离线语音（NeuTTS Mini 1 / Kokoro）」可跨端断网畅听，也可直接使用系统自带语音或免密钥的「百度在线语音」。" : {
+    "下载「Readly 离线语音（NeuTTS Mini 1 / Kokoro）」可跨端断网畅听，也可直接使用系统自带语音或免密钥的「百度在线语音」。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download Yuyue Offline Voices (NeuTTS Mini 1 / Kokoro) for cross-platform offline reading, or use System Voices or keyless Baidu Online."
+            "value" : "Download Readly Offline Voices (NeuTTS Mini 1 / Kokoro) for cross-platform offline reading, or use System Voices or keyless Baidu Online."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下載「語閱離線語音（NeuTTS Mini 1 / Kokoro）」可跨端斷網暢聽，也可直接使用系統內建語音或免金鑰的「百度線上語音」。"
+            "value" : "下載「Readly 離線語音（NeuTTS Mini 1 / Kokoro）」可跨端斷網暢聽，也可直接使用系統內建語音或免金鑰的「百度線上語音」。"
           }
         }
       }
@@ -16778,18 +16778,18 @@
         }
       }
     },
-    "下载并校验签名后将自动更新并重启语阅。正在进行的朗读会暂时中断，阅读进度不会丢失。" : {
+    "下载并校验签名后将自动更新并重启 Readly。正在进行的朗读会暂时中断，阅读进度不会丢失。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue will update and restart automatically after downloading and verifying the signature. Active Read Aloud will pause, and your reading progress is preserved."
+            "value" : "Readly will update and restart automatically after downloading and verifying the signature. Active Read Aloud will pause, and your reading progress is preserved."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下載並校驗簽名後將自動更新並重啟語閱。正在進行的朗讀會暫時中斷，閱讀進度不會丟失。"
+            "value" : "下載並校驗簽名後將自動更新並重啟 Readly。正在進行的朗讀會暫時中斷，閱讀進度不會丟失。"
           }
         }
       }
@@ -17140,18 +17140,18 @@
         }
       }
     },
-    "不切回语阅，直接存入本书笔记" : {
+    "不切回 Readly，直接存入本书笔记" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saves to this book's notes without switching back to Yuyue"
+            "value" : "Saves to this book's notes without switching back to Readly"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不切回語閱，直接存入本書筆記"
+            "value" : "不切回 Readly，直接存入本書筆記"
           }
         }
       }
@@ -17472,7 +17472,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This kind of file isn't supported. Yuyue opens EPUB, PDF, MOBI, AZW3, TXT and MD"
+            "value" : "This kind of file isn't supported. Readly opens EPUB, PDF, MOBI, AZW3, TXT and MD"
           }
         },
         "zh-Hant" : {
@@ -17565,7 +17565,7 @@
         }
       }
     },
-    "不用切回语阅，直接记入本书笔记" : {
+    "不用切回 Readly，直接记入本书笔记" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -17576,7 +17576,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不用切回語閱，直接記入本書筆記"
+            "value" : "不用切回 Readly，直接記入本書筆記"
           }
         }
       }
@@ -17909,19 +17909,19 @@
         }
       }
     },
-    "与手机的连接已断开。请回到语阅的「Wi‑Fi 传书」页面，传输将自动从断点继续。" : {
+    "与手机的连接已断开。请回到 Readly 的「Wi‑Fi 传书」页面，传输将自动从断点继续。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Can't reach the phone. Go back to Wi‑Fi Transfer in Yuyue, and sending picks up where it stopped."
+            "value" : "Can't reach the phone. Go back to Wi‑Fi Transfer in Readly, and sending picks up where it stopped."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "與手機的連線已中斷。請回到語閱的「Wi‑Fi 傳書」頁面，傳輸將自動從斷點繼續。"
+            "value" : "與手機的連線已中斷。請回到 Readly 的「Wi‑Fi 傳書」頁面，傳輸將自動從斷點繼續。"
           }
         }
       }
@@ -17958,18 +17958,18 @@
         }
       }
     },
-    "与设备的连接已断开。请回到语阅的「Wi‑Fi 传书」页面，传输将自动从断点继续。" : {
+    "与设备的连接已断开。请回到 Readly 的「Wi‑Fi 传书」页面，传输将自动从断点继续。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connection to the device was lost. Return to Yuyue's Wi‑Fi Transfer page to resume automatically."
+            "value" : "Connection to the device was lost. Return to Readly's Wi‑Fi Transfer page to resume automatically."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "與裝置的連接已斷開。請回到語閱的「Wi‑Fi 傳書」頁面，傳輸將自動從斷點繼續。"
+            "value" : "與裝置的連接已斷開。請回到 Readly 的「Wi‑Fi 傳書」頁面，傳輸將自動從斷點繼續。"
           }
         }
       }
@@ -19390,52 +19390,52 @@
         }
       }
     },
-    "书、进度、笔记和生词都保存在这台设备上。开启同步后，它们只在你的设备和你选择的网盘（iCloud 云盘、WebDAV、Google Drive 或 S3 对象存储）之间传输，语阅看不到。" : {
+    "书、进度、笔记和生词都保存在这台设备上。开启同步后，它们只在你的设备和你选择的网盘（iCloud 云盘、WebDAV、Google Drive 或 S3 对象存储）之间传输，Readly 看不到。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your books, progress, notes, and vocabulary stay on this device. When sync is on, they travel only between your devices and your chosen storage (iCloud Drive, WebDAV, Google Drive, or S3)—Yuyue never sees them."
+            "value" : "Your books, progress, notes, and vocabulary stay on this device. When sync is on, they travel only between your devices and your chosen storage (iCloud Drive, WebDAV, Google Drive, or S3)—Readly never sees them."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "書、進度、筆記和生詞都保存在這台裝置上。開啟同步後，它們只在你的裝置和你選擇的雲端硬碟（iCloud 雲盤、WebDAV、Google Drive 或 S3 對象存儲）之間傳輸，語閱看不到。"
+            "value" : "書、進度、筆記和生詞都保存在這台裝置上。開啟同步後，它們只在你的裝置和你選擇的雲端硬碟（iCloud 雲盤、WebDAV、Google Drive 或 S3 對象存儲）之間傳輸，Readly 看不到。"
           }
         }
       }
     },
-    "书、进度、笔记和生词都存在这台设备上。打开同步时，它们只在你的设备和你自己选的网盘（iCloud 云盘、WebDAV 或 Google Drive）之间传，语阅看不到。" : {
+    "书、进度、笔记和生词都存在这台设备上。打开同步时，它们只在你的设备和你自己选的网盘（iCloud 云盘、WebDAV 或 Google Drive）之间传，Readly 看不到。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your books, progress, notes and words stay on this device. With sync on, they travel only between your devices and the storage you choose (iCloud Drive, WebDAV or Google Drive); Yuyue never sees them."
+            "value" : "Your books, progress, notes and words stay on this device. With sync on, they travel only between your devices and the storage you choose (iCloud Drive, WebDAV or Google Drive); Readly never sees them."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "書、進度、筆記和生詞都存在這台裝置上。開啟同步時，它們只在你的裝置和你自己選的雲端硬碟（iCloud 雲碟、WebDAV 或 Google Drive）之間傳，語閱看不到。"
+            "value" : "書、進度、筆記和生詞都存在這台裝置上。開啟同步時，它們只在你的裝置和你自己選的雲端硬碟（iCloud 雲碟、WebDAV 或 Google Drive）之間傳，Readly 看不到。"
           }
         }
       }
     },
-    "书、进度、笔记和生词都存在这台设备上。打开同步时，它们只在你的设备和你自己选的网盘（iCloud 云盘、WebDAV，Google Drive 即将支持）之间传，语阅看不到。" : {
+    "书、进度、笔记和生词都存在这台设备上。打开同步时，它们只在你的设备和你自己选的网盘（iCloud 云盘、WebDAV，Google Drive 即将支持）之间传，Readly 看不到。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your books, progress, notes and words stay on this device. With sync on, they travel only between your devices and the storage you choose (iCloud Drive or WebDAV; Google Drive coming soon); Yuyue never sees them."
+            "value" : "Your books, progress, notes and words stay on this device. With sync on, they travel only between your devices and the storage you choose (iCloud Drive or WebDAV; Google Drive coming soon); Readly never sees them."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "書、進度、筆記和生詞都存在這台裝置上。開啟同步時，它們只在你的裝置和你自己選的雲端硬碟（iCloud 雲碟、WebDAV，Google Drive 即將支援）之間傳，語閱看不到。"
+            "value" : "書、進度、筆記和生詞都存在這台裝置上。開啟同步時，它們只在你的裝置和你自己選的雲端硬碟（iCloud 雲碟、WebDAV，Google Drive 即將支援）之間傳，Readly 看不到。"
           }
         }
       }
@@ -25646,7 +25646,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue signed with a free Apple ID expires after 7 days and needs to be re-signed (remaining days are estimated from when it first opened on this device)."
+            "value" : "Readly signed with a free Apple ID expires after 7 days and needs to be re-signed (remaining days are estimated from when it first opened on this device)."
           }
         },
         "zh-Hant" : {
@@ -27966,19 +27966,19 @@
         }
       }
     },
-    "先认你正在读的这一章和后面几章，其余的在后台慢慢来。合上书也会接着认，退出语阅就停。" : {
+    "先认你正在读的这一章和后面几章，其余的在后台慢慢来。合上书也会接着认，退出 Readly 就停。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The chapter you're reading and the next few go first; the rest carry on in the background, even with the book closed. Quitting Yuyue stops it."
+            "value" : "The chapter you're reading and the next few go first; the rest carry on in the background, even with the book closed. Quitting Readly stops it."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先辨識你正在讀的這一章和後面幾章，其餘的在背景慢慢來。合上書也會接著辨識，結束語閱就停。"
+            "value" : "先辨識你正在讀的這一章和後面幾章，其餘的在背景慢慢來。合上書也會接著辨識，結束 Readly 就停。"
           }
         }
       }
@@ -28300,19 +28300,19 @@
         }
       }
     },
-    "免 Key 免费 · 语阅在线自然语音" : {
+    "免 Key 免费 · Readly 在线自然语音" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free, no key · Yuyue Online Voices"
+            "value" : "Free, no key · Readly Online Voices"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免 Key 免費 · 語閱線上自然語音"
+            "value" : "免 Key 免費 · Readly 線上自然語音"
           }
         }
       }
@@ -28676,19 +28676,19 @@
         }
       }
     },
-    "免费 Apple ID 签的语阅，满 7 天就打不开。这是按这台%@第一次打开估算的，语阅问不到苹果。" : {
+    "免费 Apple ID 签的 Readly，满 7 天就打不开。这是按这台%@第一次打开估算的，Readly 问不到苹果。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue signed with a free Apple ID stops opening after 7 days. This is estimated from when it first opened on this %@; Yuyue can't check with Apple."
+            "value" : "Readly signed with a free Apple ID stops opening after 7 days. This is estimated from when it first opened on this %@; Readly can't check with Apple."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免費 Apple ID 簽署的語閱，滿 7 天就打不開。這是按這台%@第一次打開估算的，語閱問不到蘋果。"
+            "value" : "免費 Apple ID 簽署的 Readly，滿 7 天就打不開。這是按這台%@第一次打開估算的，Readly 問不到蘋果。"
           }
         }
       }
@@ -33512,19 +33512,19 @@
         }
       }
     },
-    "切换界面语言会重新启动语阅，并自动回到当前设置页。" : {
+    "切换界面语言会重新启动 Readly，并自动回到当前设置页。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Switching the interface language restarts Yuyue and automatically returns to this settings page."
+            "value" : "Switching the interface language restarts Readly and automatically returns to this settings page."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "切換介面語言會重新啟動語閱，並自動回到目前的設定頁。"
+            "value" : "切換介面語言會重新啟動 Readly，並自動回到目前的設定頁。"
           }
         }
       }
@@ -33675,35 +33675,35 @@
         }
       }
     },
-    "切换需确认重开语阅，并回到当前页" : {
+    "切换需确认重开 Readly，并回到当前页" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Switching asks to restart Yuyue and returns to this page"
+            "value" : "Switching asks to restart Readly and returns to this page"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "切換需確認重開語閱，並回到目前頁面"
+            "value" : "切換需確認重開 Readly，並回到目前頁面"
           }
         }
       }
     },
-    "切换需重新打开语阅" : {
+    "切换需重新打开 Readly" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reopen Yuyue to apply language change"
+            "value" : "Reopen Readly to apply language change"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "切換需重新開啟語閱"
+            "value" : "切換需重新開啟 Readly"
           }
         }
       }
@@ -39577,19 +39577,19 @@
         }
       }
     },
-    "发布页打不开时，用你平时打开 GitHub 的办法，在电脑上下同一个 .ipa。语阅不内置镜像。" : {
+    "发布页打不开时，用你平时打开 GitHub 的办法，在电脑上下同一个 .ipa。Readly 不内置镜像。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If the release page won't open, get the same .ipa on a computer the way you usually reach GitHub. Yuyue has no built-in mirror."
+            "value" : "If the release page won't open, get the same .ipa on a computer the way you usually reach GitHub. Readly has no built-in mirror."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "發布頁打不開時，用你平時開啟 GitHub 的方法，在電腦上下載同一個 .ipa。語閱不內建鏡像。"
+            "value" : "發布頁打不開時，用你平時開啟 GitHub 的方法，在電腦上下載同一個 .ipa。Readly 不內建鏡像。"
           }
         }
       }
@@ -41057,18 +41057,18 @@
         }
       }
     },
-    "可以离开这一页，好了会通知你。离开语阅一会儿后会先停下，回来接着做。" : {
+    "可以离开这一页，好了会通知你。离开 Readly 一会儿后会先停下，回来接着做。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can leave this page; you'll be notified when it's done. If you're away from Yuyue for a while it pauses, then continues when you return."
+            "value" : "You can leave this page; you'll be notified when it's done. If you're away from Readly for a while it pauses, then continues when you return."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可以離開這一頁，好了會通知你。離開語閱一會兒後會先停下，回來接著做。"
+            "value" : "可以離開這一頁，好了會通知你。離開 Readly 一會兒後會先停下，回來接著做。"
           }
         }
       }
@@ -41859,18 +41859,18 @@
         }
       }
     },
-    "合上书也会继续，退出语阅即停" : {
+    "合上书也会继续，退出 Readly 即停" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continues after closing the book; stops when quitting Yuyue"
+            "value" : "Continues after closing the book; stops when quitting Readly"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "合上書也會繼續，退出語閱即停"
+            "value" : "合上書也會繼續，退出 Readly 即停"
           }
         }
       }
@@ -42638,18 +42638,18 @@
         }
       }
     },
-    "后台备好新版本后，退出语阅时自动切换，下次打开已是新版" : {
+    "后台备好新版本后，退出 Readly 时自动切换，下次打开已是新版" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatically switch to the downloaded update when quitting Yuyue"
+            "value" : "Automatically switch to the downloaded update when quitting Readly"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "後台備好新版本後，退出語閱時自動切換，下次打開已是新版"
+            "value" : "後台備好新版本後，退出 Readly 時自動切換，下次打開已是新版"
           }
         }
       }
@@ -43382,7 +43382,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press H (or tap Clip below) when a line stands out; Yuyue snaps to the start of the sentence and saves the audio clip."
+            "value" : "Press H (or tap Clip below) when a line stands out; Readly snaps to the start of the sentence and saves the audio clip."
           }
         },
         "zh-Hant" : {
@@ -44466,35 +44466,35 @@
         }
       }
     },
-    "回到语阅" : {
+    "回到 Readly" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Back to Yuyue"
+            "value" : "Back to Readly"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "回到語閱"
+            "value" : "回到 Readly"
           }
         }
       }
     },
-    "回到语阅选一本书，即可开始伴听" : {
+    "回到 Readly 选一本书，即可开始伴听" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Return to Yuyue and pick a book to start listening"
+            "value" : "Return to Readly and pick a book to start listening"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "回到語閱選一本書，即可開始伴聽"
+            "value" : "回到 Readly 選一本書，即可開始伴聽"
           }
         }
       }
@@ -45299,34 +45299,34 @@
         }
       }
     },
-    "在 iCloud 云盘里选一个文件夹（比如新建一个“语阅”），每台 Apple 设备选同一个即可自动同步。" : {
+    "在 iCloud 云盘里选一个文件夹（比如新建一个“Readly”），每台 Apple 设备选同一个即可自动同步。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pick a folder in iCloud Drive (e.g. a new “Yuyue” folder), and choose the same one on each Apple device."
+            "value" : "Pick a folder in iCloud Drive (e.g. a new “Readly” folder), and choose the same one on each Apple device."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 iCloud 雲碟裡選一個資料夾（比如新增一個「語閱」），每台 Apple 裝置選同一個即可自動同步。"
+            "value" : "在 iCloud 雲碟裡選一個資料夾（比如新增一個「Readly」），每台 Apple 裝置選同一個即可自動同步。"
           }
         }
       }
     },
-    "在 iCloud 云盘里选一个文件夹（比如新建一个“语阅”），每台设备选同一个" : {
+    "在 iCloud 云盘里选一个文件夹（比如新建一个“Readly”），每台设备选同一个" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose a folder in iCloud Drive (for example, a new one named “Yuyue”), the same one on every device"
+            "value" : "Choose a folder in iCloud Drive (for example, a new one named “Readly”), the same one on every device"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 iCloud 雲碟裡選一個資料夾（比如新增一個「語閱」），每台裝置選同一個"
+            "value" : "在 iCloud 雲碟裡選一個資料夾（比如新增一個「Readly」），每台裝置選同一個"
           }
         }
       }
@@ -45476,18 +45476,18 @@
         }
       }
     },
-    "在「文件」中选择书籍，用语阅打开即可导入" : {
+    "在「文件」中选择书籍，用 Readly 打开即可导入" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose books in the Files app and open with Yuyue to import"
+            "value" : "Choose books in the Files app and open with Readly to import"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在「檔案」中選擇書籍，用語閱開啟即可匯入"
+            "value" : "在「檔案」中選擇書籍，用 Readly 開啟即可匯入"
           }
         }
       }
@@ -46716,35 +46716,35 @@
         }
       }
     },
-    "在电脑上启动 VoiceStudio（默认端口 3900），语阅会自动连上你在里面保存的克隆音色。" : {
+    "在电脑上启动 VoiceStudio（默认端口 3900），Readly 会自动连上你在里面保存的克隆音色。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start VoiceStudio on your computer (default port 3900) and Yuyue connects to your cloned voices automatically."
+            "value" : "Start VoiceStudio on your computer (default port 3900) and Readly connects to your cloned voices automatically."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在電腦上啟動 VoiceStudio（預設連接埠 3900），語閱會自動連上你在裡面儲存的複製音色。"
+            "value" : "在電腦上啟動 VoiceStudio（預設連接埠 3900），Readly 會自動連上你在裡面儲存的複製音色。"
           }
         }
       }
     },
-    "在电脑上启动 VoiceStudio（默认端口 3900），语阅会自动连接其中保存的克隆音色。" : {
+    "在电脑上启动 VoiceStudio（默认端口 3900），Readly 会自动连接其中保存的克隆音色。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start VoiceStudio on your computer (default port 3900) and Yuyue will automatically connect to its saved cloned voices."
+            "value" : "Start VoiceStudio on your computer (default port 3900) and Readly will automatically connect to its saved cloned voices."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在電腦上啟動 VoiceStudio（預設端口 3900），語閱會自動連接其中保存的克隆音色。"
+            "value" : "在電腦上啟動 VoiceStudio（預設端口 3900），Readly 會自動連接其中保存的克隆音色。"
           }
         }
       }
@@ -46831,18 +46831,18 @@
         }
       }
     },
-    "在系统「阅读」专注模式中关联语阅" : {
+    "在系统「阅读」专注模式中关联 Readly" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link Yuyue to your Reading Focus"
+            "value" : "Link Readly to your Reading Focus"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在系統「閱讀」專注模式中關聯語閱"
+            "value" : "在系統「閱讀」專注模式中關聯 Readly"
           }
         }
       }
@@ -47335,18 +47335,18 @@
         }
       }
     },
-    "在页面右上角「··· › 连接」中选择「语阅」，再复制该页面链接" : {
+    "在页面右上角「··· › 连接」中选择「Readly」，再复制该页面链接" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On that page, top right ··· › Connections › choose “Yuyue”, then copy the page's link"
+            "value" : "On that page, top right ··· › Connections › choose “Readly”, then copy the page's link"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在頁面右上角「··· › 連線」中選擇「語閱」，再複製該頁面連結"
+            "value" : "在頁面右上角「··· › 連線」中選擇「Readly」，再複製該頁面連結"
           }
         }
       }
@@ -51452,7 +51452,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stored in Yuyue's private Google Drive folder"
+            "value" : "Stored in Readly's private Google Drive folder"
           }
         },
         "zh-Hant" : {
@@ -51496,34 +51496,34 @@
         }
       }
     },
-    "安装包已在后台备好，重启即可应用；不立即重启也会在退出语阅时自动更新。" : {
+    "安装包已在后台备好，重启即可应用；不立即重启也会在退出 Readly 时自动更新。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The update is ready in the background. Restart now to apply, or it will install automatically when you quit Yuyue."
+            "value" : "The update is ready in the background. Restart now to apply, or it will install automatically when you quit Readly."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安裝包已在後台備好，重啟即可應用；不立即重啟也會在退出語閱時自動更新。"
+            "value" : "安裝包已在後台備好，重啟即可應用；不立即重啟也會在退出 Readly 時自動更新。"
           }
         }
       }
     },
-    "安装包已校验备好，现在重启即可切换新版本，或退出语阅时自动更新。阅读进度不会丢失。" : {
+    "安装包已校验备好，现在重启即可切换新版本，或退出 Readly 时自动更新。阅读进度不会丢失。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Update verified and ready. Restart now to switch, or quit Yuyue to install automatically. Your reading progress stays safe."
+            "value" : "Update verified and ready. Restart now to switch, or quit Readly to install automatically. Your reading progress stays safe."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安裝包已校驗備好，現在重啟即可切換新版本，或退出語閱時自動更新。閱讀進度不會丟失。"
+            "value" : "安裝包已校驗備好，現在重啟即可切換新版本，或退出 Readly 時自動更新。閱讀進度不會丟失。"
           }
         }
       }
@@ -53722,18 +53722,18 @@
         }
       }
     },
-    "导入语阅的字体文件将被删除。" : {
+    "导入 Readly 的字体文件将被删除。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The font file copied into Yuyue will be deleted."
+            "value" : "The font file copied into Readly will be deleted."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "匯入語閱的字體檔案將被刪除。"
+            "value" : "匯入 Readly 的字體檔案將被刪除。"
           }
         }
       }
@@ -59517,18 +59517,18 @@
         }
       }
     },
-    "已开启自动导入「%@」，返回语阅时自动扫描新书" : {
+    "已开启自动导入「%@」，返回 Readly 时自动扫描新书" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto-import enabled for “%@”. New books will be scanned when you return to Yuyue."
+            "value" : "Auto-import enabled for “%@”. New books will be scanned when you return to Readly."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已開啟自動匯入「%@」，返回語閱時自動掃描新書"
+            "value" : "已開啟自動匯入「%@」，返回 Readly 時自動掃描新書"
           }
         }
       }
@@ -61002,18 +61002,18 @@
         }
       }
     },
-    "已经登录 OpenRouter，可以回到语阅了。" : {
+    "已经登录 OpenRouter，可以回到 Readly 了。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Signed in to OpenRouter. You can go back to Yuyue."
+            "value" : "Signed in to OpenRouter. You can go back to Readly."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已經登入 OpenRouter，可以回到語閱了。"
+            "value" : "已經登入 OpenRouter，可以回到 Readly 了。"
           }
         }
       }
@@ -64551,19 +64551,19 @@
         }
       }
     },
-    "开机时打开语阅" : {
+    "开机时打开 Readly" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Yuyue at login"
+            "value" : "Open Readly at login"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開機時開啟語閱"
+            "value" : "開機時開啟 Readly"
           }
         }
       }
@@ -65625,19 +65625,19 @@
         }
       }
     },
-    "当前网络环境下访问 GitHub 可能不稳定或下载中断，语阅未内置第三方镜像。" : {
+    "当前网络环境下访问 GitHub 可能不稳定或下载中断，Readly 未内置第三方镜像。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub sometimes won't open here, or stops halfway through a download. Yuyue has no built-in mirror."
+            "value" : "GitHub sometimes won't open here, or stops halfway through a download. Readly has no built-in mirror."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目前網路環境下訪問 GitHub 可能不穩定或下載中斷，語閱未內建第三方鏡像。"
+            "value" : "目前網路環境下訪問 GitHub 可能不穩定或下載中斷，Readly 未內建第三方鏡像。"
           }
         }
       }
@@ -66013,18 +66013,18 @@
         }
       }
     },
-    "当前：English · 切换需重新打开语阅" : {
+    "当前：English · 切换需重新打开 Readly" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Current: English · Reopen Yuyue after switching"
+            "value" : "Current: English · Reopen Readly after switching"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目前：English · 切換需重新開啟語閱"
+            "value" : "目前：English · 切換需重新開啟 Readly"
           }
         }
       }
@@ -66080,19 +66080,19 @@
         }
       }
     },
-    "当前：中文 · 切换需重新打开语阅" : {
+    "当前：中文 · 切换需重新打开 Readly" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Current: Chinese · Reopen Yuyue after switching"
+            "value" : "Current: Chinese · Reopen Readly after switching"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目前：中文 · 切換需重新開啟語閱"
+            "value" : "目前：中文 · 切換需重新開啟 Readly"
           }
         }
       }
@@ -66129,18 +66129,18 @@
         }
       }
     },
-    "当前：简体中文 · 切换需重新打开语阅" : {
+    "当前：简体中文 · 切换需重新打开 Readly" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Current: Simplified Chinese · Switching requires reopening Yuyue"
+            "value" : "Current: Simplified Chinese · Switching requires reopening Readly"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目前：簡體中文 · 切換需重新開啟語閱"
+            "value" : "目前：簡體中文 · 切換需重新開啟 Readly"
           }
         }
       }
@@ -66177,18 +66177,18 @@
         }
       }
     },
-    "当前：繁體中文 · 切换需重新打开语阅" : {
+    "当前：繁體中文 · 切换需重新打开 Readly" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Current: Traditional Chinese · Switching requires reopening Yuyue"
+            "value" : "Current: Traditional Chinese · Switching requires reopening Readly"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目前：繁體中文 · 切換需重新開啟語閱"
+            "value" : "目前：繁體中文 · 切換需重新開啟 Readly"
           }
         }
       }
@@ -67309,18 +67309,18 @@
         }
       }
     },
-    "待重开语阅后生效" : {
+    "待重开 Readly 后生效" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Takes effect after reopening Yuyue"
+            "value" : "Takes effect after reopening Readly"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "待重開語閱後生效"
+            "value" : "待重開 Readly 後生效"
           }
         }
       }
@@ -67829,34 +67829,34 @@
         }
       }
     },
-    "快照为单个 .yuyue 文件，在各端设备上的语阅中打开即可恢复书库。" : {
+    "快照为单个 .yuyue 文件，在各端设备上的 Readly 中打开即可恢复书库。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snapshots are single .yuyue files. Open one in Yuyue on any device to restore your library."
+            "value" : "Snapshots are single .yuyue files. Open one in Readly on any device to restore your library."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "快照為單個 .yuyue 文件，在各端裝置上的語閱中打開即可恢復書庫。"
+            "value" : "快照為單個 .yuyue 文件，在各端裝置上的 Readly 中打開即可恢復書庫。"
           }
         }
       }
     },
-    "快照存在“文件”App 的“语阅”文件夹里。" : {
+    "快照存在“文件”App 的“Readly”文件夹里。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snapshots are saved in the Yuyue folder in the Files app."
+            "value" : "Snapshots are saved in the Readly folder in the Files app."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "快照存在「檔案」App 的「語閱」資料夾裡。"
+            "value" : "快照存在「檔案」App 的「Readly」資料夾裡。"
           }
         }
       }
@@ -71395,18 +71395,18 @@
         }
       }
     },
-    "把录音拖进 Mac 上的语阅" : {
+    "把录音拖进 Mac 上的 Readly" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag the recording into Yuyue on a Mac"
+            "value" : "Drag the recording into Readly on a Mac"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "把錄音拖進 Mac 上的語閱"
+            "value" : "把錄音拖進 Mac 上的 Readly"
           }
         }
       }
@@ -71964,19 +71964,19 @@
         }
       }
     },
-    "拷进语阅的字体文件会删掉。" : {
+    "拷进 Readly 的字体文件会删掉。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The font file copied into Yuyue will be deleted."
+            "value" : "The font file copied into Readly will be deleted."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拷貝進語閱的字型檔案會刪掉。"
+            "value" : "拷貝進 Readly 的字型檔案會刪掉。"
           }
         }
       }
@@ -74412,36 +74412,36 @@
         }
       }
     },
-    "推荐下载「语阅离线语音（Kokoro）」断网畅听，或直接使用免 Key 的「在线自然语音」。系统自带语音机械感较重（不推荐），仅作断网兜底。" : {
+    "推荐下载「Readly 离线语音（Kokoro）」断网畅听，或直接使用免 Key 的「在线自然语音」。系统自带语音机械感较重（不推荐），仅作断网兜底。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download Yuyue Offline Voice (Kokoro) for offline listening, or use Free Online Voices with no key. System voices sound robotic (not recommended) and are best kept as an offline fallback."
+            "value" : "Download Readly Offline Voice (Kokoro) for offline listening, or use Free Online Voices with no key. System voices sound robotic (not recommended) and are best kept as an offline fallback."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "推薦下載「語閱離線語音（Kokoro）」離線暢聽，或直接使用免 Key 的「線上自然語音」。系統內建語音機械感較重（不推薦），僅作斷線備援。"
+            "value" : "推薦下載「Readly 離線語音（Kokoro）」離線暢聽，或直接使用免 Key 的「線上自然語音」。系統內建語音機械感較重（不推薦），僅作斷線備援。"
           }
         }
       }
     },
-    "推荐下载「语阅离线语音（Kokoro）」跨端断网畅听，或直接使用免 Key 的「在线自然语音」。系统自带合成音机械感较重（不推荐），仅作断网兜底。" : {
+    "推荐下载「Readly 离线语音（Kokoro）」跨端断网畅听，或直接使用免 Key 的「在线自然语音」。系统自带合成音机械感较重（不推荐），仅作断网兜底。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download Yuyue Offline Voice (Kokoro) for offline listening across devices, or use Free Online Voices with no key. System voices sound robotic (not recommended) and are best kept as an offline fallback."
+            "value" : "Download Readly Offline Voice (Kokoro) for offline listening across devices, or use Free Online Voices with no key. System voices sound robotic (not recommended) and are best kept as an offline fallback."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "推薦下載「語閱離線語音（Kokoro）」跨平台離線暢聽，或直接使用免 Key 的「線上自然語音」。系統內建合成音機械感較重（不推薦），僅作斷線備援。"
+            "value" : "推薦下載「Readly 離線語音（Kokoro）」跨平台離線暢聽，或直接使用免 Key 的「線上自然語音」。系統內建合成音機械感較重（不推薦），僅作斷線備援。"
           }
         }
       }
@@ -74655,18 +74655,18 @@
         }
       }
     },
-    "提问与相关书页原文直接发送至该地址，语阅不经手。" : {
+    "提问与相关书页原文直接发送至该地址，Readly 不经手。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questions and relevant page excerpts are sent directly to this URL—Yuyue never proxies them."
+            "value" : "Questions and relevant page excerpts are sent directly to this URL—Readly never proxies them."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "提問與相關書頁原文直接發送至該地址，語閱不經手。"
+            "value" : "提問與相關書頁原文直接發送至該地址，Readly 不經手。"
           }
         }
       }
@@ -74703,19 +74703,19 @@
         }
       }
     },
-    "提问和书里相关的几段原文直接发到这个地址，语阅不经手。" : {
+    "提问和书里相关的几段原文直接发到这个地址，Readly 不经手。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questions and the related passages go straight to this address; Yuyue never handles them."
+            "value" : "Questions and the related passages go straight to this address; Readly never handles them."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "提問和書裡相關的幾段原文直接傳送到這個位址，語閱不經手。"
+            "value" : "提問和書裡相關的幾段原文直接傳送到這個位址，Readly 不經手。"
           }
         }
       }
@@ -78493,34 +78493,34 @@
         }
       }
     },
-    "放进这个文件夹的书，下次打开语阅时自动导入" : {
+    "放进这个文件夹的书，下次打开 Readly 时自动导入" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Books put in this folder are imported the next time you open Yuyue"
+            "value" : "Books put in this folder are imported the next time you open Readly"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "放進這個資料夾的書，下次打開語閱時自動匯入"
+            "value" : "放進這個資料夾的書，下次打開 Readly 時自動匯入"
           }
         }
       }
     },
-    "放进这个文件夹的书，下次打开语阅时自动导入。可以是“文件”App 里的任何文件夹，iCloud 云盘、网盘的也行。" : {
+    "放进这个文件夹的书，下次打开 Readly 时自动导入。可以是“文件”App 里的任何文件夹，iCloud 云盘、网盘的也行。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Books put in this folder are imported the next time you open Yuyue. It can be any folder in the Files app, including iCloud Drive or other cloud storage."
+            "value" : "Books put in this folder are imported the next time you open Readly. It can be any folder in the Files app, including iCloud Drive or other cloud storage."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "放進這個資料夾的書，下次打開語閱時自動匯入。可以是「檔案」App 裡的任何資料夾，iCloud 雲碟、雲端硬碟的也行。"
+            "value" : "放進這個資料夾的書，下次打開 Readly 時自動匯入。可以是「檔案」App 裡的任何資料夾，iCloud 雲碟、雲端硬碟的也行。"
           }
         }
       }
@@ -78621,34 +78621,34 @@
         }
       }
     },
-    "数据存放在你自己的 Google Drive 隐藏应用目录里，语阅看不到其他文件。" : {
+    "数据存放在你自己的 Google Drive 隐藏应用目录里，Readly 看不到其他文件。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data stays in a hidden app folder in your Google Drive; Yuyue cannot see other files."
+            "value" : "Data stays in a hidden app folder in your Google Drive; Readly cannot see other files."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "資料存放在你自己的 Google Drive 隱藏應用程式目錄裡，語閱看不到其他檔案。"
+            "value" : "資料存放在你自己的 Google Drive 隱藏應用程式目錄裡，Readly 看不到其他檔案。"
           }
         }
       }
     },
-    "数据存放在你自己的 OneDrive 应用专属目录（Apps/语阅），语阅看不到其他文件。" : {
+    "数据存放在你自己的 OneDrive 应用专属目录（Apps/Readly），Readly 看不到其他文件。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data is stored in your own OneDrive app folder (Apps/Yuyue). Yuyue cannot access other files."
+            "value" : "Data is stored in your own OneDrive app folder (Apps/Readly). Readly cannot access other files."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "資料存放在你自己的 OneDrive 應用專屬目錄（Apps/語閱），語閱看不到其他檔案。"
+            "value" : "資料存放在你自己的 OneDrive 應用專屬目錄（Apps/Readly），Readly 看不到其他檔案。"
           }
         }
       }
@@ -88636,18 +88636,18 @@
         }
       }
     },
-    "本地书库读写异常，请重启语阅后重试" : {
+    "本地书库读写异常，请重启 Readly 后重试" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local library storage error. Restart Yuyue and try again."
+            "value" : "Local library storage error. Restart Readly and try again."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "本地書庫讀寫異常，請重啟語閱後重試"
+            "value" : "本地書庫讀寫異常，請重啟 Readly 後重試"
           }
         }
       }
@@ -93357,7 +93357,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue is still early. Tell us what's wrong or what you'd like."
+            "value" : "Readly is still early. Tell us what's wrong or what you'd like."
           }
         },
         "zh-Hant" : {
@@ -95442,19 +95442,19 @@
         }
       }
     },
-    "正在监听“%@”，回到语阅时自动扫描新书" : {
+    "正在监听“%@”，回到 Readly 时自动扫描新书" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Watching \"%@\" — scans for new books when returning to Yuyue"
+            "value" : "Watching \"%@\" — scans for new books when returning to Readly"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在監聽「%@」，回到語閱時自動掃描新書"
+            "value" : "正在監聽「%@」，回到 Readly 時自動掃描新書"
           }
         }
       }
@@ -97411,18 +97411,18 @@
         }
       }
     },
-    "每条划线一条 memo，带 #语阅 和书名；再发一次只发新的。" : {
+    "每条划线一条 memo，带 #Readly 和书名；再发一次只发新的。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One memo per highlight, with #Yuyue and the book's title; sending again only sends new ones."
+            "value" : "One memo per highlight, with #Readly and the book's title; sending again only sends new ones."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每條劃線一則 memo，帶 #語閱 和書名；再發一次只發新的。"
+            "value" : "每條劃線一則 memo，帶 #Readly 和書名；再發一次只發新的。"
           }
         }
       }
@@ -97443,18 +97443,18 @@
         }
       }
     },
-    "每条划线一条笔记，带标签 语阅 和书名；再发一次只发新的。" : {
+    "每条划线一条笔记，带标签 Readly 和书名；再发一次只发新的。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One note per highlight, tagged Yuyue and the book's title. Sending again only sends new ones."
+            "value" : "One note per highlight, tagged Readly and the book's title. Sending again only sends new ones."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每條劃線一則筆記，帶標籤 語閱 和書名；再發一次只發新的。"
+            "value" : "每條劃線一則筆記，帶標籤 Readly 和書名；再發一次只發新的。"
           }
         }
       }
@@ -99240,18 +99240,18 @@
         }
       }
     },
-    "没有登录成功，回到语阅再试一次。" : {
+    "没有登录成功，回到 Readly 再试一次。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sign-in didn't work. Go back to Yuyue and try again."
+            "value" : "Sign-in didn't work. Go back to Readly and try again."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "沒有登入成功，回到語閱再試一次。"
+            "value" : "沒有登入成功，回到 Readly 再試一次。"
           }
         }
       }
@@ -108394,19 +108394,19 @@
         }
       }
     },
-    "看看电脑和 iPhone 是不是连的同一个 Wi‑Fi。都对的话，多半是没让语阅用“本地网络”：在设置 › 语阅 里把它打开，再回来。" : {
+    "看看电脑和 iPhone 是不是连的同一个 Wi‑Fi。都对的话，多半是没让 Readly 用“本地网络”：在设置 › Readly 里把它打开，再回来。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Check that the computer and iPhone are on the same Wi‑Fi. If they are, Yuyue probably isn't allowed Local Network access: turn it on in Settings › Yuyue, then come back."
+            "value" : "Check that the computer and iPhone are on the same Wi‑Fi. If they are, Readly probably isn't allowed Local Network access: turn it on in Settings › Readly, then come back."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "看看電腦和 iPhone 是不是連著同一個 Wi‑Fi。都對的話，多半是沒讓語閱用「區域網路」：在設定 › 語閱 裡把它打開，再回來。"
+            "value" : "看看電腦和 iPhone 是不是連著同一個 Wi‑Fi。都對的話，多半是沒讓 Readly 用「區域網路」：在設定 › Readly 裡把它打開，再回來。"
           }
         }
       }
@@ -114021,19 +114021,19 @@
         }
       }
     },
-    "系统自带合成音机械感较重，建议改用「语阅离线语音（Kokoro）」或「在线自然语音（免 Key）」。" : {
+    "系统自带合成音机械感较重，建议改用「Readly 离线语音（Kokoro）」或「在线自然语音（免 Key）」。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "System voices sound robotic. Try Yuyue Offline Voice (Kokoro) or Free Online Voices (no key) instead."
+            "value" : "System voices sound robotic. Try Readly Offline Voice (Kokoro) or Free Online Voices (no key) instead."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "系統內建合成音機械感較重，建議改用「語閱離線語音（Kokoro）」或「線上自然語音（免 Key）」。"
+            "value" : "系統內建合成音機械感較重，建議改用「Readly 離線語音（Kokoro）」或「線上自然語音（免 Key）」。"
           }
         }
       }
@@ -115339,34 +115339,34 @@
         }
       }
     },
-    "给语阅反馈…" : {
+    "给 Readly 反馈…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send Feedback to Yuyue…"
+            "value" : "Send Feedback to Readly…"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "給語閱回饋…"
+            "value" : "給 Readly 回饋…"
           }
         }
       }
     },
-    "给语阅点个 Star" : {
+    "给 Readly 点个 Star" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Star Yuyue on GitHub"
+            "value" : "Star Readly on GitHub"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "給語閱點個 Star"
+            "value" : "給 Readly 點個 Star"
           }
         }
       }
@@ -120422,7 +120422,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If the release page won't open, get the same .ipa on a computer the way you usually reach GitHub. Yuyue has no built-in mirror."
+            "value" : "If the release page won't open, get the same .ipa on a computer the way you usually reach GitHub. Readly has no built-in mirror."
           }
         },
         "zh-Hant" : {
@@ -123888,35 +123888,35 @@
         }
       }
     },
-    "词典文件会从语阅里删掉，要用得再导入一次。" : {
+    "词典文件会从 Readly 里删掉，要用得再导入一次。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The dictionary file is removed from Yuyue; import it again to use it."
+            "value" : "The dictionary file is removed from Readly; import it again to use it."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "詞典檔案會從語閱裡刪掉，要用得再匯入一次。"
+            "value" : "詞典檔案會從 Readly 裡刪掉，要用得再匯入一次。"
           }
         }
       }
     },
-    "词典文件将从语阅中移除，需要时可重新导入。" : {
+    "词典文件将从 Readly 中移除，需要时可重新导入。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The dictionary file is removed from Yuyue; import it again to use it."
+            "value" : "The dictionary file is removed from Readly; import it again to use it."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "詞典檔案將從語閱中移除，需要時可重新匯入。"
+            "value" : "詞典檔案將從 Readly 中移除，需要時可重新匯入。"
           }
         }
       }
@@ -124973,673 +124973,673 @@
         }
       }
     },
-    "语阅" : {
+    "Readly" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue"
+            "value" : "Readly"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱"
+            "value" : "Readly"
           }
         }
       }
     },
-    "语阅 %@" : {
+    "Readly %@" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue %@"
+            "value" : "Readly %@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱 %@"
+            "value" : "Readly %@"
           }
         }
       }
     },
-    "语阅 %@ · %@ · %@" : {
+    "Readly %@ · %@ · %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue %@ · %@ · %@"
+            "value" : "Readly %@ · %@ · %@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱 %@ · %@ · %@"
+            "value" : "Readly %@ · %@ · %@"
           }
         }
       }
     },
-    "语阅 %@ 已备好" : {
+    "Readly %@ 已备好" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue %@ Ready"
+            "value" : "Readly %@ Ready"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱 %@ 已備好"
+            "value" : "Readly %@ 已備好"
           }
         }
       }
     },
-    "语阅 · Wi‑Fi 传书" : {
+    "Readly · Wi‑Fi 传书" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue · Wi‑Fi Transfer"
+            "value" : "Readly · Wi‑Fi Transfer"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱 · Wi‑Fi 傳書"
+            "value" : "Readly · Wi‑Fi 傳書"
           }
         }
       }
     },
-    "语阅 · v%@" : {
+    "Readly · v%@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue · v%@"
+            "value" : "Readly · v%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱 · v%@"
+            "value" : "Readly · v%@"
           }
         }
       }
     },
-    "语阅 · 书伴" : {
+    "Readly · 书伴" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue · Companion"
+            "value" : "Readly · Companion"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱 · 書伴"
+            "value" : "Readly · 書伴"
           }
         }
       }
     },
-    "语阅 · 声音工坊" : {
+    "Readly · 声音工坊" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue · Voice Workshop"
+            "value" : "Readly · Voice Workshop"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱 · 聲音工坊"
+            "value" : "Readly · 聲音工坊"
           }
         }
       }
     },
-    "语阅 · 悬浮书词" : {
+    "Readly · 悬浮书词" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue · Floating Captions"
+            "value" : "Readly · Floating Captions"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱 · 懸浮書詞"
+            "value" : "Readly · 懸浮書詞"
           }
         }
       }
     },
-    "语阅 · 想法" : {
+    "Readly · 想法" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue · thought"
+            "value" : "Readly · thought"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱 · 想法"
+            "value" : "Readly · 想法"
           }
         }
       }
     },
-    "语阅 · 播客" : {
+    "Readly · 播客" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue · Podcasts"
+            "value" : "Readly · Podcasts"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱 · 播客"
+            "value" : "Readly · 播客"
           }
         }
       }
     },
-    "语阅 · 桌面书词" : {
+    "Readly · 桌面书词" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue · Desktop Captions"
+            "value" : "Readly · Desktop Captions"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱 · 桌面書詞"
+            "value" : "Readly · 桌面書詞"
           }
         }
       }
     },
-    "语阅 · 第 %lld 版 · v%@" : {
+    "Readly · 第 %lld 版 · v%@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue · Edition %1$lld · v%2$@"
+            "value" : "Readly · Edition %1$lld · v%2$@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱 · 第 %lld 版 · v%@"
+            "value" : "Readly · 第 %lld 版 · v%@"
           }
         }
       }
     },
-    "语阅-goodreads.csv" : {
+    "Readly-goodreads.csv" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue-goodreads.csv"
+            "value" : "Readly-goodreads.csv"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱-goodreads.csv"
+            "value" : "Readly-goodreads.csv"
           }
         }
       }
     },
-    "语阅-storygraph.csv" : {
+    "Readly-storygraph.csv" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue-storygraph.csv"
+            "value" : "Readly-storygraph.csv"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱-storygraph.csv"
+            "value" : "Readly-storygraph.csv"
           }
         }
       }
     },
-    "语阅仅连接证书受信任的服务器。" : {
+    "Readly 仅连接证书受信任的服务器。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue only connects to servers with trusted certificates."
+            "value" : "Readly only connects to servers with trusted certificates."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱僅連接證書受信任的伺服器。"
+            "value" : "Readly 僅連接證書受信任的伺服器。"
           }
         }
       }
     },
-    "语阅仅需存放少量同步文件，预留几百 KB 空间即可。" : {
+    "Readly 仅需存放少量同步文件，预留几百 KB 空间即可。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue only stores small sync files; a few hundred KB of space is enough."
+            "value" : "Readly only stores small sync files; a few hundred KB of space is enough."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱僅需存放少量同步文件，預留幾百 KB 空間即可。"
+            "value" : "Readly 僅需存放少量同步文件，預留幾百 KB 空間即可。"
           }
         }
       }
     },
-    "语阅伴听" : {
+    "Readly 伴听" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue Listening"
+            "value" : "Readly Listening"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱伴聽"
+            "value" : "Readly 伴聽"
           }
         }
       }
     },
-    "语阅反馈（需要回复）" : {
+    "Readly 反馈（需要回复）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue Feedback (Reply Requested)"
+            "value" : "Readly Feedback (Reply Requested)"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱意見回饋（需要回復）"
+            "value" : "Readly 意見回饋（需要回復）"
           }
         }
       }
     },
-    "语阅只放几个很小的同步文件，有几百 KB 就够。" : {
+    "Readly 只放几个很小的同步文件，有几百 KB 就够。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue keeps only a few small sync files; a few hundred KB is enough."
+            "value" : "Readly keeps only a few small sync files; a few hundred KB is enough."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱只放幾個很小的同步檔案，有幾百 KB 就夠。"
+            "value" : "Readly 只放幾個很小的同步檔案，有幾百 KB 就夠。"
           }
         }
       }
     },
-    "语阅只连证书可信的服务器。" : {
+    "Readly 只连证书可信的服务器。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue only connects to servers with a trusted certificate."
+            "value" : "Readly only connects to servers with a trusted certificate."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱只連憑證可信的伺服器。"
+            "value" : "Readly 只連憑證可信的伺服器。"
           }
         }
       }
     },
-    "语阅快照-%@%@.%@" : {
+    "Readly 快照-%@%@.%@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue Snapshot-%1$@%2$@.%3$@"
+            "value" : "Readly Snapshot-%1$@%2$@.%3$@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "语阅快照-%1$@%2$@.%3$@"
+            "value" : "Readly 快照-%1$@%2$@.%3$@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱快照-%1$@%2$@.%3$@"
+            "value" : "Readly 快照-%1$@%2$@.%3$@"
           }
         }
       }
     },
-    "语阅是开源项目，截图和文字一起公开，别人也能帮忙查。发之前看一眼截图里有没有隐私。" : {
+    "Readly 是开源项目，截图和文字一起公开，别人也能帮忙查。发之前看一眼截图里有没有隐私。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue is open source: screenshots are public along with your words, so others can help look into it. Check them for anything private before sending."
+            "value" : "Readly is open source: screenshots are public along with your words, so others can help look into it. Check them for anything private before sending."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱是開源專案，截圖和文字一起公開，別人也能幫忙查。送出前看一眼截圖裡有沒有隱私。"
+            "value" : "Readly 是開源專案，截圖和文字一起公開，別人也能幫忙查。送出前看一眼截圖裡有沒有隱私。"
           }
         }
       }
     },
-    "语阅有声剧" : {
+    "Readly 有声剧" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue Audio Drama"
+            "value" : "Readly Audio Drama"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱有聲劇"
+            "value" : "Readly 有聲劇"
           }
         }
       }
     },
-    "语阅样张" : {
+    "Readly 样张" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue Specimen"
+            "value" : "Readly Specimen"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱樣張"
+            "value" : "Readly 樣張"
           }
         }
       }
     },
-    "语阅没有服务器，也不收集任何数据：没有账号、没有统计、没有广告。" : {
+    "Readly 没有服务器，也不收集任何数据：没有账号、没有统计、没有广告。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue has no servers and collects no data: no accounts, no analytics, no ads."
+            "value" : "Readly has no servers and collects no data: no accounts, no analytics, no ads."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱沒有伺服器，也不收集任何資料：沒有帳號、沒有統計、沒有廣告。"
+            "value" : "Readly 沒有伺服器，也不收集任何資料：沒有帳號、沒有統計、沒有廣告。"
           }
         }
       }
     },
-    "语阅没有用麦克风的权限。在系统设置的“隐私与安全性 › 麦克风”里打开。" : {
+    "Readly 没有用麦克风的权限。在系统设置的“隐私与安全性 › 麦克风”里打开。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue can't use the microphone. Turn it on in System Settings › Privacy & Security › Microphone."
+            "value" : "Readly can't use the microphone. Turn it on in System Settings › Privacy & Security › Microphone."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱沒有使用麥克風的權限。在系統設定的「隱私權與安全性 › 麥克風」裡開啟。"
+            "value" : "Readly 沒有使用麥克風的權限。在系統設定的「隱私權與安全性 › 麥克風」裡開啟。"
           }
         }
       }
     },
-    "语阅没有账号、没有广告，也不做跨应用追踪。你的书、进度、笔记、划线和搜索词都只留在本地设备。" : {
+    "Readly 没有账号、没有广告，也不做跨应用追踪。你的书、进度、笔记、划线和搜索词都只留在本地设备。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue has no accounts, no ads, and no cross-app tracking. Your books, progress, notes, highlights, and search terms stay strictly on this device."
+            "value" : "Readly has no accounts, no ads, and no cross-app tracking. Your books, progress, notes, highlights, and search terms stay strictly on this device."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱沒有帳號、沒有廣告，也不做跨 App 追蹤。你的書、進度、筆記、劃線和搜尋詞都只留在本機裝置。"
+            "value" : "Readly 沒有帳號、沒有廣告，也不做跨 App 追蹤。你的書、進度、筆記、劃線和搜尋詞都只留在本機裝置。"
           }
         }
       }
     },
-    "语阅没有账号、没有广告，也不做跨应用追踪。默认开启匿名使用统计，仅记录功能使用形态（如导入格式、界面浏览、朗读与音频功能使用），不关联身份，绝不收集书名、笔记、搜索词、网址或邮箱，可随时在「关于」页关闭。" : {
+    "Readly 没有账号、没有广告，也不做跨应用追踪。默认开启匿名使用统计，仅记录功能使用形态（如导入格式、界面浏览、朗读与音频功能使用），不关联身份，绝不收集书名、笔记、搜索词、网址或邮箱，可随时在「关于」页关闭。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue has no accounts, no ads, and no cross-app tracking. Anonymous usage analytics are enabled by default to record usage shapes only (such as import formats, screen visits, and speech or audio feature usage) without personal identity—never book titles, notes, search terms, URLs, or emails. You can turn this off anytime in About."
+            "value" : "Readly has no accounts, no ads, and no cross-app tracking. Anonymous usage analytics are enabled by default to record usage shapes only (such as import formats, screen visits, and speech or audio feature usage) without personal identity—never book titles, notes, search terms, URLs, or emails. You can turn this off anytime in About."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱沒有帳號、沒有廣告，也不做跨 App 追蹤。預設開啟匿名使用統計，僅記錄功能使用形態（如匯入格式、介面瀏覽、朗讀與音訊功能使用），不關聯身分，絕不收集書名、筆記、搜尋詞、網址或信箱，可隨時在「關於」頁關閉。"
+            "value" : "Readly 沒有帳號、沒有廣告，也不做跨 App 追蹤。預設開啟匿名使用統計，僅記錄功能使用形態（如匯入格式、介面瀏覽、朗讀與音訊功能使用），不關聯身分，絕不收集書名、筆記、搜尋詞、網址或信箱，可隨時在「關於」頁關閉。"
           }
         }
       }
     },
-    "语阅没有账号，这里提交后无法直接回复。" : {
+    "Readly 没有账号，这里提交后无法直接回复。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue has no accounts, so in-app submissions cannot receive replies."
+            "value" : "Readly has no accounts, so in-app submissions cannot receive replies."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱沒有帳號，這裡提交後無法直接回復。"
+            "value" : "Readly 沒有帳號，這裡提交後無法直接回復。"
           }
         }
       }
     },
-    "语阅没有麦克风权限，请在「系统设置 › 隐私与安全性 › 麦克风」中开启。" : {
+    "Readly 没有麦克风权限，请在「系统设置 › 隐私与安全性 › 麦克风」中开启。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue does not have microphone access. Enable it in System Settings › Privacy & Security › Microphone."
+            "value" : "Readly does not have microphone access. Enable it in System Settings › Privacy & Security › Microphone."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱沒有麥克風權限，請在「系統設定 › 隱私與安全性 › 麥克風」中開啟。"
+            "value" : "Readly 沒有麥克風權限，請在「系統設定 › 隱私與安全性 › 麥克風」中開啟。"
           }
         }
       }
     },
-    "语阅没有麦克风权限，请在「设置 › 隐私与安全性 › 麦克风」中开启。" : {
+    "Readly 没有麦克风权限，请在「设置 › 隐私与安全性 › 麦克风」中开启。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue does not have microphone access. Enable it in Settings › Privacy & Security › Microphone."
+            "value" : "Readly does not have microphone access. Enable it in Settings › Privacy & Security › Microphone."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱沒有麥克風權限，請在「設定 › 隱私與安全性 › 麥克風」中開啟。"
+            "value" : "Readly 沒有麥克風權限，請在「設定 › 隱私與安全性 › 麥克風」中開啟。"
           }
         }
       }
     },
-    "语阅生词 Anki.txt" : {
+    "Readly 生词 Anki.txt" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue Words Anki.txt"
+            "value" : "Readly Words Anki.txt"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱生詞 Anki.txt"
+            "value" : "Readly 生詞 Anki.txt"
           }
         }
       }
     },
-    "语阅生词.csv" : {
+    "Readly 生词.csv" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue Words.csv"
+            "value" : "Readly Words.csv"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱生詞.csv"
+            "value" : "Readly 生詞.csv"
           }
         }
       }
     },
-    "语阅用到了这些开源项目，感谢它们的作者：" : {
+    "Readly 用到了这些开源项目，感谢它们的作者：" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue uses these open-source projects, with thanks to their authors:"
+            "value" : "Readly uses these open-source projects, with thanks to their authors:"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱用到了這些開源專案，感謝它們的作者："
+            "value" : "Readly 用到了這些開源專案，感謝它們的作者："
           }
         }
       }
     },
-    "语阅离线语音（Kokoro）" : {
+    "Readly 离线语音（Kokoro）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue Offline Voice (Kokoro)"
+            "value" : "Readly Offline Voice (Kokoro)"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱離線語音（Kokoro）"
+            "value" : "Readly 離線語音（Kokoro）"
           }
         }
       }
     },
-    "语阅离线语音（Kokoro） · %lld MB" : {
+    "Readly 离线语音（Kokoro） · %lld MB" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue Offline Voice (Kokoro) · %lld MB"
+            "value" : "Readly Offline Voice (Kokoro) · %lld MB"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱離線語音（Kokoro） · %lld MB"
+            "value" : "Readly 離線語音（Kokoro） · %lld MB"
           }
         }
       }
     },
-    "语阅笔记" : {
+    "Readly 笔记" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue Notes"
+            "value" : "Readly Notes"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱筆記"
+            "value" : "Readly 筆記"
           }
         }
       }
     },
-    "语阅笔记.md" : {
+    "Readly 笔记.md" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue Notes.md"
+            "value" : "Readly Notes.md"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱筆記.md"
+            "value" : "Readly 筆記.md"
           }
         }
       }
     },
-    "语阅自带" : {
+    "Readly 自带" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Built into Yuyue"
+            "value" : "Built into Readly"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱內建"
+            "value" : "Readly 內建"
           }
         }
       }
     },
-    "语阅还在早期，哪里不对、想要什么，直接写。" : {
+    "Readly 还在早期，哪里不对、想要什么，直接写。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue is still early. Tell us what's wrong or what you'd like."
+            "value" : "Readly is still early. Tell us what's wrong or what you'd like."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語閱還在早期，哪裡不對、想要什麼，直接寫。"
+            "value" : "Readly 還在早期，哪裡不對、想要什麼，直接寫。"
           }
         }
       }
@@ -126098,18 +126098,18 @@
         }
       }
     },
-    "请先在「系统设置」中允许语阅使用麦克风" : {
+    "请先在「系统设置」中允许 Readly 使用麦克风" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow Yuyue to access the microphone in System Settings first."
+            "value" : "Allow Readly to access the microphone in System Settings first."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請先在「系統設定」中允許語閱使用麥克風"
+            "value" : "請先在「系統設定」中允許 Readly 使用麥克風"
           }
         }
       }
@@ -126194,18 +126194,18 @@
         }
       }
     },
-    "请先在「设置」中允许语阅使用麦克风" : {
+    "请先在「设置」中允许 Readly 使用麦克风" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow Yuyue to access the microphone in Settings first."
+            "value" : "Allow Readly to access the microphone in Settings first."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請先在「設定」中允許語閱使用麥克風"
+            "value" : "請先在「設定」中允許 Readly 使用麥克風"
           }
         }
       }
@@ -126292,7 +126292,7 @@
         }
       }
     },
-    "请先在系统设置里允许语阅使用麦克风" : {
+    "请先在系统设置里允许 Readly 使用麦克风" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
@@ -126304,7 +126304,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請先在系統設定裡允許語閱使用麥克風"
+            "value" : "請先在系統設定裡允許 Readly 使用麥克風"
           }
         }
       }
@@ -126519,34 +126519,34 @@
         }
       }
     },
-    "请在「系统设置」中允许语阅使用麦克风" : {
+    "请在「系统设置」中允许 Readly 使用麦克风" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow Yuyue to access the microphone in System Settings"
+            "value" : "Allow Readly to access the microphone in System Settings"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請在「系統設定」中允許語閱使用麥克風"
+            "value" : "請在「系統設定」中允許 Readly 使用麥克風"
           }
         }
       }
     },
-    "请在「系统设置」中允许语阅使用麦克风，或直接从文件导入音频" : {
+    "请在「系统设置」中允许 Readly 使用麦克风，或直接从文件导入音频" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow Yuyue to access the microphone in System Settings, or import audio directly from a file"
+            "value" : "Allow Readly to access the microphone in System Settings, or import audio directly from a file"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請在「系統設定」中允許語閱使用麥克風，或直接從文件匯入音訊"
+            "value" : "請在「系統設定」中允許 Readly 使用麥克風，或直接從文件匯入音訊"
           }
         }
       }
@@ -126583,34 +126583,34 @@
         }
       }
     },
-    "请在「设置」中允许语阅使用麦克风" : {
+    "请在「设置」中允许 Readly 使用麦克风" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow Yuyue to access the microphone in Settings"
+            "value" : "Allow Readly to access the microphone in Settings"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請在「設定」中允許語閱使用麥克風"
+            "value" : "請在「設定」中允許 Readly 使用麥克風"
           }
         }
       }
     },
-    "请在「设置」中允许语阅使用麦克风，或直接从文件导入音频" : {
+    "请在「设置」中允许 Readly 使用麦克风，或直接从文件导入音频" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow Yuyue to access the microphone in Settings, or import audio directly from a file"
+            "value" : "Allow Readly to access the microphone in Settings, or import audio directly from a file"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請在「設定」中允許語閱使用麥克風，或直接從文件匯入音訊"
+            "value" : "請在「設定」中允許 Readly 使用麥克風，或直接從文件匯入音訊"
           }
         }
       }
@@ -126697,7 +126697,7 @@
         }
       }
     },
-    "请在系统设置中允许语阅使用麦克风，或直接从文件导入音频" : {
+    "请在系统设置中允许 Readly 使用麦克风，或直接从文件导入音频" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
@@ -126709,24 +126709,24 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請在系統設定中允許語閱使用麥克風，或直接從檔案匯入音訊"
+            "value" : "請在系統設定中允許 Readly 使用麥克風，或直接從檔案匯入音訊"
           }
         }
       }
     },
-    "请在系统设置里允许语阅使用麦克风" : {
+    "请在系统设置里允许 Readly 使用麦克风" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow Yuyue to use the microphone in System Settings"
+            "value" : "Allow Readly to use the microphone in System Settings"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請在系統設定裡允許語閱使用麥克風"
+            "value" : "請在系統設定裡允許 Readly 使用麥克風"
           }
         }
       }
@@ -127246,18 +127246,18 @@
         }
       }
     },
-    "请确认电脑与当前设备连接在同一个 Wi‑Fi。若网络正常，请前往「设置 › 语阅」开启「本地网络」权限后重试。" : {
+    "请确认电脑与当前设备连接在同一个 Wi‑Fi。若网络正常，请前往「设置 › Readly」开启「本地网络」权限后重试。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Make sure your computer and this device are on the same Wi-Fi network. If the network is working, enable Local Network access in Settings › Yuyue and try again."
+            "value" : "Make sure your computer and this device are on the same Wi-Fi network. If the network is working, enable Local Network access in Settings › Readly and try again."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請確認電腦與當前裝置連接在同一個 Wi‑Fi。若網路正常，請前往「設定 › 語閱」開啟「本地網路」權限後重試。"
+            "value" : "請確認電腦與當前裝置連接在同一個 Wi‑Fi。若網路正常，請前往「設定 › Readly」開啟「本地網路」權限後重試。"
           }
         }
       }
@@ -132579,7 +132579,7 @@
         }
       }
     },
-    "运行语阅时应用于程序坞，退出后显示默认图标" : {
+    "运行 Readly 时应用于程序坞，退出后显示默认图标" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -132590,12 +132590,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "執行語閱時套用於 Dock，結束後顯示預設圖示"
+            "value" : "執行 Readly 時套用於 Dock，結束後顯示預設圖示"
           }
         }
       }
     },
-    "运行语阅时应用于程序坞；退出后恢复默认宣纸图标" : {
+    "运行 Readly 时应用于程序坞；退出后恢复默认宣纸图标" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
@@ -132607,7 +132607,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "執行語閱時套用於 Dock；結束後恢復預設宣紙圖示"
+            "value" : "執行 Readly 時套用於 Dock；結束後恢復預設宣紙圖示"
           }
         }
       }
@@ -136978,19 +136978,19 @@
         }
       }
     },
-    "连不上手机了。回到语阅的“Wi‑Fi 传书”页面，这里会从断的地方接着传。" : {
+    "连不上手机了。回到 Readly 的“Wi‑Fi 传书”页面，这里会从断的地方接着传。" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Can't reach the phone. Go back to Wi‑Fi Transfer in Yuyue, and sending picks up where it stopped."
+            "value" : "Can't reach the phone. Go back to Wi‑Fi Transfer in Readly, and sending picks up where it stopped."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "連不上手機了。回到語閱的「Wi‑Fi 傳書」頁面，這裡會從斷的地方接著傳。"
+            "value" : "連不上手機了。回到 Readly 的「Wi‑Fi 傳書」頁面，這裡會從斷的地方接著傳。"
           }
         }
       }
@@ -137721,18 +137721,18 @@
         }
       }
     },
-    "退出语阅" : {
+    "退出 Readly" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quit Yuyue"
+            "value" : "Quit Readly"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "退出語閱"
+            "value" : "退出 Readly"
           }
         }
       }
@@ -140042,19 +140042,19 @@
         }
       }
     },
-    "那一页右上角 ··· › 连接 › 选“语阅”，再拷这一页的链接" : {
+    "那一页右上角 ··· › 连接 › 选“Readly”，再拷这一页的链接" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On that page, top right ··· › Connections › choose “Yuyue”, then copy the page's link"
+            "value" : "On that page, top right ··· › Connections › choose “Readly”, then copy the page's link"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "那一頁右上角 ··· › 連線 › 選「語閱」，再複製這一頁的連結"
+            "value" : "那一頁右上角 ··· › 連線 › 選「Readly」，再複製這一頁的連結"
           }
         }
       }
@@ -142908,7 +142908,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuyue"
+            "value" : "Readly"
           }
         },
         "zh-Hant" : {
@@ -146512,7 +146512,7 @@
         }
       }
     },
-    "默认切到其他应用时自动出现，回到语阅自动收起" : {
+    "默认切到其他应用时自动出现，回到 Readly 自动收起" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -146523,23 +146523,23 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "預設切到其他應用程式時自動出現，回到語閱自動收起"
+            "value" : "預設切到其他應用程式時自動出現，回到 Readly 自動收起"
           }
         }
       }
     },
-    "默认切到其他应用时自动浮现，回到语阅自动收起" : {
+    "默认切到其他应用时自动浮现，回到 Readly 自动收起" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appears automatically when you switch to another app and hides when you return to Yuyue"
+            "value" : "Appears automatically when you switch to another app and hides when you return to Readly"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "預設切到其他應用時自動浮現，回到語閱自動收起"
+            "value" : "預設切到其他應用時自動浮現，回到 Readly 自動收起"
           }
         }
       }

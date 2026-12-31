@@ -97,7 +97,7 @@ if [ ! -d "$ORT_DIR" ]; then
   echo "▸ OnnxRuntime 1.24.2 XCFramework"
   ORT_URLS=(
     "https://download.onnxruntime.ai/pod-archive-onnxruntime-c-1.24.2.zip"
-    "https://github.com/inokoru/yuyue/releases/download/build-deps/pod-archive-onnxruntime-c-1.24.2.zip"
+    "https://github.com/hnnwb/Readly/releases/download/build-deps/pod-archive-onnxruntime-c-1.24.2.zip"
     "https://github.com/BasedHardware/omi/releases/download/desktop-build-deps-onnx-1.24.2-extensions-0.13.0/pod-archive-onnxruntime-c-1.24.2.zip"
   )
   ORT_SHA="f7100a992d2a8135168c8afd831e6a58b465349101982aa58b3e11d36e600b54"
@@ -125,7 +125,7 @@ if [ ! -d "$TC_DIR" ]; then
   echo "▸ TranscribeCpp 0.6.0 XCFramework"
   TC_URLS=(
     "https://github.com/handy-computer/transcribe.cpp/releases/download/v0.6.0/TranscribeCpp.xcframework.zip"
-    "https://github.com/inokoru/yuyue/releases/download/build-deps/TranscribeCpp.xcframework.zip"
+    "https://github.com/hnnwb/Readly/releases/download/build-deps/TranscribeCpp.xcframework.zip"
   )
   TC_SHA="f28118bb9223a5165319fff039af5ba0c8d645b55840ea9644c7d9ca88363ccd"
   TC_TMP="$(mktemp -d)"
@@ -152,7 +152,7 @@ fi
 # Optional NeuTTS Mini 1 XCFramework (built without telemetry via .github/workflows/build-neutts-deps.yml).
 NT_DIR="$ROOT/apple/NeuTTS/NeuTTS.xcframework"
 if [ ! -d "$NT_DIR" ]; then
-  NT_URL="https://github.com/inokoru/yuyue/releases/download/build-deps/NeuTTS-2.0.0.xcframework.zip"
+  NT_URL="https://github.com/hnnwb/Readly/releases/download/build-deps/NeuTTS-2.0.0.xcframework.zip"
   NT_SHA="2d27d41073cc1607e4cddc2ab6698f3df081142a29509e44ad5871abfb488e23"
   NT_TMP="$(mktemp -d)"
   if curl -fsSL --connect-timeout 15 --retry 2 -o "$NT_TMP/neutts.zip" "$NT_URL" \

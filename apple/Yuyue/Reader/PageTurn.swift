@@ -2151,9 +2151,9 @@ struct CustomPageTurnSoundSheet: View {
             let allowed = await PageTurnClipRecorder.requestPermission()
             guard allowed else {
                 #if os(macOS)
-                errorMessage = String(localized: "请在「系统设置」中允许语阅使用麦克风，或直接从文件导入音频")
+                errorMessage = String(localized: "请在「系统设置」中允许 Readly 使用麦克风，或直接从文件导入音频")
                 #else
-                errorMessage = String(localized: "请在「设置」中允许语阅使用麦克风，或直接从文件导入音频")
+                errorMessage = String(localized: "请在「设置」中允许 Readly 使用麦克风，或直接从文件导入音频")
                 #endif
                 return
             }

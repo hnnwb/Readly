@@ -920,7 +920,7 @@ private fun KeyCard(provider: CompanionProvider, changed: () -> Unit) {
     }
     YYNote(when {
         provider.local -> t("本机或局域网里跑的，提问和书里相关的几段原文只发到这个地址。")
-        provider.isCustom -> t("提问和书里相关的几段原文直接发到这个地址，语阅不经手。")
+        provider.isCustom -> t("提问和书里相关的几段原文直接发到这个地址，Readly 不经手。")
         else -> t("粘贴后自动验证，有效才会替换。API 密钥仅在本机加密保存，调用费用由你自己的 %@ 账号结算。", provider.account)
     })
 }
@@ -1182,8 +1182,8 @@ private fun ProviderForm(provider: CompanionProvider, adding: Boolean, back: (()
     }
     val note = when {
         provider.local -> t("本机或局域网里跑的，提问和书里相关的几段原文只发到这个地址。")
-        provider.isCustom -> t("提问和书里相关的几段原文直接发到这个地址，语阅不经手。")
-        else -> t("密钥仅加密保存在本机。费用由你的 %@ 账号直接结算，语阅不经手，也无法查看。", provider.account)
+        provider.isCustom -> t("提问和书里相关的几段原文直接发到这个地址，Readly 不经手。")
+        else -> t("密钥仅加密保存在本机。费用由你的 %@ 账号直接结算，Readly 不经手，也无法查看。", provider.account)
     }
 
     if (choosingModel) {

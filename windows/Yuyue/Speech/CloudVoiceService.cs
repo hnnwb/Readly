@@ -728,7 +728,7 @@ public sealed class CloudVoiceService
         CloudTtsProvider.Azure => "在 Azure 门户创建「语音」资源，复制密钥和区域（如 eastasia），含免费额度。",
         CloudTtsProvider.ElevenLabs => "在 elevenlabs.io › 个人资料 › API Keys 创建密钥，额度按字数计算。",
         CloudTtsProvider.Deepgram => "在 console.deepgram.com 新建 API 密钥，Aura-2 英文极速低延迟，注册含免费体验金。",
-        CloudTtsProvider.VoiceStudio => "在本机启动 VoiceStudio（默认端口 3900），语阅会自动连接你在其中保存的克隆音色。",
+        CloudTtsProvider.VoiceStudio => "在本机启动 VoiceStudio（默认端口 3900），Readly 会自动连接你在其中保存的克隆音色。",
         CloudTtsProvider.Voicebox => "在本机启动 Voicebox（默认端口 17493），直接复用其本地多引擎音色，完全离线。",
         CloudTtsProvider.MlxAudio => "连接运行 mlx-audio.server 的局域网或本机（默认端口 8000）。",
         CloudTtsProvider.Speaches => "通过 Docker 部署 Speaches（默认端口 8000），适合本机或家里 NAS 局域网共享。",

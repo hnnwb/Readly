@@ -838,7 +838,7 @@ public sealed partial class LibraryView : UserControl, ITabContent, ILibraryHost
                 PageTitleText.Text = L10n.T("播客");
                 _podcastBuilder.PopulateTopHeader(HeaderLeftExtras, HeaderRightExtras, dark);
                 _podcastBuilder.RenderInto(MainContentStack, dark);
-                StatusLeftText.Text = L10n.T("语阅播客与双语精听");
+                StatusLeftText.Text = L10n.T("Readly 播客与双语精听");
                 break;
 
             case "notes":
@@ -2851,8 +2851,8 @@ public sealed partial class LibraryView : UserControl, ITabContent, ILibraryHost
         };
 
         string titleText = staged
-            ? L10n.Tr($"语阅 {offer.Version} 已备好", $"Yuyue {offer.Version} Ready")
-            : L10n.Tr($"语阅 {offer.Version} 已发布", $"Yuyue {offer.Version} Available");
+            ? L10n.Tr($"Readly {offer.Version} 已备好", $"Yuyue {offer.Version} Ready")
+            : L10n.Tr($"Readly {offer.Version} 已发布", $"Yuyue {offer.Version} Available");
         string subtitleText = staged
             ? L10n.T("退出时自动更新")
             : L10n.T("有新版本可用");

@@ -306,7 +306,7 @@ struct MacProviderForm: View {
     private var note: String {
         let start = String(localized: "填写后将自动验证并添加。")
         if provider.group == .local { return start + String(localized: "本机或局域网运行，提问与相关书页原文仅发送至该地址。") }
-        if provider.isCustom { return start + String(localized: "提问与相关书页原文直接发送至该地址，语阅不经手。") }
+        if provider.isCustom { return start + String(localized: "提问与相关书页原文直接发送至该地址，Readly 不经手。") }
         #if os(macOS)
         let kept = String(localized: "密钥仅保存在这台 Mac 上，调用费用由你的 \(provider.account) 账号直接结算。")
         #else

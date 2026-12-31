@@ -369,7 +369,7 @@ enum SettingsSearchIndex {
             SettingsSearchItem(
                 anchor: .appearanceIcon,
                 title: String(localized: "应用图标"),
-                detail: String(localized: "运行语阅时应用于程序坞，退出后显示默认图标"),
+                detail: String(localized: "运行 Readly 时应用于程序坞，退出后显示默认图标"),
                 section: nil,
                 keywords: ["app icon", "dock", "icon", "fish", "图标", "程序坞", "换图标", "蓝鱼", "宣纸"],
                 isPopular: false
@@ -610,7 +610,7 @@ enum SettingsSearchIndex {
             SettingsSearchItem(
                 anchor: .readingFocusMode,
                 title: String(localized: "专注模式联动"),
-                detail: String(localized: "在系统「阅读」专注模式中关联语阅"),
+                detail: String(localized: "在系统「阅读」专注模式中关联 Readly"),
                 section: String(localized: "沉浸阅读"),
                 keywords: ["focus mode", "dnd", "system settings", "专注模式", "勿扰", "联动"],
                 isPopular: false

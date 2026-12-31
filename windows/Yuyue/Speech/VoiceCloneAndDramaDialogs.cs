@@ -2064,7 +2064,7 @@ public static class VoiceCloneAndDramaDialogs
             string elKey = library.Secrets.Get("tts.elevenlabs.key").Trim();
             if (string.IsNullOrEmpty(elKey)) return null;
             using var form = new MultipartFormDataContent();
-            form.Add(new StringContent($"语阅 · {cardName}"), "name");
+            form.Add(new StringContent($"Readly · {cardName}"), "name");
             form.Add(new StringContent("true"), "remove_background_noise");
             var filePart = new ByteArrayContent(await File.ReadAllBytesAsync(wavFile));
             filePart.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");

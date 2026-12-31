@@ -234,7 +234,7 @@ $updateFragment = [ordered]@{
     version = $Version
     build = $BuildNumber
     file = $primaryLeaf
-    url = "https://github.com/inokoru/yuyue/releases/download/v$Version/$primaryLeaf"
+    url = "https://github.com/hnnwb/Readly/releases/download/v$Version/$primaryLeaf"
     sha256 = $primaryHash
     size = (Get-Item $primaryArtifact).Length
 } | ConvertTo-Json -Depth 4

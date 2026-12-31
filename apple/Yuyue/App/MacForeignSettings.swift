@@ -749,7 +749,7 @@ private struct MDictList: View {
                         Divider()
                     }
                     Button("移除…", role: .destructive) {
-                        confirming = YYConfirm(title: String(localized: "移除“\(d.title)”？"), message: String(localized: "词典文件将从语阅中移除，需要时可重新导入。"), button: String(localized: "移除")) { try? core.removeDictionary(id: d.id); reload() }
+                        confirming = YYConfirm(title: String(localized: "移除「\(d.title)」？"), message: String(localized: "词典文件将从 Readly 中移除，需要时可重新导入。"), button: String(localized: "移除")) { try? core.removeDictionary(id: d.id); reload() }
                     }
                 }
             }

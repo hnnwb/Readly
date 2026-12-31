@@ -1707,7 +1707,7 @@ private fun AndroidTopCapsulePreview(
             ) {
                 Box(Modifier.size(12.dp, 16.dp).clip(RoundedCornerShape(3.dp)).background(accent.copy(alpha = 0.78f)))
                 Text(
-                    text = line.bookTitle.ifBlank { t("语阅") },
+                    text = line.bookTitle.ifBlank { t("Readly") },
                     style = YY.font(11f, FontWeight.SemiBold),
                     color = ink,
                     maxLines = 1,

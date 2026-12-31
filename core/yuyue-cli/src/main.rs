@@ -639,7 +639,7 @@ fn find(core: &Arc<YuyueCore>, prefix: &str) -> Result<BookSummary, String> {
 fn site(core: &Arc<YuyueCore>, library: &Path, out: &Path, app: Option<&str>, geometry: &PageGeometry) -> Result<(), String> {
     let io = |e: std::io::Error| e.to_string();
     let mut index = String::from(
-        "<!DOCTYPE html>\n<html lang=\"zh-CN\"><meta charset=\"utf-8\"><title>语阅 · 书页</title>\n<body style=\"font:16px/1.6 system-ui;margin:2em\">\n<h1>书页</h1>\n<ul>\n",
+        "<!DOCTYPE html>\n<html lang=\"zh-CN\"><meta charset=\"utf-8\"><title>Readly · 书页</title>\n<body style=\"font:16px/1.6 system-ui;margin:2em\">\n<h1>书页</h1>\n<ul>\n",
     );
     for b in core.books().map_err(err)? {
         let detail = core.book(b.id.clone()).map_err(err)?;

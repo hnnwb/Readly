@@ -11,8 +11,8 @@ import app.yuyue.design.Prefs
 import java.util.Locale
 
 /**
- * 通用 › 语言: 跟随系统, 简体中文, 繁體中文 or English, for 语阅 alone. From Android 13 it is the
- * system's own app language (the same as 设置 › 应用 › 语阅 › 语言); before that, a setting of ours.
+ * 通用 › 语言: 跟随系统, 简体中文, 繁體中文 or English, for Readly alone. From Android 13 it is the
+ * system's own app language (the same as 设置 › 应用 › Readly › 语言); before that, a setting of ours.
  * Chosen, the screen is made again in the new words at once, with the ink line passing over it.
  */
 object AppLanguage {

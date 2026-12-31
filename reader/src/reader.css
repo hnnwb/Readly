@@ -1,4 +1,4 @@
-/* 语阅 reader stylesheet. Loaded after the publisher's CSS (contract §2).
+/* Readly reader stylesheet. Loaded after the publisher's CSS (contract §2).
    Everything the reader injects is namespaced --yy-* / .yy-* / yy-* elements.
    Body-text overrides are gated on classes that typography.ts assigns after comparing each
    block with the publisher's dominant body style, so centred lines, poems, notes and other

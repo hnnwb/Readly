@@ -69,12 +69,12 @@ fun UpdateFloatingCapsule(
     }
 
     val title = when (phase) {
-        UpdatePhase.Ready -> t("语阅 %@ 已备好", offer.display)
+        UpdatePhase.Ready -> t("Readly %@ 已备好", offer.display)
         is UpdatePhase.Downloading -> {
             val pct = (phase.done * 100f).toInt().coerceIn(0, 100)
             t("正在下载 %@ · %lld%%", offer.display, pct)
         }
-        else -> t("语阅 %@ 已发布", offer.display)
+        else -> t("Readly %@ 已发布", offer.display)
     }
     val actionLabel = when (phase) {
         UpdatePhase.Ready -> t("立即安装")

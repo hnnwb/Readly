@@ -37,7 +37,7 @@ for name, what in rows:
 ok = sum(1 for c in cards if "missing" not in c)
 doc = f"""<!DOCTYPE html>
 <html lang="zh"><head><meta charset="utf-8">
-<title>语阅 · 全窗口图册</title>
+<title>Readly · 全窗口图册</title>
 <style>
   body {{ font: 15px/1.6 -apple-system, "PingFang SC", sans-serif; margin: 0; background: #f5f4f1; color: #2c2b28; }}
   header {{ padding: 28px 32px 10px; }}
@@ -52,7 +52,7 @@ doc = f"""<!DOCTYPE html>
   img {{ max-height: 420px; max-width: 100%; border: 1px solid #e4e2dc; border-radius: 8px; display: block; }}
   figcaption {{ color: #98968e; font-size: 12px; margin-top: 4px; }}
 </style></head><body>
-<header><h1>语阅 · 全窗口图册</h1><p>{ok} / {len(cards)} 张窗口与弹窗 · 点图看原图(2x) · 重跑: scripts/window-catalog.sh</p></header>
+<header><h1>Readly · 全窗口图册</h1><p>{ok} / {len(cards)} 张窗口与弹窗 · 点图看原图(2x) · 重跑: scripts/window-catalog.sh</p></header>
 {"".join(cards)}
 </body></html>
 """

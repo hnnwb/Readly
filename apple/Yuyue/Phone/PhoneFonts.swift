@@ -208,7 +208,7 @@ struct PhoneFontTiles: View {
         let size = shelf.info(id).map { "\(Int((Double($0.totalBytes) / 1_000_000).rounded())) MB" }
         confirming = YYConfirm(
             title: String(localized: "删除\(name)？"),
-            message: size.map { String(localized: "本机上的 \($0) 字体文件将被删除，需要时可重新下载。") } ?? String(localized: "导入语阅的字体文件将被删除。"),
+            message: size.map { String(localized: "本机上的 \($0) 字体文件将被删除，需要时可重新下载。") } ?? String(localized: "导入 Readly 的字体文件将被删除。"),
             button: String(localized: "删除")
         ) {
             let was = selected == id
@@ -424,7 +424,7 @@ struct PhoneMoreFonts: View {
 
     private func detail(_ id: String) -> String {
         if id == "publisher" { return String(localized: "保留精排书内置字体（正文、注释、批注等）") }
-        if FontShelf.builtIn.contains(id) { return String(localized: "语阅自带") }
+        if FontShelf.builtIn.contains(id) { return String(localized: "Readly 自带") }
         if id.fileName != nil { return String(localized: "从文件添加") }
         let size = shelf.info(id).map { "\(Int((Double($0.totalBytes) / 1_000_000).rounded())) MB" } ?? ""
         if let p = shelf.progress[id] { return String(localized: "开源 · \(size) · 下载中 \(Int(p * 100))%") }

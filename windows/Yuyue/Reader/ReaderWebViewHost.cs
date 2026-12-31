@@ -416,7 +416,7 @@ public sealed class ReaderWebViewHost : IDisposable
         }
 
         throw new WebView2InitException(
-            L10n.Tr("阅读页面加载失败，请点击「重试」或重启语阅",
+            L10n.Tr("阅读页面加载失败，请点击「重试」或重启 Readly",
                     "Failed to load reading page. Click Retry or restart Yuyue."),
             isMissingRuntime: false,
             runtimeVersion: runtimeVersion,

@@ -83,7 +83,7 @@ enum Vocab {
             var back = html(w.meaning ?? "")
             if !context.isEmpty { back += "<br><br><i>\(context)</i>" }
             back += "<br><small>\(html(title(w)))</small>"
-            out += String(localized: "\(front)\t\(back)\t语阅\n")
+            out += String(localized: "\(front)\t\(back)\tReadly\n")
         }
         return out
     }

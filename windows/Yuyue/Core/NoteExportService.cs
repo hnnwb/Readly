@@ -67,8 +67,8 @@ public sealed class NoteExportService
         sb.AppendLine($"title: \"{book.Title.Replace("\"", "\\\"")}\"");
         if (book.Authors.Length > 0)
             sb.AppendLine($"author: \"{string.Join(" / ", book.Authors).Replace("\"", "\\\"")}\"");
-        sb.AppendLine("source: 语阅");
-        sb.AppendLine("tags: [语阅]");
+        sb.AppendLine("source: Readly");
+        sb.AppendLine("tags: [Readly]");
         sb.AppendLine($"updated: {DateTimeOffset.Now:yyyy-MM-ddTHH:mm:sszzz}");
         sb.AppendLine("---");
         sb.AppendLine();
@@ -310,7 +310,7 @@ public sealed class NoteExportService
                 var sb = new StringBuilder();
                 sb.Append(m.Text.Trim());
                 if (!string.IsNullOrWhiteSpace(m.Note)) sb.Append("\n\n").Append(m.Note!.Trim());
-                sb.Append($"\n\n——《{b.Title}》{(string.IsNullOrEmpty(author) ? "" : " " + author)}\n#语阅/{bookTag}");
+                sb.Append($"\n\n——《{b.Title}》{(string.IsNullOrEmpty(author) ? "" : " " + author)}\n#Readly/{bookTag}");
 
                 using var req = new HttpRequestMessage(HttpMethod.Post, url)
                 {
@@ -356,7 +356,7 @@ public sealed class NoteExportService
             if (unsent.Length == 0) continue;
 
             string author = b.Authors.FirstOrDefault() ?? "";
-            string bookTag = $"语阅/{SanitizeTagName(b.Title)}";
+            string bookTag = $"Readly/{SanitizeTagName(b.Title)}";
             foreach (var m in unsent)
             {
                 ct.ThrowIfCancellationRequested();

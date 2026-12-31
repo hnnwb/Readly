@@ -448,7 +448,7 @@ mod tests {
         let zh = "\
 # 更新日志（简体中文）
 
-## [0.3.1](https://github.com/inokoru/yuyue/compare/v0.3.0...v0.3.1) - 2026-12-19
+## [0.3.1](https://github.com/hnnwb/Readly/compare/v0.3.0...v0.3.1) - 2026-12-19
 
 0.3.1 重点加速了全端翻页。
 

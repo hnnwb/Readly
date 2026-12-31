@@ -71,7 +71,7 @@ class S3FolderTest {
               <IsTruncated>true</IsTruncated>
               <NextContinuationToken>page-2</NextContinuationToken>
               <Contents>
-                <Key>语阅/dev1.yuyue-sync.json</Key>
+                <Key>Readly/dev1.yuyue-sync.json</Key>
                 <LastModified>2026-12-01T00:00:00.000Z</LastModified>
                 <ETag>"etag1"</ETag>
                 <Size>12</Size>
@@ -83,7 +83,7 @@ class S3FolderTest {
             <ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
               <IsTruncated>false</IsTruncated>
               <Contents>
-                <Key>语阅/dev2.yuyue-sync.json</Key>
+                <Key>Readly/dev2.yuyue-sync.json</Key>
                 <LastModified>2026-12-01T00:01:00.000Z</LastModified>
                 <ETag>"etag2"</ETag>
                 <Size>34</Size>
@@ -102,7 +102,7 @@ class S3FolderTest {
                     bucket = "my-bucket",
                     accessKeyId = "AKIA_TEST",
                     secretAccessKey = "SECRET_TEST",
-                    prefix = "语阅",
+                    prefix = "Readly",
                     addressing = S3Addressing.AUTO,
                 ),
             )
@@ -189,7 +189,7 @@ class S3FolderTest {
                     bucket = "books",
                     accessKeyId = "AKIA_TEST",
                     secretAccessKey = "SECRET_TEST",
-                    prefix = "语阅",
+                    prefix = "Readly",
                 ),
             )
             val json = """{"hello":"world"}""".toByteArray()

@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// 显示语言: follow the system, or 简体中文 / 繁體中文 / English for 语阅 alone.
+/// 显示语言: follow the system, or 简体中文 / 繁體中文 / English for Readly alone.
 ///
 /// Kept where macOS and iOS keep a per-app language (`AppleLanguages` in the app's own defaults,
 /// the same setting as System Settings › the app › Language), so both places agree. The strings
-/// are picked when the app starts, so a change shows after it opens again: on the Mac 语阅 reopens
+/// are picked when the app starts, so a change shows after it opens again: on the Mac Readly reopens
 /// itself and the settings window comes back with an ink line sweeping the old words into the new;
 /// on the iPhone the system relaunches it, and the first screen gets the same sweep.
 enum AppLanguage: String, CaseIterable, Identifiable {
@@ -65,7 +65,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         from(tag: Bundle.main.preferredLocalizations.first ?? "zh-Hans")
     }()
 
-    /// The system's own language, as far as 语阅 has it.
+    /// The system's own language, as far as Readly has it.
     static var systemLanguage: AppLanguage {
         if let cachedSystemLanguage { return cachedSystemLanguage }
         if !observingLocale {
@@ -139,7 +139,7 @@ struct InkSweep: View {
     var forward = true
     /// How wide the green edge is: the whole window takes 140, one tile less.
     var band: CGFloat = 140
-    /// Held still this long first (the old 语阅 is still going away).
+    /// Held still this long first (the old Readly is still going away).
     var delay: Double = 0
     var done: () -> Void = {}
     @State private var x: CGFloat = 0
@@ -183,7 +183,7 @@ import AppKit
 extension Notification.Name {
     /// 现在重开 under 语言.
     static let relaunchForLanguage = Notification.Name("yuyue.relaunchForLanguage")
-    /// Ask the user to confirm restarting 语阅 in a new language.
+    /// Ask the user to confirm restarting Readly in a new language.
     static let confirmLanguageRelaunch = Notification.Name("yuyue.confirmLanguageRelaunch")
 }
 
@@ -193,7 +193,7 @@ extension AppLanguage {
     private static let frameKey = "language.sweepFrame"
     private static let forwardKey = "language.sweepForward"
     /// Changes the language the usual way, quit and open again, without the window going anywhere:
-    /// a picture of the settings window and its place are kept, this 语阅 quits, and the one opened
+    /// a picture of the settings window and its place are kept, this Readly quits, and the one opened
     /// after it puts its settings window back in the same place under that picture. The ink line then
     /// sweeps the picture away.
     @MainActor static func handOver(_ window: NSWindow, to language: AppLanguage) {
@@ -207,7 +207,7 @@ extension AppLanguage {
         // Into English it reads left to right; back into 中文 the line comes the other way.
         d.set(language == .en, forKey: forwardKey)
         d.synchronize()
-        // Opened again only once this one is gone, so there's never a second 语阅 in the Dock.
+        // Opened again only once this one is gone, so there's never a second Readly in the Dock.
         let reopen = Process()
         reopen.executableURL = URL(filePath: "/bin/sh")
         reopen.arguments = ["-c", "while /bin/kill -0 \(ProcessInfo.processInfo.processIdentifier) 2>/dev/null; do /bin/sleep 0.1; done; /usr/bin/open \"$0\"", Bundle.main.bundlePath]
@@ -271,7 +271,7 @@ struct LanguageTakeOver: NSViewRepresentable {
 
 /// 设置 › 通用 › 语言: 高定纸墨下拉 merged into the first row of the main 通用 card.
 /// Picking a language with a different effective locale opens a system-style confirmation modal
-/// before restarting 语阅 and sweeping the words into the new language.
+/// before restarting Readly and sweeping the words into the new language.
 struct MacLanguageCard: View {
     @Binding var choice: AppLanguage
     @Binding var later: Bool
@@ -388,7 +388,7 @@ struct MacLanguageCard: View {
                 return String(localized: "当前：简体中文 · 切换需确认重开，并回到当前页")
             }
         }
-        return String(localized: "切换需确认重开语阅，并回到当前页")
+        return String(localized: "切换需确认重开 Readly，并回到当前页")
     }
 
     static var systemDisplayName: String { AppLanguage.systemDisplayName }

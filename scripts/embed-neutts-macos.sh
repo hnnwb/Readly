@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="${1:-$ROOT/apple/build/dd/Build/Products/Debug/Yuyue.app}"
 XC="$ROOT/apple/NeuTTS/NeuTTS.xcframework"
-URL="https://github.com/inokoru/yuyue/releases/download/build-deps/NeuTTS-2.0.0.xcframework.zip"
+URL="https://github.com/hnnwb/Readly/releases/download/build-deps/NeuTTS-2.0.0.xcframework.zip"
 SHA="2d27d41073cc1607e4cddc2ab6698f3df081142a29509e44ad5871abfb488e23"
 
 if [ ! -d "$APP" ]; then

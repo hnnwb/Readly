@@ -106,7 +106,7 @@ struct YuyueApp: App {
 }
 
 #if os(macOS)
-/// Files opened with 语阅 from 访达 (or dropped on its icon). SwiftUI's `onOpenURL` hears only the
+/// Files opened with Readly from 访达 (or dropped on its icon). SwiftUI's `onOpenURL` hears only the
 /// first of several opened together; this hears them all.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Opened before the shelf was there to take them.
@@ -116,7 +116,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Shared library reference for flushing dirty sync state before quitting.
     @MainActor static weak var library: Library?
 
-    /// Started by macOS as a login item (开机时打开语阅): no window, only the menu bar.
+    /// Started by macOS as a login item (开机时打开 Readly): no window, only the menu bar.
     func applicationDidFinishLaunching(_ notification: Notification) {
         MainActor.assumeIsolated { AppAppearance.apply() }
         #if DEBUG
@@ -128,7 +128,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Closing the shelf leaves 语阅 running (the menu bar, a show's time to be written).
+    /// Closing the shelf leaves Readly running (the menu bar, a show's time to be written).
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     /// Clicking the Dock icon when every window is closed brings the shelf back.

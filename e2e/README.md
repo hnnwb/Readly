@@ -1,4 +1,4 @@
-# 语阅 · 全端端到端验收套件（基于 e2e-inc/e2e，Layer 4）
+# Readly · 全端端到端验收套件（基于 e2e-inc/e2e，Layer 4）
 
 一套统一 TypeScript 端到端测试套件（`tests/**/*.e2e.ts`），基于开源框架 [**e2e**](https://github.com/e2e-inc/e2e)（`e2e` + `@e2e-dev/web` + `@e2e-dev/mobile` + `@e2e-dev/desktop` + 自定义 Windows UIA 驱动）统一覆盖 **Windows / macOS / Android / iOS / Web 五端**，直接对应 [docs/dev/testing.md](../docs/dev/testing.md) 与 [docs/parity.yaml](../docs/parity.yaml)。
 
@@ -18,7 +18,7 @@
 | **Android** | `@e2e-dev/mobile`（`agent-device`） | Windows / macOS / Linux + `adb` | 自动 `adb push` 测试夹具到 `/sdcard/Download/yuyue-fixtures/`，支持 `--apk` / `--fresh` | `pnpm run run:android` |
 | **iOS** | `@e2e-dev/mobile`（`agent-device`） | macOS + Xcode Simulator / 已配对真机 | 自动将夹具写入 Simulator `Documents/yuyue-fixtures/`，免手动配置 WDA | `pnpm run run:ios` |
 
-> \* **关于 Windows 桌面驱动的说明**：截至 `e2e@0.26.1` / `@e2e-dev/desktop@0.1.1`，上游 `@e2e-dev/desktop-win32-x64` 在 npm 上尚处于 `0.0.0` 占位阶段（Windows 支持已合并至上游 `main`，待下一版本发布）。本仓库通过 `e2e` 官方 `defineEngine` SPI（`engines/windows-desktop.ts` + `engines/windows-uia-helper.ps1`）原生接入 Windows UI Automation、Win32 输入与窗口截图，并附带语阅专用的 `yuyueWin` 夹具；待上游发布正式 Windows 驱动后可无缝切换。
+> \* **关于 Windows 桌面驱动的说明**：截至 `e2e@0.26.1` / `@e2e-dev/desktop@0.1.1`，上游 `@e2e-dev/desktop-win32-x64` 在 npm 上尚处于 `0.0.0` 占位阶段（Windows 支持已合并至上游 `main`，待下一版本发布）。本仓库通过 `e2e` 官方 `defineEngine` SPI（`engines/windows-desktop.ts` + `engines/windows-uia-helper.ps1`）原生接入 Windows UI Automation、Win32 输入与窗口截图，并附带 Readly 专用的 `yuyueWin` 夹具；待上游发布正式 Windows 驱动后可无缝切换。
 
 ## 目录结构
 

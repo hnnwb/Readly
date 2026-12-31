@@ -979,7 +979,7 @@ class ReaderWebView(context: Context) : WebView(context) {
         if (t != oldt) scrolled?.invoke(t - oldt)
     }
 
-    /** Selected words get 语阅's own card (划线 · 想法 · 复制 …), not the system's toolbar over it;
+    /** Selected words get Readly's own card (划线 · 想法 · 复制 …), not the system's toolbar over it;
      *  the selection and its handles stay. */
     override fun startActionMode(callback: android.view.ActionMode.Callback?, type: Int): android.view.ActionMode {
         if (touched) actionModeInTouch = true

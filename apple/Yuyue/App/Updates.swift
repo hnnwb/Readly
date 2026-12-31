@@ -100,7 +100,7 @@ final class Updates: NSObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate
     }
 }
 
-/// 语阅 → 检查更新…, under 关于语阅.
+/// Readly → 检查更新…, under 关于 Readly.
 struct UpdateCommands: Commands {
     var body: some Commands {
         CommandGroup(after: .appInfo) {

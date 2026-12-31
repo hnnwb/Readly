@@ -295,7 +295,7 @@ struct PhoneMDictList: View {
                             Button("下移", systemImage: "arrow.down") { move(d, by: 1) }.disabled(list.last?.id == d.id)
                         }
                         Button("移除…", systemImage: "trash", role: .destructive) {
-                            confirming = YYConfirm(title: String(localized: "移除“\(d.title)”？"), message: String(localized: "词典文件将从语阅中移除，需要时可重新导入。"), button: String(localized: "移除")) {
+                            confirming = YYConfirm(title: String(localized: "移除「\(d.title)」？"), message: String(localized: "词典文件将从 Readly 中移除，需要时可重新导入。"), button: String(localized: "移除")) {
                                 try? core.removeDictionary(id: d.id)
                                 reload()
                             }
@@ -315,7 +315,7 @@ struct PhoneMDictList: View {
                         Button("上移", systemImage: "arrow.up") { move(d, by: -1) }.disabled(list.first?.id == d.id)
                         Button("下移", systemImage: "arrow.down") { move(d, by: 1) }.disabled(list.last?.id == d.id)
                     }
-                    Button("移除…", systemImage: "trash", role: .destructive) { confirming = YYConfirm(title: String(localized: "移除“\(d.title)”？"), message: String(localized: "词典文件将从语阅中移除，需要时可重新导入。"), button: String(localized: "移除")) { try? core.removeDictionary(id: d.id); reload() } }
+                    Button("移除…", systemImage: "trash", role: .destructive) { confirming = YYConfirm(title: String(localized: "移除「\(d.title)」？"), message: String(localized: "词典文件将从 Readly 中移除，需要时可重新导入。"), button: String(localized: "移除")) { try? core.removeDictionary(id: d.id); reload() } }
                 }
             }
             Button { picking = true } label: {

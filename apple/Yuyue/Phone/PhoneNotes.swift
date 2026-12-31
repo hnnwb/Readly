@@ -310,8 +310,8 @@ struct PhoneNotes: View {
                             if kind != .words, !visible.isEmpty {
                                 TopButtons {
                                     NoteExportMenu(sender: library.noteSender,
-                                                   markdown: NotedBook.markdown(visible, title: kind == .thoughts ? String(localized: "语阅 · 想法") : String(localized: "语阅笔记")),
-                                                   name: String(localized: "语阅笔记.md"), books: { visible.map(\.export) }) {
+                                                   markdown: NotedBook.markdown(visible, title: kind == .thoughts ? String(localized: "Readly · 想法") : String(localized: "Readly 笔记")),
+                                                   name: String(localized: "Readly 笔记.md"), books: { visible.map(\.export) }) {
                                         Image(systemName: "square.and.arrow.up").frame(width: 40, height: 40).contentShape(.rect)
                                     }
                                     .accessibilityLabel("导出")
@@ -337,8 +337,8 @@ struct PhoneNotes: View {
                 } else if split {
                     ToolbarItem(placement: .primaryAction) {
                         NoteExportMenu(sender: library.noteSender,
-                                       markdown: NotedBook.markdown(visible, title: kind == .thoughts ? String(localized: "语阅 · 想法") : String(localized: "语阅笔记")),
-                                       name: String(localized: "语阅笔记.md"), books: { visible.map(\.export) }) {
+                                       markdown: NotedBook.markdown(visible, title: kind == .thoughts ? String(localized: "Readly · 想法") : String(localized: "Readly 笔记")),
+                                       name: String(localized: "Readly 笔记.md"), books: { visible.map(\.export) }) {
                             Label("导出", systemImage: "square.and.arrow.up")
                         }
                     }
@@ -590,7 +590,7 @@ struct PhoneNotes: View {
                         }
                         .presentationCompactAdaptation(.popover)
                     }
-                ShareLink(item: TextFile(text: NotedBook.markdown(grouped(items), title: String(localized: "语阅笔记")), name: String(localized: "语阅笔记.md")),
+                ShareLink(item: TextFile(text: NotedBook.markdown(grouped(items), title: String(localized: "Readly 笔记")), name: String(localized: "Readly 笔记.md")),
                           preview: SharePreview(String(localized: "选中的笔记"))) { barLabel(String(localized: "导出"), "doc.text") }
                     .disabled(items.isEmpty)
                 ShareLink(item: text) { barLabel(String(localized: "分享"), "square.and.arrow.up") }
@@ -1725,9 +1725,9 @@ struct PhoneWords: View {
     /// Anki or CSV, of the words shown.
     private var exportMenu: some View {
         Menu {
-            ShareLink(item: TextFile(text: Vocab.anki(shown, title: source), name: String(localized: "语阅生词 Anki.txt")),
+            ShareLink(item: TextFile(text: Vocab.anki(shown, title: source), name: String(localized: "Readly 生词 Anki.txt")),
                       preview: SharePreview(String(localized: "Anki 卡片"))) { Label("Anki 卡片", systemImage: "rectangle.stack") }
-            ShareLink(item: TextFile(text: Vocab.csv(shown, title: source), name: String(localized: "语阅生词.csv")),
+            ShareLink(item: TextFile(text: Vocab.csv(shown, title: source), name: String(localized: "Readly 生词.csv")),
                       preview: SharePreview(String(localized: "CSV 表格"))) { Label("CSV 表格", systemImage: "tablecells") }
         } label: {
             Image(systemName: "square.and.arrow.up")

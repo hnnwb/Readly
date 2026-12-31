@@ -11,7 +11,7 @@
 #       scripts/publish-release.sh --local    只在本机生成 Mac / iOS / Android 到 dist/release-<版本>/，不碰 GitHub：
 #           RELEASE_BASE=http://localhost:8000 scripts/publish-release.sh --local
 #           (cd dist/release-<版本> && python3 -m http.server 8000)
-#           Mac：open -a 语阅 --args -YYUpdateBase http://localhost:8000/
+#           Mac：open -a Readly --args -YYUpdateBase http://localhost:8000/
 #           Android 模拟器：RELEASE_BASE 用 http://10.0.2.2:8000，再 -e updateBase http://10.0.2.2:8000/
 #
 # 环境变量：
@@ -260,8 +260,8 @@ DATE="$(node "$ROOT/scripts/release-notes.mjs" date "$VERSION")"
 HTML_ZH="$(node "$ROOT/scripts/release-notes.mjs" html "$VERSION" zh-Hans)"
 HTML_ZH_HANT="$(node "$ROOT/scripts/release-notes.mjs" html "$VERSION" zh-Hant)"
 HTML_EN="$(node "$ROOT/scripts/release-notes.mjs" html "$VERSION" en)"
-page zh-Hans "语阅 $VERSION" "$DATE" "$HTML_ZH" > "$OUT/notes-zh.html"
-page zh-Hant "語閱 $VERSION" "$DATE" "$HTML_ZH_HANT" > "$OUT/notes-zh-Hant.html"
+page zh-Hans "Readly $VERSION" "$DATE" "$HTML_ZH" > "$OUT/notes-zh.html"
+page zh-Hant "Readly $VERSION" "$DATE" "$HTML_ZH_HANT" > "$OUT/notes-zh-Hant.html"
 page en "Yuyue $VERSION" "$DATE" "$HTML_EN" > "$OUT/notes-en.html"
 
 PUBDATE="$(LC_ALL=C date -u '+%a, %d %b %Y %H:%M:%S +0000')"
@@ -270,7 +270,7 @@ write_appcast() { # out-file zip-name sig-attrs
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>语阅</title>
+    <title>Readly</title>
     <item>
       <title>$SHOWN</title>
       <pubDate>$PUBDATE</pubDate>
@@ -338,7 +338,7 @@ fi
 
 # 只建草稿：在网页上看过、自己试过更新，再点“发布”。
 gh release create "$TAG" --repo "$REPO" --draft ${BETA:+--prerelease} --target main \
-  --title "语阅 $VERSION${BETA:+ 测试版 $BETA}" --notes-file "$DIST/release-$VERSION-notes.md" "$OUT"/*
+  --title "Readly $VERSION${BETA:+ 测试版 $BETA}" --notes-file "$DIST/release-$VERSION-notes.md" "$OUT"/*
 PLATFORMS="Mac / iOS / Android"
 [ "$WANT_WINDOWS" = 1 ] && PLATFORMS="$PLATFORMS / Windows"
 echo "草稿 Release 建好了：${TAG}（含 ${PLATFORMS}）。在 GitHub 上点“发布”之前，App 都查不到它。"

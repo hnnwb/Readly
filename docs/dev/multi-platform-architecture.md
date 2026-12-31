@@ -1,12 +1,12 @@
-# 语阅 · 多端功能一致方案（五层防线 + e2e）
+# Readly · 多端功能一致方案（五层防线 + e2e）
 
-本文档记录语阅在**不更换现有技术栈**（Rust 核心 + TypeScript 书页 + Apple SwiftUI / Android Compose / Windows WinUI 3 三套原生壳）的前提下，确保 Mac、iPhone/iPad、Android、Windows 四端功能与行为一致的完整工程方案、工具选型、落地规范与首轮审计基线。
+本文档记录 Readly 在**不更换现有技术栈**（Rust 核心 + TypeScript 书页 + Apple SwiftUI / Android Compose / Windows WinUI 3 三套原生壳）的前提下，确保 Mac、iPhone/iPad、Android、Windows 四端功能与行为一致的完整工程方案、工具选型、落地规范与首轮审计基线。
 
 ---
 
 ## 一、要解决的问题
 
-语阅的共享层为 `core/yuyue-core`（Rust + UniFFI）和 `reader/`（TypeScript，运行在各端 WebView），但三套原生壳分别用 Swift、Kotlin、C# 实现。各端出现差异通常集中在三类位置：
+Readly 的共享层为 `core/yuyue-core`（Rust + UniFFI）和 `reader/`（TypeScript，运行在各端 WebView），但三套原生壳分别用 Swift、Kotlin、C# 实现。各端出现差异通常集中在三类位置：
 
 1. **业务规则在三端各写一份**：设置校验、冲突判定、导出拼装、状态流转在原生端重复实现，改一端漏两端，导致同功能行为分叉。
 2. **某端漏做或滞后**：新功能先在主平台上线，其他端缺少系统化的缺口清单，久而久之形成隐性欠账。

@@ -12,7 +12,7 @@ import YuyueCore
 /// backed by `AVSampleBufferDisplayLayer`). Renders crisp typography frames reflecting the active
 /// `CaptionSettings` (style colour, font, size, accent, secondary line, speaker) and connects PiP play/pause/skip controls.
 ///
-/// The 17 styles themselves are drawn by the WebView renderer, but PiP runs while 语阅 is in the
+/// The 17 styles themselves are drawn by the WebView renderer, but PiP runs while Readly is in the
 /// background, where WebKit stops painting, so a snapshot-fed PiP would freeze. The frame is drawn
 /// here instead: each style tints the card and the sung word with its signature colour, and 竖排
 /// switches the frame to a portrait card with vertical columns (PiP follows the frame's shape).
@@ -407,7 +407,7 @@ final class IOSCaptionPiPController: NSObject, AVPictureInPictureControllerDeleg
                 let titlePara = NSMutableParagraphStyle()
                 titlePara.alignment = .center
                 titlePara.lineBreakMode = .byTruncatingTail
-                NSAttributedString(string: live.bookTitle.isEmpty ? "语阅" : live.bookTitle, attributes: [
+                NSAttributedString(string: live.bookTitle.isEmpty ? "Readly" : live.bookTitle, attributes: [
                     .font: UIFont(name: "Songti SC", size: 17) ?? UIFont.systemFont(ofSize: 16, weight: .medium),
                     .foregroundColor: inkUI,
                     .paragraphStyle: titlePara,
@@ -570,10 +570,10 @@ final class IOSCaptionPiPController: NSObject, AVPictureInPictureControllerDeleg
         para.alignment = .center
         para.lineBreakMode = .byTruncatingTail
 
-        let eyebrow = String(localized: "语阅 · 悬浮书词")
+        let eyebrow = String(localized: "Readly · 悬浮书词")
         let title = hasBooks ? String(localized: "暂未朗读") : String(localized: "书架暂无可朗读的书")
         let subtitle = hasBooks
-            ? String(localized: "回到语阅选一本书，即可开始伴听")
+            ? String(localized: "回到 Readly 选一本书，即可开始伴听")
             : String(localized: "导入书籍后，即可在画中画伴听")
 
         if vertical {

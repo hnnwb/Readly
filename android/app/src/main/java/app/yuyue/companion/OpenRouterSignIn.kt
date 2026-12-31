@@ -36,7 +36,7 @@ object OpenRouterSignIn {
                 .appendQueryParameter("code_challenge", challenge)
                 .appendQueryParameter("code_challenge_method", "S256")
                 .appendQueryParameter("state", state)
-                .appendQueryParameter("key_label", t("语阅 · 书伴"))
+                .appendQueryParameter("key_label", t("Readly · 书伴"))
                 .build()
             withContext(Dispatchers.Main) {
                 context.startActivity(Intent(Intent.ACTION_VIEW, auth).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -52,8 +52,8 @@ object OpenRouterSignIn {
                     val ok = target.startsWith("/callback") && query["state"] == state && !query["code"].isNullOrEmpty()
                     // A button back: Chrome opens an intent: link on a tap.
                     val back = "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${context.packageName};end"
-                    val page = (if (ok) t("已登录 OpenRouter，可以返回语阅。") else t("登录未成功，请返回语阅重试。")) +
-                        "<p><a href=\"$back\" style=\"display:inline-block;margin-top:20px;padding:12px 22px;border-radius:999px;background:#2B4C7E;color:#fff;text-decoration:none\">${t("回到语阅")}</a>"
+                    val page = (if (ok) t("已登录 OpenRouter，可以返回 Readly。") else t("登录未成功，请返回 Readly 重试。")) +
+                        "<p><a href=\"$back\" style=\"display:inline-block;margin-top:20px;padding:12px 22px;border-radius:999px;background:#2B4C7E;color:#fff;text-decoration:none\">${t("回到 Readly")}</a>"
                     val body = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><body style='font:16px sans-serif;padding:48px 24px;text-align:center'>$page"
                         .toByteArray()
                     socket.getOutputStream().apply {

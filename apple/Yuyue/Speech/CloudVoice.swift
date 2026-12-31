@@ -321,7 +321,7 @@ nonisolated final class CloudVoice: Voice, @unchecked Sendable {
             case .azure: String(localized: "在 Azure 门户创建「语音」资源，复制密钥和区域（如 eastasia），含免费额度。")
             case .elevenlabs: String(localized: "elevenlabs.io › 个人资料 › API Keys。额度按字数算。")
             case .deepgram: String(localized: "在 console.deepgram.com 新建 API 密钥，Aura-2 英文低延迟，注册含免费体验金。")
-            case .voicestudio: String(localized: "在电脑上启动 VoiceStudio（默认端口 3900），语阅会自动连接其中保存的克隆音色。")
+            case .voicestudio: String(localized: "在电脑上启动 VoiceStudio（默认端口 3900），Readly 会自动连接其中保存的克隆音色。")
             case .voicebox: String(localized: "在电脑上启动 Voicebox（默认端口 17493），直接复用其本地多引擎音色，完全离线。")
             case .mlxaudio:
                 #if os(macOS)

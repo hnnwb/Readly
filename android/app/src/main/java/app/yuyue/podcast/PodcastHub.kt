@@ -1550,7 +1550,7 @@ class PodcastHub(
         val cfg = CompanionConfig.current
         val answer = if (cfg != null && cfg.isReady) {
             val system = """
-                你是语阅（Yuyue）播客收听台的随身书伴。听众正在听《${issue.showTitle}》的单集《${issue.title}》，在 ${PodcastFormat.clock(atSec)} 处插话提问。
+                你是 Readly（Yuyue）播客收听台的随身书伴。听众正在听《${issue.showTitle}》的单集《${issue.title}》，在 ${PodcastFormat.clock(atSec)} 处插话提问。
                 请结合当前上下文简洁、自然、像温和的对谈搭档一样回答（控制在 2～4 句以内，适合口播朗读，不要列机械大纲，严禁剧透听众尚未读到的书籍后文）。
             """.trimIndent()
             val prompt = buildString {

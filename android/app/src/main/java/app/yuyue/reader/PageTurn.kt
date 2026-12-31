@@ -1636,7 +1636,7 @@ private fun CustomPageTurnSoundSheet(
                 minBuf * 2,
             )
         } catch (_: SecurityException) {
-            errorMsg = t("请在系统设置中允许语阅使用麦克风，或直接从文件导入音频")
+            errorMsg = t("请在系统设置中允许 Readly 使用麦克风，或直接从文件导入音频")
             return
         }
         if (rec.state != AudioRecord.STATE_INITIALIZED) {
@@ -1703,7 +1703,7 @@ private fun CustomPageTurnSoundSheet(
 
     val micPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) startRecording()
-        else errorMsg = t("请在系统设置中允许语阅使用麦克风，或直接从文件导入音频")
+        else errorMsg = t("请在系统设置中允许 Readly 使用麦克风，或直接从文件导入音频")
     }
 
     val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->

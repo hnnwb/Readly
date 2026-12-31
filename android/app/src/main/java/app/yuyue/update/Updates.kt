@@ -77,7 +77,7 @@ sealed interface UpdatePhase {
     data class Downloading(val done: Float) : UpdatePhase
     data class DownloadFailed(val why: String) : UpdatePhase
     data object Ready : UpdatePhase
-    /** Downloaded; the system doesn't let 语阅 install apps yet (设置 → 安装未知应用). */
+    /** Downloaded; the system doesn't let Readly install apps yet (设置 → 安装未知应用). */
     data object NeedPermission : UpdatePhase
 }
 
@@ -93,7 +93,7 @@ sealed interface UpdatePhase {
  * served from `dist/`) instead.
  */
 object Updates {
-    const val LATEST = "https://github.com/inokoru/yuyue/releases/latest/download/"
+    const val LATEST = "https://github.com/hnnwb/Readly/releases/latest/download/"
     const val MIRROR_LATEST = "https://cnb.cool/inokoru/yuyue/-/releases/latest/download/"
     const val BASE_KEY = "update.base"
     private const val AUTO_KEY = "update.auto"
@@ -221,7 +221,7 @@ object Updates {
             if (r.optBoolean("draft")) continue
             val assets = r.optJSONArray("assets") ?: continue
             if ((0 until assets.length()).any { assets.getJSONObject(it).optString("name") == "update.json" }) {
-                return "https://github.com/inokoru/yuyue/releases/download/${r.getString("tag_name")}/"
+                return "https://github.com/hnnwb/Readly/releases/download/${r.getString("tag_name")}/"
             }
         }
         return null
@@ -443,7 +443,7 @@ object Updates {
     }
 
     private fun apkCandidates(primaryUrl: String): List<String> {
-        val ghPrefix = "https://github.com/inokoru/yuyue/releases/download/"
+        val ghPrefix = "https://github.com/hnnwb/Readly/releases/download/"
         val cnbPrefix = "https://cnb.cool/inokoru/yuyue/-/releases/download/"
         val alt = when {
             primaryUrl.startsWith(cnbPrefix) -> ghPrefix + primaryUrl.removePrefix(cnbPrefix)
@@ -579,7 +579,7 @@ object Updates {
         val notification = Notification.Builder(context, INSTALL_CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher_monochrome)
             .setContentTitle(t("新版本已就绪"))
-            .setContentText(t("轻点以确认安装语阅更新"))
+            .setContentText(t("轻点以确认安装 Readly 更新"))
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_STATUS)

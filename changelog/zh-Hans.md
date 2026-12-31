@@ -1,16 +1,16 @@
 # 更新日志（简体中文）
 
-## [0.3.2](https://github.com/inokoru/yuyue/compare/v0.3.1...v0.3.2) - 2026-12-27
+## [0.3.2](https://github.com/hnnwb/Readly/compare/v0.3.1...v0.3.2) - 2026-12-27
 
 0.3.2 新增 OneDrive 与 KOReader 进度同步、桌面顶部胶囊书词、NeuTTS 离线九语语音、自定义快捷键与多引擎翻译扩展，并全面打磨了四端动效与桌面交互细节。
 
 ### 新功能
 
-- **OneDrive 与 KOReader 进度同步**：新增 OneDrive 应用目录云同步与 KOSync 协议进度同步，跨设备同步阅读进度（设置 → 同步）（[@198284163](https://github.com/198284163) [#197](https://github.com/inokoru/yuyue/pull/197) [#198](https://github.com/inokoru/yuyue/pull/198)）。
+- **OneDrive 与 KOReader 进度同步**：新增 OneDrive 应用目录云同步与 KOSync 协议进度同步，跨设备同步阅读进度（设置 → 同步）（[@198284163](https://github.com/198284163) [#197](https://github.com/hnnwb/Readly/pull/197) [#198](https://github.com/hnnwb/Readly/pull/198)）。
 - **桌面书词顶部胶囊**（macOS / Windows）：桌面书词新增顶部胶囊形态，支持贴顶与悬浮留白两种样式，悬停展开逐词字幕、进度刻度条与滚轮调速，全屏自动隐藏（设置 → 工具 → 桌面书词）。
 - **NeuTTS 离线九语语音**：新增本地离线 NeuTTS 引擎，断网可使用 9 种语言与 22 个音色，并支持上传短音频本地克隆音色（设置 → 朗读）。
-- **自定义快捷键与多引擎翻译**：桌面端支持自定义阅读与全局快捷键（设置 → 快捷键）（[@198284163](https://github.com/198284163) [#199](https://github.com/inokoru/yuyue/pull/199)）；翻译引擎新增火山、腾讯、DeepLX、有道、智谱与自定义 HTTP 接口（设置 → 工具 → 多引擎翻译）。
-- **章节摘要、插图灯箱与划词增强**：目录新增按章生成摘要与书架忽略书籍；支持点击插图全屏缩放查看、在已划线句子内直接查词，以及波浪线与颜色规则（[@198284163](https://github.com/198284163) [#194](https://github.com/inokoru/yuyue/pull/194)）。
+- **自定义快捷键与多引擎翻译**：桌面端支持自定义阅读与全局快捷键（设置 → 快捷键）（[@198284163](https://github.com/198284163) [#199](https://github.com/hnnwb/Readly/pull/199)）；翻译引擎新增火山、腾讯、DeepLX、有道、智谱与自定义 HTTP 接口（设置 → 工具 → 多引擎翻译）。
+- **章节摘要、插图灯箱与划词增强**：目录新增按章生成摘要与书架忽略书籍；支持点击插图全屏缩放查看、在已划线句子内直接查词，以及波浪线与颜色规则（[@198284163](https://github.com/198284163) [#194](https://github.com/hnnwb/Readly/pull/194)）。
 
 ### 体验优化
 
@@ -23,12 +23,12 @@
 ### 修复
 
 - **旧版系统单栏分页异常**（macOS / iOS）：修复旧版 WebKit 下单栏翻页错位与排版锚点漂移，同时加宽单栏边距并修正墨水屏朗读框显示。
-- **阅读器系统字体跟随异常**（Android）：修复选择「系统字体」时未正确使用本机系统无衬线字体的问题（[@cnthomass](https://github.com/cnthomass) [#191](https://github.com/inokoru/yuyue/pull/191)）。
+- **阅读器系统字体跟随异常**（Android）：修复选择「系统字体」时未正确使用本机系统无衬线字体的问题（[@cnthomass](https://github.com/cnthomass) [#191](https://github.com/hnnwb/Readly/pull/191)）。
 - **后台朗读恢复与浮条残留**（iOS / macOS）：修复 iOS 音频会话异常导致的朗读恢复失败，修复 PDF 顶栏残留与 macOS 朗读胶囊未自动隐藏的问题。
 - **在线朗读卡顿与重试提示**（Windows）：修复在线语音偶发停顿与重试横幅异常，提升 Edge 语音连续播放稳定性。
 - **字体扫描卡顿与细节问题**：修复 macOS 字体归类偶发卡顿与多端细碎界面显示问题。
 
-## [0.3.1](https://github.com/inokoru/yuyue/compare/v0.3.0...v0.3.1) - 2026-12-19
+## [0.3.1](https://github.com/hnnwb/Readly/compare/v0.3.0...v0.3.1) - 2026-12-19
 
 0.3.1 重点加速了全端翻页与大书库流畅度，新增行距/段距/字距与独立页边距微调、PDF 横向双页对开、外文难词样式自定义，并让 AI 书伴支持检索你的划线与想法。
 
@@ -56,7 +56,7 @@
 - **语音来源入口与更新日志范围**（macOS）：补回 macOS 语音来源配置入口，修复更新弹窗展示跨版本日志范围不准确的问题。
 - **常规模式页头页脚开关生效**：修复常规阅读下隐藏顶部状态栏不生效的问题，并将底栏、进度细线与章首时长选项从沉浸模式解耦。
 
-## [0.3.0](https://github.com/inokoru/yuyue/compare/v0.2.5...v0.3.0) - 2026-12-13
+## [0.3.0](https://github.com/hnnwb/Readly/compare/v0.2.5...v0.3.0) - 2026-12-13
 
 0.3.0 上线悬浮桌面书词、14 国语言本地离线语音识别与重做版开口跟读，并新增竖排阅读、自定义全局主题色与 Google Drive 云同步。
 
@@ -78,7 +78,7 @@
 
 - **多端交互与启动稳定性**：修复 Android 锁屏后翻页失灵、iOS 文件导入与 TXT 分享异常、macOS 偶发空白页或重复弹窗，以及 Windows 桌词透明度与样式问题。
 
-## [0.2.5](https://github.com/inokoru/yuyue/compare/v0.2.4...v0.2.5) - 2026-12-08
+## [0.2.5](https://github.com/hnnwb/Readly/compare/v0.2.4...v0.2.5) - 2026-12-08
 
 0.2.5 新增阅读纸张自定义背景图、全书校准页数、PDF 自动切白边与四端书架列表视图，并将云同步升级为事件驱动省流模式。
 
@@ -99,7 +99,7 @@
 
 - **导入、排版与渲染修复**：修复含冒号路径的 EPUB 资源、目录锚点指向 `<body>`、TXT 未闭合书名号与章节缓存自愈问题；修复 macOS 26+ 卡片圆角裁切与墨水屏预览自定义纸张浮卡重置。
 
-## [0.2.4](https://github.com/inokoru/yuyue/compare/v0.2.3...v0.2.4) - 2026-12-07
+## [0.2.4](https://github.com/hnnwb/Readly/compare/v0.2.3...v0.2.4) - 2026-12-07
 
 0.2.4 支持 EPUB 出版商内嵌字体与关键词配色规则，新增桌面悬浮阅读胶囊、独立书伴窗口、150% 响度增益与本地文件夹/ZIP 关联导入。
 
@@ -115,7 +115,7 @@
 - **书架素签与笔记批量管理**：macOS 与手机端书架阅读状态升级为素签样式；支持笔记多选、桌面框选多选与移动端批量加入合集。
 - **全端性能提速**：优化翻页、滚动与大书库加载速度。
 
-## [0.2.3](https://github.com/inokoru/yuyue/compare/v0.2.2...v0.2.3) - 2026-12-05
+## [0.2.3](https://github.com/hnnwb/Readly/compare/v0.2.2...v0.2.3) - 2026-12-05
 
 0.2.3 显著缩短开书白屏等待且开书不再打断后台音频，重点升级 Android 跨设备进度同步与脚注原位查看，并修复 Windows 缩放与划线崩溃问题。
 
@@ -135,7 +135,7 @@
 - **冷启动续读与翻页加固**（Android）：修复冷启动或后台回收后未能回到上次书籍的问题，加固分页 WebView 渲染与跨章跳转，并增强 WebDAV / Google Drive 同步稳定性。
 - **缩放截断与笔记崩溃修复**（Windows）：修复大字号缩放下划词浮卡按钮截断问题，修复打开笔记面板时波浪线/下划线/点线高亮引发的布局崩溃。
 
-## [0.2.2](https://github.com/inokoru/yuyue/compare/v0.2.1...v0.2.2) - 2026-12-04
+## [0.2.2](https://github.com/hnnwb/Readly/compare/v0.2.1...v0.2.2) - 2026-12-04
 
 0.2.2 原生支持 Markdown 阅读与移动端自定义阅读工具栏，升级 AI 书伴防剧透隔离与多书 `@` 提及，并补齐 Edge 粤语语音和 Fish Audio 新模型。
 
@@ -154,7 +154,7 @@
 
 - **Android 系统朗读与路径崩溃修复**：修复 Android 11+（含小米机型）调用系统默认 TTS 发音异常的问题；修复含中文路径的 EPUB 资源与 S3 地址崩溃，修复 Windows 下载字体时图标闪烁并补齐繁体提示。
 
-## [0.2.1](https://github.com/inokoru/yuyue/compare/v0.2.0...v0.2.1) - 2026-12-03
+## [0.2.1](https://github.com/hnnwb/Readly/compare/v0.2.0...v0.2.1) - 2026-12-03
 
 0.2.1 启用全新蓝鱼图标，新增 ZIP 书包批量导入、macOS 远程书库浏览器、全端左右页边距与完整 Markdown 笔记，并显著改进 EPUB 插图兼容与离线语音降噪。
 
@@ -174,7 +174,7 @@
 
 - **EPUB 插图、笔记换行与多端稳定修复**：修复部分 EPUB 插图不显示、首图跨页与路径编码异常；修复 Android 系统 TTS 音色缺失与词典卡片展开跳动；修复 Windows 多行笔记截断（自动修复历史换行并加入列表续写）及 WebView2 启动自动恢复。
 
-## [0.2.0](https://github.com/inokoru/yuyue/compare/v0.1.10...v0.2.0) - 2026-12-02
+## [0.2.0](https://github.com/hnnwb/Readly/compare/v0.1.10...v0.2.0) - 2026-12-02
 
 0.2.0 是一次大版本更新：上线纸书仿真翻页、逐句朗读与 6 种跟读高亮、繁體中文界面与简繁转换、S3 云同步、配色规则，并将 Android 安装包瘦身约 70%。
 
@@ -195,7 +195,7 @@
 
 - **Android 系统与第三方语音卡死**（Android）：修复使用系统语音或第三方 TTS 引擎时偶发卡住无声的问题。
 
-## [0.1.10](https://github.com/inokoru/yuyue/compare/v0.1.9...v0.1.10) - 2026-11-29
+## [0.1.10](https://github.com/hnnwb/Readly/compare/v0.1.9...v0.1.10) - 2026-11-29
 
 0.1.10 显著加快 Windows 章节跳转速度，并为全端导入词典的完整释义补齐滚动查看。
 
@@ -204,7 +204,7 @@
 - **目录与章节跳转提速**（Windows）：切换章节时不再重建目录或重复套用排版，打开新章更快落到正文。
 - **导入词典完整释义可滚动**：全端支持上下滚动查看导入词典的长释义内容。
 
-## [0.1.9](https://github.com/inokoru/yuyue/compare/v0.1.8...v0.1.9) - 2026-11-29
+## [0.1.9](https://github.com/hnnwb/Readly/compare/v0.1.8...v0.1.9) - 2026-11-29
 
 0.1.9 为移动端新增播放条手势收起小圆点，缩短全端朗读句间空白，并大幅补齐 Windows 跨章滚动、拖放导入与引用原文件能力。
 
@@ -223,7 +223,7 @@
 
 - **目录锚点跳转准确性**（Windows）：修复命名锚点、编码地址跳转偏差，以及跳到新章后仍停在旧章的问题。
 
-## [0.1.8](https://github.com/inokoru/yuyue/compare/v0.1.7...v0.1.8) - 2026-11-27
+## [0.1.8](https://github.com/hnnwb/Readly/compare/v0.1.7...v0.1.8) - 2026-11-27
 
 0.1.8 默认开启「启动时继续上次阅读」，重点加固移动端分页跨章稳定性，并优化 Android 离线语音断网引导体验。
 
@@ -238,7 +238,7 @@
 - **系统语音下载与分角色恢复**（Android）：修复点击下载系统语音无响应，以及分角色朗读出错时的音色归因与恢复。
 - **关于页签名与 Esc 关闭弹窗**（Windows）：修复关于页签名点击绘制与弹窗按 Esc 关闭等交互细节。
 
-## [0.1.7](https://github.com/inokoru/yuyue/compare/v0.1.6...v0.1.7) - 2026-11-27
+## [0.1.7](https://github.com/hnnwb/Readly/compare/v0.1.6...v0.1.7) - 2026-11-27
 
 0.1.7 同步发布 Windows 正式版并补齐自定义翻页音效，新增全端书架标签记忆与播客历史往期分批加载。
 
@@ -253,7 +253,7 @@
 - **Release 包 DEX 上限与系统语音热检测**（Android）：拆分翻页音效弹窗并加入 DEX 256 寄存器门禁防 R8 启动崩溃；切换系统默认 TTS 后返回页面自动刷新音色，修复切回首页重置回「书」标签。
 - **书架双击竞态与布局跳动**（Windows）：修复双击开书竞态与批量操作栏弹出导致的界面跳动。
 
-## [0.1.6](https://github.com/inokoru/yuyue/compare/v0.1.5...v0.1.6) - 2026-11-27
+## [0.1.6](https://github.com/hnnwb/Readly/compare/v0.1.5...v0.1.6) - 2026-11-27
 
 0.1.6 新增自定义翻页音效、移动端可拖拽底栏与 macOS 设置全局搜索，扩展 Kokoro 离线音色至 32 款并修复广播剧旁白错切问题。
 
@@ -272,7 +272,7 @@
 
 - **广播剧旁白被切回系统语音**：修复开启广播剧后旁白错切、设置与阅读页语言键不同步以及旧缓存片段未刷新的跨端问题。
 
-## [0.1.5](https://github.com/inokoru/yuyue/compare/v0.1.4...v0.1.5) - 2026-11-26
+## [0.1.5](https://github.com/hnnwb/Readly/compare/v0.1.4...v0.1.5) - 2026-11-26
 
 0.1.5 确立「绝不擅自换声」原则，补齐本机声音克隆模型下载入口，并增强网文 TXT 目录解析与 Android 点击翻页稳定性。
 
@@ -287,7 +287,7 @@
 - **本机声音克隆下载入口缺失**（Android / Apple）：补齐 ZipVoice 模型自动准备与手动下载进度条，解决切换离线旁白后录完音误报「合成失败」的问题。
 - **跨章切声与点击翻页稳定**：修复 Apple 端跨章语言标签与后台同步导致的静默切声，以及 Android 分页点击翻页与跨章衔接稳定性。
 
-## [0.1.4](https://github.com/inokoru/yuyue/compare/v0.1.3...v0.1.4) - 2026-11-26
+## [0.1.4](https://github.com/hnnwb/Readly/compare/v0.1.3...v0.1.4) - 2026-11-26
 
 0.1.4 重构阅读页「更多」菜单并带来护眼柔光、三态译文切换、三种翻页动效，以及移动端书脊书架与 6 款 Apple 液态玻璃图标。
 
@@ -302,7 +302,7 @@
 
 - **语音、字体与浮卡细节修复**：优化离线语音就绪球与选词浮卡定位，修复多项跨端朗读、字体、反馈与多语言问题。
 
-## [0.1.3](https://github.com/inokoru/yuyue/compare/v0.1.2...v0.1.3) - 2026-11-24
+## [0.1.3](https://github.com/hnnwb/Readly/compare/v0.1.2...v0.1.3) - 2026-11-24
 
 0.1.3 新增滚动阅读拉动切章与国内高速更新镜像（CNB），并对 macOS / iOS 进行多处主线程脱载性能优化。
 
@@ -319,7 +319,7 @@
 
 - **版本号与更新残留状态**：区分版次与显示版本号，升级完成后自动清理旧更新检查残留状态。
 
-## [0.1.2](https://github.com/inokoru/yuyue/compare/v0.1.1...v0.1.2) - 2026-11-24
+## [0.1.2](https://github.com/hnnwb/Readly/compare/v0.1.1...v0.1.2) - 2026-11-24
 
 0.1.2 是一次紧急稳定性修复版本，重点解决 0.1.1 在 Android 上开书闪退，以及 MOBI 导入失败与 EPUB 误报 DRM 问题。
 
@@ -330,7 +330,7 @@
 - **未加密 EPUB 误报 DRM**：修复仅残留加密标记或仅锁定内嵌字体的正常 EPUB 导入时被误判为有 DRM 的问题。
 - **多端朗读与系统兼容细节**：修复跨端朗读下载、Wi‑Fi 传书、自定义字体、应用内更新、macOS 14 / iOS 17 兼容及多语言细节问题。
 
-## [0.1.1](https://github.com/inokoru/yuyue/compare/v0.1.0...v0.1.1) - 2026-11-24
+## [0.1.1](https://github.com/hnnwb/Readly/compare/v0.1.0...v0.1.1) - 2026-11-24
 
 0.1.1 补齐 Intel Mac 与 macOS 14 / iOS 17 支持，新增免 Key 的 Microsoft Edge 神经朗读，并修复 EPUB 字体覆盖与 Android 离线语音崩溃。
 
@@ -347,7 +347,7 @@
 
 ## 0.1.0 - 2026-11-23
 
-语阅首个公开发布版本：本地优先的电子书、有声书与播客跨端读听工具（Mac、Android、iPhone 与 iPad；Windows 端开发中）。
+Readly 首个公开发布版本：本地优先的电子书、有声书与播客跨端读听工具（Mac、Android、iPhone 与 iPad；Windows 端开发中）。
 
 ### 新功能
 

@@ -49,14 +49,14 @@ struct PhoneSnapshot: View {
                 }
                 .buttonStyle(.plain)
             }
-            YYNote(String(localized: "快照为单个 .yuyue 文件，在各端设备上的语阅中打开即可恢复书库。"))
+            YYNote(String(localized: "快照为单个 .yuyue 文件，在各端设备上的 Readly 中打开即可恢复书库。"))
                 .padding(.bottom, YYUI.s(6))
             if !snapshots.saved.isEmpty {
                 PhoneSettingsHeading(String(localized: "历史快照"))
                 YYGroup {
                     ForEach(snapshots.saved) { s in savedRow(s) }
                 }
-                YYNote(String(localized: "快照存在“文件”App 的“语阅”文件夹里。"))
+                YYNote(String(localized: "快照存在“文件”App 的“Readly”文件夹里。"))
             }
         }
         .navigationTitle("数据")

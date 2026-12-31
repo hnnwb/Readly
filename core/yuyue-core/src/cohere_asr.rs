@@ -2686,7 +2686,7 @@ mod tests {
         // Real pattern emitted by transcribe.cpp v0.6.0 on Cohere 2.0 Nano:
         // `full_text` has every char + punctuation, while `get_word` drops `阅`, `测`, `标`, `符`, `戳`,
         // strips punctuation, and splits `2026` / `iPhone` / `Mac`.
-        let full = "来到语阅测试。2026年iPhone和Mac时间戳。";
+        let full = "来到 Readly 测试。2026年iPhone和Mac时间戳。";
         let anchors = vec![
             ("来".into(), 1.60, 1.84),
             ("到".into(), 1.84, 2.08),

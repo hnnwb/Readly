@@ -1104,7 +1104,7 @@ mod tests {
 
         // 1. Offline Mandarin synthesis + word timestamps
         let zh = engine
-            .synthesize("zh".into(), "你好，欢迎使用语阅离线语音。".into(), "zh-Hans".into(), 470)
+            .synthesize("zh".into(), "你好，欢迎使用 Readly 离线语音。".into(), "zh-Hans".into(), 470)
             .expect("zh synth");
         assert_eq!(zh.sample_rate, 24_000);
         assert!(zh.samples.len() > 24_000, "zh audio too short: {}", zh.samples.len());

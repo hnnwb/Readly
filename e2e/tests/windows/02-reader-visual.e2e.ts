@@ -18,7 +18,7 @@ test.describe(
 
     test('深色模式打开红楼梦并验证翻页、目录跳章与排版面板', async ({ agent, yuyueWin }) => {
       await yuyueWin.launch({ theme: 'dark', fixtures: ['hongloumeng.epub'] });
-      await agent.waitFor('语阅窗口已以深色模式打开《红楼梦》并显示正文内容', {
+      await agent.waitFor('Readly 窗口已以深色模式打开《红楼梦》并显示正文内容', {
         timeout: 25_000,
         vision: true,
       });
@@ -34,11 +34,11 @@ test.describe(
       });
 
       await agent.act(
-        '点击语阅窗口顶部标题栏最左侧的侧边栏开关图标（SidebarToggleBtn，位于窗口标题栏而不是阅读工具栏内）展开左侧「目录」面板，然后在目录列表中点击任意一个正文回目标题（如「第一回」或「第二回」）',
+        '点击 Readly 窗口顶部标题栏最左侧的侧边栏开关图标（SidebarToggleBtn，位于窗口标题栏而不是阅读工具栏内）展开左侧「目录」面板，然后在目录列表中点击任意一个正文回目标题（如「第一回」或「第二回」）',
       );
       await pause(1000);
       await agent.assert(
-        '语阅窗口内左侧目录面板正常显示《红楼梦》章节列表且右侧正文清晰可读，没有界面重叠或报错弹窗',
+        'Readly 窗口内左侧目录面板正常显示《红楼梦》章节列表且右侧正文清晰可读，没有界面重叠或报错弹窗',
         { vision: true },
       );
 
@@ -56,7 +56,7 @@ test.describe(
 
     test('打开 PDF 夹具校验页面渲染', async ({ agent, yuyueWin }) => {
       await yuyueWin.launch({ fixtures: ['sample.pdf'] });
-      await agent.waitFor('语阅窗口已打开 PDF 阅读视图并渲染出文档页面内容', {
+      await agent.waitFor('Readly 窗口已打开 PDF 阅读视图并渲染出文档页面内容', {
         timeout: 25_000,
         vision: true,
       });

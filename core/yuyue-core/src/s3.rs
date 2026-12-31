@@ -989,7 +989,7 @@ mod tests {
             access_key_id: "AKIAIOSFODNN7EXAMPLE".to_string(),
             secret_access_key: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY".to_string(),
             region: String::new(),
-            prefix: "语阅".to_string(),
+            prefix: "Readly".to_string(),
             addressing: S3Addressing::Auto,
             user_agent: String::new(),
         }
@@ -1173,7 +1173,7 @@ mod tests {
         );
 
         // Reject CR/LF, non-ASCII, and overly long values.
-        for bad in ["MyClient/1.0\r\nX-Evil: 1", "语阅/1.0", &"a".repeat(257)] {
+        for bad in ["MyClient/1.0\r\nX-Evil: 1", "Readly/1.0", &"a".repeat(257)] {
             let mut bad_cfg = base.clone();
             bad_cfg.user_agent = bad.into();
             assert!(s3_resolve_endpoint(bad_cfg.clone()).is_err());
@@ -1257,30 +1257,30 @@ mod tests {
         let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
 <ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
   <Name>yuyue-sync</Name>
-  <Prefix>语阅/</Prefix>
+  <Prefix>Readly/</Prefix>
   <IsTruncated>true</IsTruncated>
   <NextContinuationToken>1ueGcxLPRx1Tr/XYExHnhbYLgveDs2J/wm36Hy4vbOwM=</NextContinuationToken>
   <Contents>
-    <Key>语阅/</Key>
+    <Key>Readly/</Key>
     <LastModified>2026-12-01T00:00:00.000Z</LastModified>
     <ETag>"d41d8cd98f00b204e9800998ecf8427e"</ETag>
     <Size>0</Size>
   </Contents>
   <Contents>
-    <Key>语阅/dev1.yuyue-sync.json</Key>
+    <Key>Readly/dev1.yuyue-sync.json</Key>
     <LastModified>2026-12-01T01:02:03.000Z</LastModified>
     <ETag>&quot;abc123&quot;</ETag>
     <Size>456</Size>
   </Contents>
   <Contents>
-    <Key>语阅/sub/nested.txt</Key>
+    <Key>Readly/sub/nested.txt</Key>
     <LastModified>2026-12-01T01:02:03.000Z</LastModified>
     <ETag>"ignored"</ETag>
     <Size>10</Size>
   </Contents>
 </ListBucketResult>"#;
 
-        let page = s3_parse_list(xml.into(), "/语阅/".into()).unwrap();
+        let page = s3_parse_list(xml.into(), "/Readly/".into()).unwrap();
         assert_eq!(
             page.next_continuation_token.as_deref(),
             Some("1ueGcxLPRx1Tr/XYExHnhbYLgveDs2J/wm36Hy4vbOwM=")
@@ -1319,6 +1319,6 @@ mod tests {
     fn strip_prefix_ascii_ci_handles_multibyte_utf8() {
         assert_eq!(strip_prefix_ascii_ci("HTTPS://example.com", "https://"), Some("example.com"));
         assert_eq!(strip_prefix_ascii_ci("/書籍同步/bucket", "https://"), None);
-        assert_eq!(strip_prefix_ascii_ci("語閱同步", "http://"), None);
+        assert_eq!(strip_prefix_ascii_ci("Readly 同步", "http://"), None);
     }
 }

@@ -38,7 +38,7 @@ public sealed class AirFeedbackTests
         Assert.Equal(0, AirFeedbackClient.CodePointLength(null));
         Assert.Equal(0, AirFeedbackClient.CodePointLength(""));
         Assert.Equal(5, AirFeedbackClient.CodePointLength("hello"));
-        Assert.Equal(4, AirFeedbackClient.CodePointLength("语阅真棒"));
+        Assert.Equal(4, AirFeedbackClient.CodePointLength("Readly 真棒"));
 
         // Astral emoji (😀, 📖) occupy 2 UTF-16 code units each, but 1 Unicode scalar value each
         string mixed = "a语😀b📖";
@@ -258,7 +258,7 @@ public sealed class AirFeedbackTests
     [Fact]
     public void BuildMailtoUri_And_ClipboardFollowUp_EncodeAndClipSafely()
     {
-        string uri = AirFeedbackClient.BuildMailtoUri("语阅反馈", "  需要回复一下  ", "0.3.1 · Windows 11");
+        string uri = AirFeedbackClient.BuildMailtoUri("Readly 反馈", "  需要回复一下  ", "0.3.1 · Windows 11");
         Assert.StartsWith($"mailto:{AirFeedbackClient.SupportEmail}?", uri);
         Assert.Contains("subject=", uri);
         Assert.Contains("body=", uri);
@@ -296,9 +296,9 @@ public sealed class AirFeedbackTests
     [Fact]
     public void IsSilentSetupUrl_AcceptsOnlyHttpsSetupExe()
     {
-        Assert.True(UpdateAndFeedbackService.IsSilentSetupUrl("https://github.com/inokoru/yuyue/releases/download/v0.3.2/Yuyue-0.3.2-windows-x64-Setup.exe"));
+        Assert.True(UpdateAndFeedbackService.IsSilentSetupUrl("https://github.com/hnnwb/Readly/releases/download/v0.3.2/Yuyue-0.3.2-windows-x64-Setup.exe"));
         Assert.True(UpdateAndFeedbackService.IsSilentSetupUrl("https://cnb.cool/inokoru/yuyue/-/releases/download/v0.3.2/Yuyue-0.3.2-windows-arm64-Setup.exe?token=abc"));
-        Assert.False(UpdateAndFeedbackService.IsSilentSetupUrl("https://github.com/inokoru/yuyue/releases/download/v0.3.2/Yuyue-0.3.2-windows-x64.zip"));
+        Assert.False(UpdateAndFeedbackService.IsSilentSetupUrl("https://github.com/hnnwb/Readly/releases/download/v0.3.2/Yuyue-0.3.2-windows-x64.zip"));
         Assert.False(UpdateAndFeedbackService.IsSilentSetupUrl("http://example.com/Yuyue-0.3.2-windows-x64-Setup.exe"));
         Assert.False(UpdateAndFeedbackService.IsSilentSetupUrl(null));
         Assert.False(UpdateAndFeedbackService.IsSilentSetupUrl(""));

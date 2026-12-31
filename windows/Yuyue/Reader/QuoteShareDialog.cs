@@ -220,7 +220,7 @@ public static class QuoteShareDialog
 
             var brand = new TextBlock
             {
-                Text = "语阅",
+                Text = "Readly",
                 FontFamily = new FontFamily(YYFontFamily.Serif.WindowsFamily()),
                 FontSize = 11,
                 Foreground = ThemeHelper.Brush(ink2),
@@ -552,7 +552,7 @@ public static class QuoteShareDialog
     {
         var invalid = Path.GetInvalidFileNameChars();
         string cleaned = new string(raw.Where(c => !invalid.Contains(c)).ToArray()).Trim();
-        return string.IsNullOrWhiteSpace(cleaned) ? "语阅" : cleaned;
+        return string.IsNullOrWhiteSpace(cleaned) ? "Readly" : cleaned;
     }
 
     private static async Task<bool> TryShowNativeShareSheetAsync(

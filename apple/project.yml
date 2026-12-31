@@ -124,14 +124,14 @@ targets:
     info:
       path: Yuyue/Info.plist
       properties:
-        CFBundleDisplayName: 语阅
+        CFBundleDisplayName: Readly
         # Impactor 注册 App ID 时只留英文字母。中文名会被滤成空字符串，苹果报缺 appIdName。
         CFBundleName: Yuyue
         CFBundleDevelopmentRegion: zh-Hans
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.books
-        # 同步 · Google Drive: the iOS OAuth client of 语阅's Google Cloud project, once registered.
+        # 同步 · Google Drive: the iOS OAuth client of Readly's Google Cloud project, once registered.
         YYGoogleClientID: $(GOOGLE_CLIENT_ID)
         # 同步 · OneDrive: Microsoft Entra ID Application (client) ID, once registered.
         YYOneDriveClientID: $(ONEDRIVE_CLIENT_ID)
@@ -142,7 +142,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         # 检查更新 (Mac): the newest release's appcast and its EdDSA key; UpdateCenter checks, Sparkle's
         # installer runs as its own service from the sandbox.
-        SUFeedURL: https://github.com/inokoru/yuyue/releases/latest/download/appcast.xml
+        SUFeedURL: https://github.com/hnnwb/Readly/releases/latest/download/appcast.xml
         SUPublicEDKey: $(SPARKLE_PUBLIC_KEY)
         SUEnableAutomaticChecks: false
         SUEnableInstallerLauncherService: true
@@ -163,13 +163,13 @@ targets:
         # Opened files are read where they are (security-scoped) and copied into the library.
         LSSupportsOpeningDocumentsInPlace: true
         UISupportsDocumentBrowser: false
-        # 数据快照 are kept in Documents, which 文件 shows as 语阅.
+        # 数据快照 are kept in Documents, which 文件 shows as Readly.
         UIFileSharingEnabled: true
         # Wi‑Fi 传书: a computer's browser on the same Wi‑Fi sends books to the phone.
         # 远程书库 at home are plain http on a local address.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
-        NSLocalNetworkUsageDescription: 电脑浏览器给语阅传书、从你的 Mac 传有声书录音时，要经过你的 Wi‑Fi 连到这台设备。
+        NSLocalNetworkUsageDescription: 电脑浏览器给 Readly 传书、从你的 Mac 传有声书录音时，要经过你的 Wi‑Fi 连到这台设备。
         # 局域网传录音: a Mac with the recording, found on the same network.
         NSBonjourServices: [_yuyue-rec._tcp]
         # 克隆声音与播客语音插话: kept on this device; only sent to ElevenLabs when explicitly enabled.
@@ -205,13 +205,13 @@ targets:
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
             LSItemContentTypes: [public.zip-archive]
-          - CFBundleTypeName: 语阅快照
+          - CFBundleTypeName: Readly 快照
             CFBundleTypeRole: Editor
             LSHandlerRank: Owner
             LSItemContentTypes: [app.yuyue.snapshot]
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: app.yuyue.snapshot
-            UTTypeDescription: 语阅快照
+            UTTypeDescription: Readly 快照
             UTTypeConformsTo: [public.data, public.archive]
             UTTypeIcons:
               UTTypeIconText: YUYUE
@@ -286,7 +286,7 @@ targets:
     info:
       path: YuyueLiveActivity/Info.plist
       properties:
-        CFBundleDisplayName: 语阅灵动岛
+        CFBundleDisplayName: Readly 灵动岛
         CFBundleName: YuyueLiveActivity
         CFBundleDevelopmentRegion: zh-Hans
         CFBundleShortVersionString: $(MARKETING_VERSION)

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Structured tri-lingual release-notes toolchain for 语阅 Yuyue.
+// Structured tri-lingual release-notes toolchain for Readly Yuyue.
 //
 // Canonical sources (matching all 3 app UI languages):
 //   - changelog/zh-Hans.md  (简体中文)
@@ -190,7 +190,7 @@ function hasUnexpectedCjk(text) {
   const cleaned = text
     .replace(/`[^`]*`/g, '')
     .replace(/\]\([^)]*\)/g, ']')
-    .replace(/语阅|語閱/g, '');
+    .replace(/Readly|Readly/g, '');
   return /[\u3400-\u9FFF\uF900-\uFAFF]/.test(cleaned);
 }
 

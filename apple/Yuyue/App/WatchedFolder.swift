@@ -1,6 +1,6 @@
 import Foundation
 
-/// 监听一个文件夹: books put in it are taken in the next time 语阅 comes to the front. Each
+/// 监听一个文件夹: books put in it are taken in the next time Readly comes to the front. Each
 /// file is taken once — by name, size and date — so one deleted from the shelf stays deleted.
 @Observable
 final class WatchedFolder {

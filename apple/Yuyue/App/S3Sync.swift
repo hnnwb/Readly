@@ -217,7 +217,7 @@ enum S3Check {
                         e.code == .serverCertificateHasBadDate ? String(localized: "已过期")
                             : e.code == .serverCertificateNotYetValid ? String(localized: "尚未生效")
                             : String(localized: "自签名或未知机构"),
-                        .init(headline: String(localized: "语阅仅连接证书受信任的服务器。"),
+                        .init(headline: String(localized: "Readly 仅连接证书受信任的服务器。"),
                               before: String(localized: "自建 MinIO / RustFS 等服务请配置受信任的 HTTPS 证书，或在局域网使用 http:// 地址。")))
         } catch let e as URLError {
             let (title, note): (String, String) = switch e.code {

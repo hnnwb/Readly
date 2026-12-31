@@ -159,7 +159,7 @@ function startWebDavServer(storageDir, expectedAuth) {
   return new Promise((resolve) => {
     server.listen(0, '127.0.0.1', () => {
       const addr = server.address();
-      resolve({ server, baseUrl: `http://127.0.0.1:${addr.port}/dav/语阅/` });
+      resolve({ server, baseUrl: `http://127.0.0.1:${addr.port}/dav/Readly/` });
     });
   });
 }

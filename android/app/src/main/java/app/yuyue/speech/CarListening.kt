@@ -45,7 +45,7 @@ object CarListening {
     ).build()
 
     fun root(): MediaItem = MediaItem.Builder().setMediaId(ROOT).setMediaMetadata(
-        MediaMetadata.Builder().setTitle(t("语阅")).setIsBrowsable(true).setIsPlayable(false).setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_AUDIO_BOOKS).build(),
+        MediaMetadata.Builder().setTitle(t("Readly")).setIsBrowsable(true).setIsPlayable(false).setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_AUDIO_BOOKS).build(),
     ).build()
 
     /** A small cover: cars show them tiny and the bytes go over the link. */

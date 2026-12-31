@@ -366,7 +366,7 @@
     {
       "rule": "curved-quotes",
       "file": "apple/Yuyue/App/MacNoteExportSettings.swift",
-      "text": "notion.so/my-integrations › 新建，名字叫“语阅”"
+      "text": "notion.so/my-integrations › 新建，名字叫“Readly”"
     },
     {
       "rule": "curved-quotes",
@@ -421,12 +421,12 @@
     {
       "rule": "curved-quotes",
       "file": "apple/Yuyue/App/MacSyncSettings.swift",
-      "text": "在 iCloud 云盘里选一个文件夹（比如新建一个“语阅”），每台 Apple 设备选同一个即可自动同步。"
+      "text": "在 iCloud 云盘里选一个文件夹（比如新建一个“Readly”），每台 Apple 设备选同一个即可自动同步。"
     },
     {
       "rule": "curved-quotes",
       "file": "apple/Yuyue/App/MacSyncSettings.swift",
-      "text": "在 iCloud 云盘里选一个文件夹（比如新建一个“语阅”），每台设备选同一个"
+      "text": "在 iCloud 云盘里选一个文件夹（比如新建一个“Readly”），每台设备选同一个"
     },
     {
       "rule": "curved-quotes",
@@ -716,7 +716,7 @@
     {
       "rule": "curved-quotes",
       "file": "apple/Yuyue/Phone/PhoneWifi.swift",
-      "text": "放进这个文件夹的书，下次打开语阅时自动导入。可以是“文件”App 里的任何文件夹，iCloud 云盘、网盘的也行。"
+      "text": "放进这个文件夹的书，下次打开 Readly 时自动导入。可以是“文件”App 里的任何文件夹，iCloud 云盘、网盘的也行。"
     },
     {
       "rule": "curved-quotes",
@@ -881,7 +881,7 @@
     {
       "rule": "curved-quotes",
       "file": "core/yuyue-core/src/companion/research.rs",
-      "text": "你是语阅书伴（多书对照阅读模式）。\\n本次参与对照的书籍与各自授权范围：\\n{}\\n硬规则：\\n1. 每条结论必须按书分开标注对应命名空间的证据编号（如 [b1:e1]、[b2:e1]）。\\n2. 相同人名或术语跨书时绝不自动合并为同一实体。\\n3. 并列说明各书共识、分歧，以及某本书在所查范围内未展开的部分（如“该书在所查范围没有展开定义”）。\\n4. 严禁引用未选书籍或超出各书当前授权范围的后文。"
+      "text": "你是 Readly 书伴（多书对照阅读模式）。\\n本次参与对照的书籍与各自授权范围：\\n{}\\n硬规则：\\n1. 每条结论必须按书分开标注对应命名空间的证据编号（如 [b1:e1]、[b2:e1]）。\\n2. 相同人名或术语跨书时绝不自动合并为同一实体。\\n3. 并列说明各书共识、分歧，以及某本书在所查范围内未展开的部分（如“该书在所查范围没有展开定义”）。\\n4. 严禁引用未选书籍或超出各书当前授权范围的后文。"
     },
     {
       "rule": "exclamation",

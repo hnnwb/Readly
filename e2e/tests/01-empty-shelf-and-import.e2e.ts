@@ -15,7 +15,7 @@ describe(
   () => {
     test('检查空书架入口并导入 GBK 文本与 EPUB（去重）', async ({ app, agent }) => {
       await app.open();
-      await agent.assert('当前处于语阅书架主界面，可见导入入口且没有意外弹窗阻塞', {
+      await agent.assert('当前处于 Readly 书架主界面，可见导入入口且没有意外弹窗阻塞', {
         vision: true,
       });
 

@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 import YuyueCore
 
 /// 数据快照: making one, the ones made before, and bringing one back. The files live where the
-/// person can see them: on iPhone in 文件 › 语阅, on Mac in the app's 文稿 folder.
+/// person can see them: on iPhone in 文件 › Readly, on Mac in the app's 文稿 folder.
 @Observable
 final class Snapshots {
     nonisolated struct Saved: Identifiable, Sendable {
@@ -204,7 +204,7 @@ final class Snapshots {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyyMMdd-HHmmss"
-        return String(localized: "语阅快照-\(note.map { "\($0)-" } ?? "")\(f.string(from: date)).\(fileExtension)")
+        return String(localized: "Readly 快照-\(note.map { "\($0)-" } ?? "")\(f.string(from: date)).\(fileExtension)")
     }
 
     // MARK: Words for the pages
@@ -269,7 +269,7 @@ final class Snapshots {
 }
 
 extension UTType {
-    /// A 语阅 snapshot: `.yuyue`, a zip inside.
+    /// A Readly snapshot: `.yuyue`, a zip inside.
     static let yuyueSnapshot = UTType(exportedAs: "app.yuyue.snapshot", conformingTo: .data)
 }
 

@@ -1,6 +1,6 @@
 {
-  "name": "语阅 Yuyue",
-  "short_name": "语阅",
+  "name": "Readly Yuyue",
+  "short_name": "Readly",
   "description": "Free, open-source local app for reading and listening to the same book.",
   "start_url": "/",
   "display": "standalone",

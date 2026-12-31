@@ -46,7 +46,7 @@ public static class NoteExporter
     public static string BuildLibraryMarkdown(LibraryService library)
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"# 语阅笔记汇总\n\n> 导出时间：{DateTime.Now:yyyy-MM-dd HH:mm}\n");
+        sb.AppendLine($"# Readly 笔记汇总\n\n> 导出时间：{DateTime.Now:yyyy-MM-dd HH:mm}\n");
 
         int booksExported = 0;
         foreach (var book in library.GetKeptBooks())

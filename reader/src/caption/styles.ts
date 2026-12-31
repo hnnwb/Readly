@@ -408,7 +408,7 @@ function defaultLabelsFor(uiLang?: string): Required<CaptionLabelsPayload> {
       nextLine: '下句預告',
       reading: '朗讀',
       prevLine: '上一句',
-      brand: '語閱',
+      brand: 'Readly',
     };
   }
   return {
@@ -417,7 +417,7 @@ function defaultLabelsFor(uiLang?: string): Required<CaptionLabelsPayload> {
     nextLine: '下句预告',
     reading: '朗读',
     prevLine: '上一句',
-    brand: '语阅',
+    brand: 'Readly',
   };
 }
 

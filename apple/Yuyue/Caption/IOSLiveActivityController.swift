@@ -3,7 +3,7 @@ import ActivityKit
 import Foundation
 import YuyueCore
 
-/// Manages the iOS Dynamic Island & Lock Screen Live Activity (`ActivityKit`) for 语阅伴听.
+/// Manages the iOS Dynamic Island & Lock Screen Live Activity (`ActivityKit`) for Readly 伴听.
 /// Works alongside `IOSCaptionPiPController`: Live Activity provides native Dynamic Island +
 /// Lock Screen sentence tracking and 1-tap playback/speed controls, while Picture-in-Picture
 /// continues providing smooth token-by-token sweeping lyrics over other apps.
@@ -122,7 +122,7 @@ final class IOSLiveActivityController {
         engine: CaptionEngine,
         live: CaptionLiveLine
     ) -> YuyueCaptionActivityAttributes.ContentState {
-        let title = live.bookTitle.isEmpty ? String(localized: "语阅") : live.bookTitle
+        let title = live.bookTitle.isEmpty ? String(localized: "Readly") : live.bookTitle
         let subText: String = {
             guard engine.settings.rows >= 2 else { return "" }
             switch engine.settings.subMode {

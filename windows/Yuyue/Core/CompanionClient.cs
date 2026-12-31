@@ -1162,7 +1162,7 @@ public sealed class CompanionClient
             $"&code_challenge={Uri.EscapeDataString(challenge)}" +
             $"&code_challenge_method=S256" +
             $"&state={Uri.EscapeDataString(state)}" +
-            $"&key_label={Uri.EscapeDataString("语阅 · 书伴")}";
+            $"&key_label={Uri.EscapeDataString("Readly · 书伴")}";
 
         Process.Start(new ProcessStartInfo(authUrl) { UseShellExecute = true });
 
@@ -1192,7 +1192,7 @@ public sealed class CompanionClient
             query.TryGetValue("state", out var gotState);
             bool ok = !string.IsNullOrEmpty(gotCode) && gotState == state;
 
-            string pageMsg = ok ? "已完成 OpenRouter 登录，现在可以返回语阅。" : "登录未完成，请返回语阅重试。";
+            string pageMsg = ok ? "已完成 OpenRouter 登录，现在可以返回 Readly。" : "登录未完成，请返回 Readly 重试。";
             byte[] html = Encoding.UTF8.GetBytes(
                 $"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><body style='font:16px \"Microsoft YaHei UI\",sans-serif;padding:48px 24px;text-align:center'>{pageMsg}</body>");
             byte[] head = Encoding.UTF8.GetBytes(

@@ -266,7 +266,7 @@ struct ReadingExportSheet: View {
         let offset = Int32(TimeZone.current.secondsFromGMT() / 60)
         guard let made = try? library.core.readingExport(site: site, utcOffsetMinutes: offset) else { return }
         export = made
-        let name = site == .goodreads ? String(localized: "语阅-goodreads.csv") : String(localized: "语阅-storygraph.csv")
+        let name = site == .goodreads ? String(localized: "Readly-goodreads.csv") : String(localized: "Readly-storygraph.csv")
         let url = FileManager.default.temporaryDirectory.appending(path: name)
         file = (try? Data(made.csv.utf8).write(to: url)).map { url }
     }

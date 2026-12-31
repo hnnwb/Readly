@@ -3,11 +3,11 @@ import CryptoKit
 import Foundation
 
 /// 同步 · Google Drive: the devices' files in the app's own hidden folder on the user's Drive
-/// (`appDataFolder`), which only 语阅 can see. Signing in happens once, in the system's sheet;
+/// (`appDataFolder`), which only Readly can see. Signing in happens once, in the system's sheet;
 /// the refresh token is kept in the Keychain and nothing else about the account is stored but
 /// its address, to show.
 nonisolated enum GoogleAuth {
-    /// Set when 语阅 is registered with Google: an iOS client in its Cloud project, put in the
+    /// Set when Readly is registered with Google: an iOS client in its Cloud project, put in the
     /// build as `GOOGLE_CLIENT_ID`. Android signs in under the same project, so both see the
     /// same hidden folder. Until then 同步 · Google Drive says it isn't open yet.
     static let clientID: String? = {

@@ -148,7 +148,7 @@ class AppActivity : ComponentActivity() {
     /** 音量键与小米触控笔手势翻页: down turns on, up turns back. */
     override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
         // Xiaomi Focus Pen Pro gestures (#7875) reuse gamepad keycodes. They are
-        // pen gestures only while HyperOS's engine has registered 语阅, never from
+        // pen gestures only while HyperOS's engine has registered Readly, never from
         // a gamepad/joystick. Forward the first DOWN of a held gesture to the
         // reader's page-turn handler; an unbound gesture is a no-op there.
         val penForward = app.yuyue.reader.XiaomiPenKeys.forward(keyCode)
@@ -189,7 +189,7 @@ class AppActivity : ComponentActivity() {
     }
 
     // The pen engine sends gestures to the registered app instead of the system,
-    // so hold the registration only while 语阅 is in front (as Xiaomi's guide does).
+    // so hold the registration only while Readly is in front (as Xiaomi's guide does).
     override fun onResume() {
         super.onResume()
         xiaomiPen.register()
@@ -206,7 +206,7 @@ class AppActivity : ComponentActivity() {
         handle(intent)
     }
 
-    /** 用语阅打开: books opened or shared from other apps go into the library. */
+    /** 用 Readly 打开: books opened or shared from other apps go into the library. */
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     private fun handle(intent: Intent?) {
         intent ?: return
@@ -611,7 +611,7 @@ fun Root(library: Library) {
         }
     }
 
-    // Books put in the watched folder come in whenever 语阅 comes to the front; sync pulls on
+    // Books put in the watched folder come in whenever Readly comes to the front; sync pulls on
     // foreground, runs a low-frequency keep-up only while foregrounded, and pushes local edits on background.
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     var isForeground by remember { mutableStateOf(lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) }

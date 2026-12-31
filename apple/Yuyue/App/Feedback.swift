@@ -84,7 +84,7 @@ final class Feedback {
     /// Builds a `mailto:` URL that optionally carries the user's draft message and device info
     /// so people who want a reply can switch to email without retyping.
     nonisolated static func mailtoURL(
-        subject: String = String(localized: "语阅反馈（需要回复）"),
+        subject: String = String(localized: "Readly 反馈（需要回复）"),
         message: String,
         deviceSummary: String?
     ) -> URL {
@@ -131,10 +131,10 @@ final class Feedback {
         return "\(String(localized: "收件人："))\(supportEmail)\n\n\(trimmed)"
     }
 
-    /// 早期版本: the entries wear the theme colour. Set to false once 语阅 settles.
+    /// 早期版本: the entries wear the theme colour. Set to false once Readly settles.
     static let early = true
 
-    /// Set by 帮助 › 给语阅反馈… and the sidebar; the Mac shelf window shows the sheet.
+    /// Set by 帮助 › 给 Readly 反馈… and the sidebar; the Mac shelf window shows the sheet.
     var requested = false
 
     #if os(macOS)
@@ -462,7 +462,7 @@ final class Feedback {
     /// Compact one-line summary shown in the collapsed 附带设备信息 row.
     static var shortInfo: String {
         let short = shortVersion.isEmpty ? "?" : shortVersion
-        return String(localized: "语阅 \(short) · \(osVersion) · \(device)")
+        return String(localized: "Readly \(short) · \(osVersion) · \(device)")
     }
 
     nonisolated static func clip(_ text: String, _ max: Int) -> String {
@@ -1051,7 +1051,7 @@ struct FeedbackForm: View {
                     .foregroundStyle(YYColor.t2)
                     .padding(.top, YYUI.s(2))
                 VStack(alignment: .leading, spacing: YYUI.s(2)) {
-                    Text("语阅没有账号，这里提交后无法直接回复。")
+                    Text("Readly 没有账号，这里提交后无法直接回复。")
                         .font(YYUI.font(12, .medium))
                         .foregroundStyle(YYColor.t1)
                     HStack(spacing: 0) {
@@ -1609,13 +1609,13 @@ private struct ShotBarCloseButton: View {
     }
 }
 
-/// 帮助 › 给语阅反馈…, in every window: brings the shelf window forward and opens the form there.
+/// 帮助 › 给 Readly 反馈…, in every window: brings the shelf window forward and opens the form there.
 struct FeedbackCommands: Commands {
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
         CommandGroup(after: .help) {
-            Button("给语阅反馈…") {
+            Button("给 Readly 反馈…") {
                 openWindow(id: "library")
                 Feedback.shared.requested = true
             }

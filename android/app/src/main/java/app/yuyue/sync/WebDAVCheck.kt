@@ -415,7 +415,7 @@ data class WebDAVCheck(
                                 code = true,
                                 fix = Fix(
                                     headline = t("请清理部分网盘空间后重试。"),
-                                    before = t("语阅同步仅需占用少量空间（约数百 KB）。"),
+                                    before = t("Readly 同步仅需占用少量空间（约数百 KB）。"),
                                 ),
                             )
                             mkCode == 409 -> return stop(
@@ -509,7 +509,7 @@ data class WebDAVCheck(
                             code = true,
                             fix = Fix(
                                 headline = t("请清理部分网盘空间后重试。"),
-                                before = t("语阅同步仅需占用少量空间（约数百 KB）。"),
+                                before = t("Readly 同步仅需占用少量空间（约数百 KB）。"),
                             ),
                         )
                         405 -> stop(

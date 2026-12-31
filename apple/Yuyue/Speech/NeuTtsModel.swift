@@ -15,23 +15,23 @@ nonisolated enum NeuTtsModel {
     static let engine = "neutts-mini-1"
     static let folderName = "neutts-mini-1"
 
-    static let baseBundleURL = URL(string: "https://github.com/inokoru/yuyue/releases/download/models-1/neutts-mini-1-base.zip")!
+    static let baseBundleURL = URL(string: "https://github.com/hnnwb/Readly/releases/download/models-1/neutts-mini-1-base.zip")!
     static let baseBundleDigest = "sha256:a10d917bb28273dec430da2dbf6ba651587f6ef7d1a1f8b67e22781dd43911f7"
     static let baseBundleBytes: Int64 = 69_814_342
     static let totalMegabytes = 67
 
     static let encoderFileName = "neutts-voice-encoder-q8_0.gguf"
-    static let encoderURL = URL(string: "https://github.com/inokoru/yuyue/releases/download/models-1/neutts-voice-encoder-q8_0.gguf")!
+    static let encoderURL = URL(string: "https://github.com/hnnwb/Readly/releases/download/models-1/neutts-voice-encoder-q8_0.gguf")!
     static let encoderDigest = "sha256:716fae94ff76eabd4dca162e6b07f37f4c8b020478bf67ee84dc0b7f9a7a4f08"
     static let encoderBytes: Int64 = 49_207_712
     static let encoderMegabytes = 47
 
-    static let aneBundleURL = URL(string: "https://github.com/inokoru/yuyue/releases/download/models-1/neutts-mini-1-ane.zip")!
+    static let aneBundleURL = URL(string: "https://github.com/hnnwb/Readly/releases/download/models-1/neutts-mini-1-ane.zip")!
     static let aneBundleDigest = "sha256:b9a7cbdcdc063249a658da5bca8edae6035ba343707c78c081738e073ca57649"
     static let aneBundleBytes: Int64 = 111_235_255
     static let aneMegabytes = 106
 
-    static let jaBundleURL = URL(string: "https://github.com/inokoru/yuyue/releases/download/models-1/neutts-mini-1-ja.zip")!
+    static let jaBundleURL = URL(string: "https://github.com/hnnwb/Readly/releases/download/models-1/neutts-mini-1-ja.zip")!
     static let jaBundleDigest = "sha256:1a76d899cb1ca2f05ff5c418f5f06e0317a435df3db4bbf335596448ead92564"
     static let jaBundleBytes: Int64 = 23_643_018
     static let jaMegabytes = 23
@@ -797,7 +797,7 @@ nonisolated struct NeuTtsClonedVoice: Voice {
     }
 }
 
-/// 语阅离线语音页顶部的 NeuTTS Mini 1 准备横幅（与 `KokoroPrepBanner` 同样式）。
+/// Readly 离线语音页顶部的 NeuTTS Mini 1 准备横幅（与 `KokoroPrepBanner` 同样式）。
 struct NeuTtsPrepBanner: View {
     let language: String
     var alwaysShowIdle = true

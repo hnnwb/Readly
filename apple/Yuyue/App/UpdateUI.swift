@@ -38,8 +38,8 @@ struct UpdateFloatingCapsule: View {
 
     private var titleText: String {
         staged
-            ? String(localized: "语阅 \(offer.display) 已备好")
-            : String(localized: "语阅 \(offer.display) 已发布")
+            ? String(localized: "Readly \(offer.display) 已备好")
+            : String(localized: "Readly \(offer.display) 已发布")
     }
 
     private var subtitleText: String? {
@@ -269,9 +269,9 @@ struct UpdateNotesCard: View {
                 .padding(.top, YYUI.s(12))
             HStack {
                 if let edition = offer.edition {
-                    Text("语阅 · 第 \(edition) 版 · v\(offer.display)")
+                    Text("Readly · 第 \(edition) 版 · v\(offer.display)")
                 } else {
-                    Text("语阅 · v\(offer.display)")
+                    Text("Readly · v\(offer.display)")
                 }
                 Spacer()
                 Text(UpdateRules.monthDay(offer.publishedAt) ?? "")
@@ -470,7 +470,7 @@ struct PhoneUpdate: View {
 
     private func status(checking: Bool) -> some View {
         VStack(spacing: 0) {
-            hero(kicker: nil, kickerWarn: false, version: nil, meta: center.currentLabel, name: String(localized: "语阅"))
+            hero(kicker: nil, kickerWarn: false, version: nil, meta: center.currentLabel, name: String(localized: "Readly"))
             if checking {
                 Text("正在检查更新…")
                     .font(YYUI.font(12.5)).foregroundStyle(YYColor.t2).padding(.top, YYUI.s(8))
@@ -490,7 +490,7 @@ struct PhoneUpdate: View {
 
     private var failedCheck: some View {
         VStack(spacing: 0) {
-            hero(kicker: nil, kickerWarn: false, version: nil, meta: center.currentLabel, name: String(localized: "语阅"))
+            hero(kicker: nil, kickerWarn: false, version: nil, meta: center.currentLabel, name: String(localized: "Readly"))
             Text("无法检查更新，请检查网络连接后重试。")
                 .font(YYUI.font(13, .semibold)).foregroundStyle(YYColor.danger)
                 .multilineTextAlignment(.center).padding(.top, YYUI.s(8))

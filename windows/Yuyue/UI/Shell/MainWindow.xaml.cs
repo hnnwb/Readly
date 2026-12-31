@@ -341,7 +341,7 @@ public sealed partial class MainWindow : Window, IDebugScreenshotCapable
         IsPrimaryShell = isPrimaryShell;
         InitializeComponent();
 
-        Title = L10n.T("语阅");
+        Title = L10n.T("Readly");
         // IMPORTANT: Use ONLY Window.ExtendsContentIntoTitleBar + Window.SetTitleBar(TabDragRegion).
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TabDragRegion);
@@ -1511,15 +1511,15 @@ public sealed partial class MainWindow : Window, IDebugScreenshotCapable
     {
         if (_activeTab is null || _activeTab.IsPinned)
         {
-            Title = L10n.T("语阅");
+            Title = L10n.T("Readly");
         }
         else if (_activeTab.TabKind == "settings")
         {
-            Title = L10n.T("设置 · 语阅");
+            Title = L10n.T("设置 · Readly");
         }
         else
         {
-            Title = $"{_activeTab.TabTitle} · {L10n.T("语阅")}";
+            Title = $"{_activeTab.TabTitle} · {L10n.T("Readly")}";
         }
         FullScreenTitleText.Text = Title;
     }
@@ -1940,7 +1940,7 @@ public sealed partial class MainWindow : Window, IDebugScreenshotCapable
             : L10n.T("放进「书架」· 书名、作者和封面从文件里读出来，之后都能改");
         string dragCaption = col is not null
             ? L10n.T($"放进「{col}」")
-            : L10n.T("导入到语阅书库");
+            : L10n.T("导入到 Readly 书库");
         return (headline, subtitle, dragCaption);
     }
 

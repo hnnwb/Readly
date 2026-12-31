@@ -279,7 +279,7 @@ private struct IslandBookCoverThumb: View {
                 let ink = Color(red: tone.inkRGB.0, green: tone.inkRGB.1, blue: tone.inkRGB.2)
                 ZStack {
                     bg
-                    Text(String((title.isEmpty ? String(localized: "语阅") : title).prefix(2)))
+                    Text(String((title.isEmpty ? String(localized: "Readly") : title).prefix(2)))
                         .font(YYFontFamily.serif.font(size: width < 22 ? 6.5 : 9, weight: .medium))
                         .foregroundStyle(ink.opacity(0.92))
                         .lineLimit(1)
@@ -727,7 +727,7 @@ struct MacCaptionIslandOverlayView: View {
                         Circle()
                             .fill(p.mutedInk.opacity(0.6))
                             .frame(width: 6, height: 6)
-                        Text(String(localized: "语阅伴听"))
+                        Text(String(localized: "Readly 伴听"))
                             .font(.yy(size: 11, weight: .medium))
                             .foregroundStyle(p.primaryInk.opacity(0.88))
                             .lineLimit(1)
@@ -744,7 +744,7 @@ struct MacCaptionIslandOverlayView: View {
                             darkSurface: p.darkSurface
                         )
                         if !(geo.hasHardwareNotch && isNotchShape) && !showChin {
-                            Text(live.bookTitle.isEmpty ? String(localized: "语阅") : live.bookTitle)
+                            Text(live.bookTitle.isEmpty ? String(localized: "Readly") : live.bookTitle)
                                 .font(.yy(size: 11, weight: .medium))
                                 .foregroundStyle(p.primaryInk.opacity(0.9))
                                 .lineLimit(1)
@@ -982,7 +982,7 @@ struct MacCaptionIslandOverlayView: View {
                 )
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(headerTitle.isEmpty ? String(localized: "语阅伴听") : headerTitle)
+                    Text(headerTitle.isEmpty ? String(localized: "Readly 伴听") : headerTitle)
                         .font(.yy(size: 12.5, weight: .semibold))
                         .foregroundStyle(p.primaryInk)
                         .lineLimit(1)

@@ -1,4 +1,4 @@
-﻿; Yuyue (语阅) Windows Setup Script — Inno Setup 6 (UTF-8 with BOM)
+﻿; Yuyue (Readly) Windows Setup Script — Inno Setup 6 (UTF-8 with BOM)
 ; Build via: .\windows\package-release.ps1 -Version 0.1.0 -BuildNumber 1 -BuildInstaller
 
 #ifndef MyAppVersion
@@ -27,8 +27,8 @@ VersionInfoProductName=Yuyue
 VersionInfoDescription=Yuyue Setup
 VersionInfoCompany=Yuyue
 AppPublisher=Yuyue
-AppPublisherURL=https://github.com/inokoru/yuyue
-AppSupportURL=https://github.com/inokoru/yuyue/issues
+AppPublisherURL=https://github.com/hnnwb/Readly
+AppSupportURL=https://github.com/hnnwb/Readly/issues
 DefaultDirName={autopf}\Yuyue
 DefaultGroupName={cm:AppName}
 UninstallDisplayName={cm:AppName}
@@ -83,9 +83,9 @@ english.FileTypeSnapshot=Yuyue Library Snapshot
 english.WebView2MissingPrompt=The system reading component (Microsoft Edge WebView2) was not detected (preinstalled on Windows 11; some Windows 10 systems require a one-time install).%nOpen the official Microsoft download page now?
 
 ; Simplified Chinese
-chinesesimplified.AppName=语阅
-chinesesimplified.UninstallApp=卸载语阅
-chinesesimplified.LaunchApp=启动语阅
+chinesesimplified.AppName=Readly
+chinesesimplified.UninstallApp=卸载Readly
+chinesesimplified.LaunchApp=启动Readly
 chinesesimplified.GroupShortcuts=快捷方式：
 chinesesimplified.TaskDesktopIcon=创建桌面快捷方式
 chinesesimplified.GroupFileAssoc=文件关联：
@@ -93,20 +93,20 @@ chinesesimplified.TaskAssocEpub=关联 .epub 电子书文件
 chinesesimplified.TaskAssocMobi=关联 .mobi / .azw3 电子书文件
 chinesesimplified.TaskAssocPdf=在「打开方式」中添加 .pdf 支持
 chinesesimplified.TaskAssocM4b=关联 .m4b 有声书文件
-chinesesimplified.FileTypeBook=语阅电子书
+chinesesimplified.FileTypeBook=Readly电子书
 chinesesimplified.FileTypeEpub=EPUB 电子书
 chinesesimplified.FileTypeMobi=Kindle 电子书
 chinesesimplified.FileTypePdf=PDF 文档
 chinesesimplified.FileTypeM4b=M4B 有声书
 chinesesimplified.FileTypeTxt=TXT 文本书
 chinesesimplified.FileTypeMd=Markdown 文档
-chinesesimplified.FileTypeSnapshot=语阅书库快照
+chinesesimplified.FileTypeSnapshot=Readly书库快照
 chinesesimplified.WebView2MissingPrompt=未检测到系统阅读组件（Microsoft Edge WebView2，Windows 11 默认已自带，部分 Windows 10 需安装一次）。%n是否立即打开微软官方页面下载安装？
 
 ; Traditional Chinese
-chinesetraditional.AppName=語閱
-chinesetraditional.UninstallApp=解除安裝語閱
-chinesetraditional.LaunchApp=啟動語閱
+chinesetraditional.AppName=Readly
+chinesetraditional.UninstallApp=解除安裝Readly
+chinesetraditional.LaunchApp=啟動Readly
 chinesetraditional.GroupShortcuts=捷徑：
 chinesetraditional.TaskDesktopIcon=建立桌面捷徑
 chinesetraditional.GroupFileAssoc=檔案關聯：
@@ -114,14 +114,14 @@ chinesetraditional.TaskAssocEpub=關聯 .epub 電子書檔案
 chinesetraditional.TaskAssocMobi=關聯 .mobi / .azw3 電子書檔案
 chinesetraditional.TaskAssocPdf=在「開啟檔案」中加入 .pdf 支援
 chinesetraditional.TaskAssocM4b=關聯 .m4b 有聲書檔案
-chinesetraditional.FileTypeBook=語閱電子書
+chinesetraditional.FileTypeBook=Readly電子書
 chinesetraditional.FileTypeEpub=EPUB 電子書
 chinesetraditional.FileTypeMobi=Kindle 電子書
 chinesetraditional.FileTypePdf=PDF 文件
 chinesetraditional.FileTypeM4b=M4B 有聲書
 chinesetraditional.FileTypeTxt=TXT 純文字書
 chinesetraditional.FileTypeMd=Markdown 文件
-chinesetraditional.FileTypeSnapshot=語閱書庫快照
+chinesetraditional.FileTypeSnapshot=Readly書庫快照
 chinesetraditional.WebView2MissingPrompt=未偵測到系統閱讀元件（Microsoft Edge WebView2，Windows 11 預設已內建，部分 Windows 10 需安裝一次）。%n是否立即開啟微軟官方頁面下載安裝？
 
 [Tasks]

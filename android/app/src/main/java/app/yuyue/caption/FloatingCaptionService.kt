@@ -1996,7 +1996,7 @@ class FloatingCaptionService : Service() {
         }
         val activeLine = CaptionManager.displayLine()
         val (coverPath, _) = CaptionManager.resolvedBookVisual(activeLine)
-        val title = activeLine.bookTitle.ifBlank { t("语阅") }
+        val title = activeLine.bookTitle.ifBlank { t("Readly") }
         val (surfaceCol, titleInkCol, frameCol) = CaptionManager.clothToneColors(title)
         val pal = resolveBackdrop(active = controlsVisible || coverFlipped)
         val ruleInk = pal.accent
@@ -2633,7 +2633,7 @@ class FloatingCaptionService : Service() {
             if (isIdle) {
                 earRow.addView(
                     TextView(this).apply {
-                        text = t("语阅伴听")
+                        text = t("Readly 伴听")
                         textSize = 11f
                         typeface = Typeface.DEFAULT_BOLD
                         setTextColor(pal.ink)
@@ -2985,7 +2985,7 @@ class FloatingCaptionService : Service() {
         if (!CaptionManager.isSessionActive) return
         val live = CaptionManager.displayLine()
         val (coverPath, _) = CaptionManager.resolvedBookVisual(live)
-        val title = live.bookTitle.ifBlank { t("语阅") }
+        val title = live.bookTitle.ifBlank { t("Readly") }
         val (surfaceCol, titleInkCol, _) = CaptionManager.clothToneColors(title)
 
         coverFallbackBg?.setColor(surfaceCol)
@@ -3023,7 +3023,7 @@ class FloatingCaptionService : Service() {
         }
 
         val headerStr = listOf(live.bookTitle, live.chapterTitle).filter { it.isNotBlank() }.joinToString(" · ")
-        islandHeaderTitleView?.text = headerStr.ifBlank { t("语阅伴听") }
+        islandHeaderTitleView?.text = headerStr.ifBlank { t("Readly 伴听") }
         islandMetaView?.text = buildIslandMetaLine(live)
         islandSubView?.text = resolvedIslandSubLine(live)
         updateIslandLyricSweep(CaptionManager.progress)

@@ -391,7 +391,7 @@ fun NotesScreen(
                             app.yuyue.shelf.TopButton(Icons.upload, t("导出")) { menu = true }
                             NoteExportMenu(
                                 library, menu, { menu = false },
-                                { NotedBook.markdown(shown, if (kind == "thoughts") t("语阅 · 想法") else t("语阅笔记")) }, t("语阅笔记.md"), { shown },
+                                { NotedBook.markdown(shown, if (kind == "thoughts") t("Readly · 想法") else t("Readly 笔记")) }, t("Readly 笔记.md"), { shown },
                             )
                         }
                         if (!byBook) app.yuyue.shelf.TopButton(Icons.checkCircle, t("选择")) { selecting = true }
@@ -654,7 +654,7 @@ private fun SelectionBar(
             }
             BarButton(t("导出"), Icons.docText, picked.isNotEmpty()) {
                 val books = picked.groupBy({ it.first.id }) { it.second }.map { (id, ms) -> shown.first { it.id == id }.copy(marks = ms) }
-                NoteExport.shareMarkdown(context, NotedBook.markdown(books, t("语阅笔记")), t("语阅笔记.md"))
+                NoteExport.shareMarkdown(context, NotedBook.markdown(books, t("Readly 笔记")), t("Readly 笔记.md"))
             }
             BarButton(t("删除"), Icons.delete, picked.isNotEmpty(), danger = true) {
                 confirmDelete = true

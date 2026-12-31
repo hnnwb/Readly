@@ -416,7 +416,7 @@ public sealed class DesktopCaptionService
     public static CaptionLiveLine EmptyStandbyLine() => new(
         Source: CaptionSourceKind.Book,
         BookId: null,
-        BookTitle: L10n.T("语阅"),
+        BookTitle: L10n.T("Readly"),
         ChapterTitle: L10n.T("桌面书词"),
         Text: L10n.T("暂未朗读"),
         NextText: L10n.T("选一本书，直接开始后台伴听"),
@@ -1368,7 +1368,7 @@ public sealed class DesktopCaptionService
                 Translation: L10n.T("只有用心才能看得清。"),
                 Speaker: "Speaker", SpeakerSide: "left", TimeLabel: "02:04", SeqLabel: "02 / 03", LineIndex: 1)
             : new CaptionLiveLine(
-                CaptionSourceKind.Book, null, L10n.T("语阅样张"), L10n.T("朗读预览"),
+                CaptionSourceKind.Book, null, L10n.T("Readly 样张"), L10n.T("朗读预览"),
                 L10n.T("字句随声轻盈流淌，在案头留下一段安静的陪伴。"),
                 PrevText: L10n.T("翻开书页，让声音带着思绪缓缓前行。"),
                 NextText: L10n.T("切换任意窗口工作时，当前朗读句都会清晰浮现。"),
@@ -1459,7 +1459,7 @@ public sealed class DesktopCaptionService
                 ["nextLine"] = L10n.T("下句预告"),
                 ["reading"] = L10n.T("朗读"),
                 ["prevLine"] = L10n.T("上一句"),
-                ["brand"] = L10n.T("语阅"),
+                ["brand"] = L10n.T("Readly"),
             },
             ["config"] = new JsonObject
             {

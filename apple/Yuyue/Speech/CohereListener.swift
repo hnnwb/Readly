@@ -129,8 +129,8 @@ nonisolated enum AsrModelTier: String, CaseIterable, Sendable {
 
     var officialURL: URL {
         switch self {
-        case .nano: URL(string: "https://github.com/inokoru/yuyue/releases/download/models-1/cohere-transcribe-2.0-nano-Q4_K_M.gguf")!
-        case .full: URL(string: "https://github.com/inokoru/yuyue/releases/download/models-1/cohere-transcribe-2.0-Q4_K_M.gguf")!
+        case .nano: URL(string: "https://github.com/hnnwb/Readly/releases/download/models-1/cohere-transcribe-2.0-nano-Q4_K_M.gguf")!
+        case .full: URL(string: "https://github.com/hnnwb/Readly/releases/download/models-1/cohere-transcribe-2.0-Q4_K_M.gguf")!
         }
     }
 
@@ -179,14 +179,14 @@ nonisolated enum CohereListener {
 
     // Optional Silero neural VAD (1.2 MB, MIT) for filtering BGM / intros cleanly.
     static let vadFile = "silero-vad-v6.2-F32.gguf"
-    static let vadURL = URL(string: "https://github.com/inokoru/yuyue/releases/download/models-1/silero-vad-v6.2-F32.gguf")!
+    static let vadURL = URL(string: "https://github.com/hnnwb/Readly/releases/download/models-1/silero-vad-v6.2-F32.gguf")!
     static let vadHfURL = URL(string: "https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/resolve/main/silero-vad-v6.2-F32.gguf")!
     static let vadDigest = "sha256:0d871a800c420fdd5d1b17a3aea4296d1c39608f0ff4a9295eb76457eb1c88e6"
     static let vadBytes: Int64 = 1_241_056
 
     // Optional NVIDIA Sortformer 4-speaker diarizer (133 MB, NVIDIA Open Model License).
     static let diarizeFile = "diar_streaming_sortformer_4spk-v2.1-Q8_0.gguf"
-    static let diarizeURL = URL(string: "https://github.com/inokoru/yuyue/releases/download/models-1/diar_streaming_sortformer_4spk-v2.1-Q8_0.gguf")!
+    static let diarizeURL = URL(string: "https://github.com/hnnwb/Readly/releases/download/models-1/diar_streaming_sortformer_4spk-v2.1-Q8_0.gguf")!
     static let diarizeHfURL = URL(string: "https://huggingface.co/handy-computer/diar_streaming_sortformer_4spk-v2.1-gguf/resolve/main/diar_streaming_sortformer_4spk-v2.1-Q8_0.gguf")!
     static let diarizeDigest = "sha256:a5dacdc650790266c7a362e54e6bf51952015487edaa606c4e11632bc32442a9"
     static let diarizeBytes: Int64 = 139_310_336

@@ -832,7 +832,7 @@ fun MediaCompanionSheet(
         input = ""
         turns += MediaCompanionTurn(turnId, q, "", streaming = true)
         val ctx = transcriptWindowProvider().trim()
-        val system = "你是语阅的随听伴读助手。请基于当前有声书/播客的逐字稿上下文，简洁、准确、温和地使用${Companion.replyLanguage}回答读者问题。"
+        val system = "你是 Readly 的随听伴读助手。请基于当前有声书/播客的逐字稿上下文，简洁、准确、温和地使用${Companion.replyLanguage}回答读者问题。"
         val prompt = buildString {
             append("【当前收听内容】").append(title).append('\n')
             if (ctx.isNotEmpty()) append("【附近文稿】\n").append(ctx.take(2400)).append("\n\n")

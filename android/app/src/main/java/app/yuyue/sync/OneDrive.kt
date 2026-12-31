@@ -137,9 +137,9 @@ object OneDriveAuth {
                     if (query["error"] == "access_denied") userCanceled = true
                     if (ok) code = query["code"]
                     val body = if (ok) {
-                        "<!doctype html><meta charset=utf-8><body style='font:16px sans-serif;padding:48px 24px;text-align:center'>已完成 OneDrive 授权，现在可以返回语阅。</body>"
+                        "<!doctype html><meta charset=utf-8><body style='font:16px sans-serif;padding:48px 24px;text-align:center'>已完成 OneDrive 授权，现在可以返回 Readly。</body>"
                     } else {
-                        "<!doctype html><meta charset=utf-8><body style='font:16px sans-serif;padding:48px 24px;text-align:center'>授权未完成，请返回语阅重试。</body>"
+                        "<!doctype html><meta charset=utf-8><body style='font:16px sans-serif;padding:48px 24px;text-align:center'>授权未完成，请返回 Readly 重试。</body>"
                     }
                     val bodyBytes = body.toByteArray(Charsets.UTF_8)
                     val head = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${bodyBytes.size}\r\nConnection: close\r\n\r\n"

@@ -973,7 +973,7 @@ internal static class WindowsFontPicker
             }
             if (id.StartsWith("file:", StringComparison.OrdinalIgnoreCase)) return $"{kind} · {L10n.T("手动导入")}";
             if (id.StartsWith("local:", StringComparison.OrdinalIgnoreCase)) return $"{kind} · {L10n.T("这台电脑上的")}";
-            return $"{kind} · {L10n.T("语阅自带")}";
+            return $"{kind} · {L10n.T("Readly 自带")}";
         }
 
         void ApplyPickedAndClose()

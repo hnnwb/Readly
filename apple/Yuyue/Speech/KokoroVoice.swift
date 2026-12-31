@@ -9,7 +9,7 @@ import YuyueCore
 
 /// 跨端轻量离线神经旁白模型（`Kokoro-82M-v1.1-zh Int8`，Apache-2.0）。
 ///
-/// 与操作系统自带合成音彻底分离，作为「语阅离线语音」独立推荐来源提供：
+/// 与操作系统自带合成音彻底分离，作为「Readly 离线语音」独立推荐来源提供：
 /// - 峰值内存仅约 350 MB，支持 Mac、Windows、Android 与 4 GB 以上 iPhone / iPad；
 /// - 优先从魔搭 ModelScope / GitHub Releases 拉取合并压缩包 `kokoro-v1_1-1.zip`，若尚未同步或超时，
 ///   自动无感回退至 `hf-mirror.com` / `huggingface.co`（`csukuangfj/kokoro-int8-multi-lang-v1_1`）逐文件断点续传，
@@ -17,7 +17,7 @@ import YuyueCore
 nonisolated enum KokoroModel {
     static let engine = "kokoro-v1_1-1"
     static let folderName = "kokoro-v1_1-1"
-    static let bundleURL = URL(string: "https://github.com/inokoru/yuyue/releases/download/models-1/kokoro-v1_1-1.zip")!
+    static let bundleURL = URL(string: "https://github.com/hnnwb/Readly/releases/download/models-1/kokoro-v1_1-1.zip")!
     static let bundleDigest = "0fb9a0af735001f293549bfcf096c0a2e834472b419ecdbbd1d83531c3b791a3"
     static let bundleBytes: Int64 = 131_005_940
     static let totalMegabytes = 125

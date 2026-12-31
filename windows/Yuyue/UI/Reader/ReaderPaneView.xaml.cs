@@ -587,7 +587,7 @@ public sealed partial class ReaderPaneView : UserControl, IDisposable
             if (ex is WebView2InitException { IsMissingRuntime: true })
             {
                 ShowReaderAlert(
-                    UserErrorFormatter.Format(ex, "未检测到系统阅读组件（Microsoft Edge WebView2），请先安装后重启语阅"),
+                    UserErrorFormatter.Format(ex, "未检测到系统阅读组件（Microsoft Edge WebView2），请先安装后重启 Readly"),
                     L10n.Tr("下载安装", "Install"),
                     () =>
                     {
@@ -605,7 +605,7 @@ public sealed partial class ReaderPaneView : UserControl, IDisposable
             else
             {
                 ShowReaderAlert(
-                    UserErrorFormatter.Format(ex, "阅读页面加载失败，请点击「重试」或重启语阅"),
+                    UserErrorFormatter.Format(ex, "阅读页面加载失败，请点击「重试」或重启 Readly"),
                     L10n.Tr("重试", "Retry"),
                     () =>
                     {

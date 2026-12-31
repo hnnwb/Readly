@@ -18,7 +18,7 @@ test.describe(
 
     test('深色模式下设置页可视化、搜索与导航切换检查', async ({ agent, yuyueWin }) => {
       await yuyueWin.launch({ theme: 'dark', settings: true });
-      await agent.waitFor('语阅窗口已打开并进入深色模式的设置页面', {
+      await agent.waitFor('Readly 窗口已打开并进入深色模式的设置页面', {
         timeout: 20_000,
         vision: true,
       });
@@ -49,7 +49,7 @@ test.describe(
         settings: 'general',
         prefs: { UiLanguage: 'en' },
       });
-      await agent.waitFor('语阅设置窗口已打开并显示英文界面的 General 设置页', {
+      await agent.waitFor('Readly 设置窗口已打开并显示英文界面的 General 设置页', {
         timeout: 20_000,
         vision: true,
       });
@@ -62,7 +62,7 @@ test.describe(
 
     test('导入书籍并翻页后优雅关闭重启，验证标签与阅读进度持久化', async ({ agent, yuyueWin }) => {
       await yuyueWin.launch({ fixtures: ['beiying.epub'] });
-      await agent.waitFor('语阅窗口已加载《背影》阅读界面', {
+      await agent.waitFor('Readly 窗口已加载《背影》阅读界面', {
         timeout: 25_000,
         vision: true,
       });
@@ -77,7 +77,7 @@ test.describe(
       await yuyueWin.close({ keepLibrary: true });
       await yuyueWin.launch({ reuseLibrary: true });
 
-      await agent.waitFor('语阅桌面应用窗口已重新打开并完成加载', {
+      await agent.waitFor('Readly 桌面应用窗口已重新打开并完成加载', {
         timeout: 20_000,
         vision: true,
       });

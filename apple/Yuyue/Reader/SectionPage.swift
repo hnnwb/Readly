@@ -198,7 +198,7 @@ final class ReaderWebView: WKWebView {
         items.forEach(menu.addItem)
     }
     #else
-    /// Selected words get 语阅's own card (划线 · 想法 · 从这读 · 翻译 · 复制), not the system's
+    /// Selected words get Readly's own card (划线 · 想法 · 从这读 · 翻译 · 复制), not the system's
     /// bubble over it.
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool { false }
 

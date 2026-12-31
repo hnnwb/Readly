@@ -117,7 +117,7 @@ final class Library {
     /// 有声杂志 + 私人书房电台.
     let podcastHub: PodcastHub
     #if os(macOS)
-    /// 语阅 in the menu bar while listening or running 声音工坊.
+    /// Readly in the menu bar while listening or running 声音工坊.
     @ObservationIgnored private var menuBar: MacMenuBar?
     /// Persists and activates macOS sandbox security-scoped bookmarks for linked files, ZIPs, and folders.
     @ObservationIgnored let linkedAccess: LinkedSourceAccess
@@ -1804,7 +1804,7 @@ final class Library {
         case .BadBook: return String(localized: "无法读取此书，文件可能已损坏或格式不匹配")
         case .NotFound: return String(localized: "找不到此书文件，可能已被移动或删除。请从书架移除后重新导入。")
         case .Io: return String(localized: "读写文件失败，请确认文件可用后重试")
-        case .Db: return String(localized: "本地书库读写异常，请重启语阅后重试")
+        case .Db: return String(localized: "本地书库读写异常，请重启 Readly 后重试")
         case .Invalid(let message):
             let clean = message.trimmingCharacters(in: .whitespacesAndNewlines)
             return clean.isEmpty ? String(localized: "文件格式或内容异常，无法处理") : clean

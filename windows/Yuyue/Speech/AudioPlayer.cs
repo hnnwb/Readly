@@ -104,7 +104,7 @@ public sealed class AudioPlayer : IDisposable
     private float _bookVolume = BookVolumeStore.DefaultVolume;
     private float _lastNonZeroVolume = BookVolumeStore.DefaultRestoreVolume;
     private bool _playing;
-    private string _bookTitle = "语阅";
+    private string _bookTitle = "Readly";
     private string _chapterTitle = "";
     private string? _bookId;
     private uint? _sectionIndex;

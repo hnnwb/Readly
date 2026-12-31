@@ -110,7 +110,7 @@ class UpdatesTest {
             version = "0.1.11",
             code = 13uL,
             date = "2026-12-01",
-            page = "https://github.com/inokoru/yuyue/releases/tag/v0.1.11",
+            page = "https://github.com/hnnwb/Readly/releases/tag/v0.1.11",
             apk = "https://example.com/Yuyue-android.apk",
             size = 48_000_000uL,
             sha256 = "u".repeat(64),

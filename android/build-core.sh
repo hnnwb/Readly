@@ -48,7 +48,7 @@ if printf '%s\n' "${ABIS[@]}" | grep -qx "arm64-v8a"; then
   if [ ! -f "$TC_TAR" ]; then
     TC_TMP="$(mktemp -d)"
     TC_DL="$TC_TMP/transcribe-android.tar.gz"
-    TC_URL="https://github.com/inokoru/yuyue/releases/download/build-deps/transcribe-native-0.6.0-android-arm64.tar.gz"
+    TC_URL="https://github.com/hnnwb/Readly/releases/download/build-deps/transcribe-native-0.6.0-android-arm64.tar.gz"
     if curl -fsSL --connect-timeout 15 --retry 2 -o "$TC_DL" "$TC_URL" 2>/dev/null; then
       GOT_SHA=""
       if command -v shasum >/dev/null 2>&1; then
@@ -90,7 +90,7 @@ if printf '%s\n' "${ABIS[@]}" | grep -qx "arm64-v8a"; then
   if [ ! -f "$NT_TAR" ]; then
     NT_TMP="$(mktemp -d)"
     NT_DL="$NT_TMP/neutts-android.tar.gz"
-    NT_URL="https://github.com/inokoru/yuyue/releases/download/build-deps/neutts-native-2.0.0-android-arm64.tar.gz"
+    NT_URL="https://github.com/hnnwb/Readly/releases/download/build-deps/neutts-native-2.0.0-android-arm64.tar.gz"
     if curl -fsSL --connect-timeout 15 --retry 2 -o "$NT_DL" "$NT_URL" 2>/dev/null; then
       GOT_NT_SHA=""
       if command -v shasum >/dev/null 2>&1; then

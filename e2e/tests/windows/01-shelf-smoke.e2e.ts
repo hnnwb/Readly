@@ -31,7 +31,7 @@ test.describe(
 
     test('首次启动空书架状态与导入入口视觉检查', async ({ agent, yuyueWin }) => {
       await yuyueWin.launch();
-      await agent.waitFor('语阅（Yuyue）桌面应用窗口已出现在屏幕上并完成加载', {
+      await agent.waitFor('Readly（Yuyue）桌面应用窗口已出现在屏幕上并完成加载', {
         timeout: 20_000,
         vision: true,
       });
@@ -44,7 +44,7 @@ test.describe(
 
     test('导入并打开背影 EPUB 校验中文书页渲染', async ({ agent, yuyueWin }) => {
       await yuyueWin.launch({ fixtures: ['beiying.epub'] });
-      await agent.waitFor('语阅阅读界面已打开，并显示《背影》的中文正文内容', {
+      await agent.waitFor('Readly 阅读界面已打开，并显示《背影》的中文正文内容', {
         timeout: 25_000,
         vision: true,
       });

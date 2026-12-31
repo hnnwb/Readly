@@ -894,7 +894,7 @@ struct MacNotesView: View {
     /// Markdown of what is shown.
     private var markdown: String {
         let books = exportBooks
-        var out = byBook ? "# \(exportTitle)\n" : String(localized: "# 语阅笔记\n")
+        var out = byBook ? "# \(exportTitle)\n" : String(localized: "# Readly 笔记\n")
         for n in books {
             if !byBook { out += "\n## 《\(n.book.title)》\n" }
             for (title, marks) in chapters(n) {

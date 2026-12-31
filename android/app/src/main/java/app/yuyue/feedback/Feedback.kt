@@ -118,7 +118,7 @@ object Feedback {
     const val FILE_BYTES_MAX = 8_000_000
     const val IMAGE_MAX_SIDE = 2048
     const val SUPPORT_EMAIL = "yuyue.app@icloud.com"
-    /** 早期版本: the entries wear the theme colour. Set to false once 语阅 settles. */
+    /** 早期版本: the entries wear the theme colour. Set to false once Readly settles. */
     const val EARLY = true
 
     class Problem(message: String) : Exception(message)
@@ -422,7 +422,7 @@ object Feedback {
     /** Opens the user's mail app to write to the developer without the app collecting their email. */
     fun openMail(
         context: Context,
-        subject: String = t("语阅反馈"),
+        subject: String = t("Readly 反馈"),
         message: String = "",
         deviceSummary: String? = null,
     ): Boolean {
@@ -643,7 +643,7 @@ fun FeedbackPage(close: () -> Unit) {
     fun openMailWith(message: String) {
         val trimmed = message.trim()
         val summary = if (withInfo) Feedback.shortInfo else null
-        if (!Feedback.openMail(context, subject = t("语阅反馈"), message = trimmed, deviceSummary = summary)) {
+        if (!Feedback.openMail(context, subject = t("Readly 反馈"), message = trimmed, deviceSummary = summary)) {
             val payload = Feedback.clipboardFollowUpText(trimmed)
             Feedback.copyText(context, "email", payload)
             notice = if (trimmed.isEmpty()) {

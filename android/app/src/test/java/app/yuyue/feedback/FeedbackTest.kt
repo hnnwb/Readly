@@ -164,7 +164,7 @@ class FeedbackTest {
     @Test
     fun buildMailtoUriAndClipboardFollowUpPreserveContentAndClipSafely() {
         val uri = Feedback.buildMailtoUri(
-            subject = "语阅反馈",
+            subject = "Readly 反馈",
             message = "  书页翻不动  ",
             deviceSummary = "0.3.1 · Android 15",
         )

@@ -10,7 +10,7 @@ import AppKit
 import YuyueCore
 
 /// 同步, with no server of ours: every device keeps one file in a folder the user owns (a WebDAV
-/// share, a folder in iCloud Drive, or 语阅's hidden folder on their Google Drive) holding every change it knows of, and reads the others'.
+/// share, a folder in iCloud Drive, or Readly's hidden folder on their Google Drive) holding every change it knows of, and reads the others'.
 /// The operation log merges in any order (store.rs), so nothing here has to be careful about who
 /// writes first.
 @Observable

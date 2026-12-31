@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh-Hans</string>
 	<key>CFBundleDisplayName</key>
-	<string>语阅</string>
+	<string>Readly</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -97,7 +97,7 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>语阅快照</string>
+			<string>Readly快照</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
@@ -115,7 +115,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Yuyue</string>
+	<string>Readly</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -138,7 +138,7 @@
 		<string>_yuyue-rec._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>电脑浏览器给语阅传书、从你的 Mac 传有声书录音时，要经过你的 Wi‑Fi 连到这台设备。</string>
+	<string>电脑浏览器给Readly传书、从你的 Mac 传有声书录音时，要经过你的 Wi‑Fi 连到这台设备。</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>克隆声音或播客语音插话提问时使用麦克风。录音留在这台设备上，只在你主动开启 ElevenLabs 时才传到你自己的账号。</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
@@ -150,7 +150,7 @@
 	<key>SUEnableInstallerLauncherService</key>
 	<true/>
 	<key>SUFeedURL</key>
-	<string>https://github.com/inokoru/yuyue/releases/latest/download/appcast.xml</string>
+	<string>https://github.com/hnnwb/Readly/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>$(SPARKLE_PUBLIC_KEY)</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
@@ -190,7 +190,7 @@
 				<string>public.archive</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>语阅快照</string>
+			<string>Readly快照</string>
 			<key>UTTypeIcons</key>
 			<dict>
 				<key>UTTypeIconText</key>

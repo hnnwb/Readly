@@ -18,7 +18,7 @@ test.describe(
 
     test('导入 GBK 编码 TXT 验证中文解码不乱码', async ({ agent, yuyueWin }) => {
       await yuyueWin.launch({ fixtures: ['beiying-gbk.txt'] });
-      await agent.waitFor('语阅窗口已打开并显示《背影》相关中文正文内容', {
+      await agent.waitFor('Readly 窗口已打开并显示《背影》相关中文正文内容', {
         timeout: 25_000,
         vision: true,
       });
@@ -31,7 +31,7 @@ test.describe(
 
     test('导入英文原著 EPUB 验证西文排版与翻页', async ({ agent, yuyueWin }) => {
       await yuyueWin.launch({ fixtures: ['great-gatsby.epub'] });
-      await agent.waitFor('语阅阅读界面已打开《The Great Gatsby》英文内容或封面页', {
+      await agent.waitFor('Readly 阅读界面已打开《The Great Gatsby》英文内容或封面页', {
         timeout: 25_000,
         vision: true,
       });
@@ -48,12 +48,12 @@ test.describe(
 
     test('导入空文件与损坏 EPUB 验证容错不崩溃', async ({ agent, yuyueWin }) => {
       await yuyueWin.launch({ fixtures: ['empty.txt', 'broken.epub'] });
-      await agent.waitFor('语阅桌面应用窗口仍然正常显示在屏幕上', {
+      await agent.waitFor('Readly 桌面应用窗口仍然正常显示在屏幕上', {
         timeout: 20_000,
         vision: true,
       });
       await agent.assert(
-        '语阅主窗口保持正常响应状态且无系统崩溃弹窗，明确给出了空文件/损坏文件的错误提示（Toast 或报错信息），并且书架仍为空状态、没有把空文件或损坏文件加入书架',
+        'Readly 主窗口保持正常响应状态且无系统崩溃弹窗，明确给出了空文件/损坏文件的错误提示（Toast 或报错信息），并且书架仍为空状态、没有把空文件或损坏文件加入书架',
         { vision: true },
       );
       await yuyueWin.checkLog();

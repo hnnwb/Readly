@@ -1,4 +1,4 @@
-# 语阅 · 界面文案与术语规范（Copy Style & Glossary）
+# Readly · 界面文案与术语规范（Copy Style & Glossary）
 
 本文档约束所有面向用户的中文（简体主源）界面文案、提示、报错与设置说明。**凡新增或修改任何用户可见文案前先读本页**；CI 通过 [scripts/check-copy.mjs](../scripts/check-copy.mjs) 自动拦截违规新增。
 

@@ -9,7 +9,7 @@
  *
  * Scenarios verified:
  *  1. s3.sigv4_auth_and_pagination  — Rejects invalid secret with 403 SignatureDoesNotMatch;
- *                                     lists UTF-8 prefix (`语阅/`) across paginated continuation tokens
+ *                                     lists UTF-8 prefix (`Readly/`) across paginated continuation tokens
  *  2. s3.custom_user_agent          — Rejects default UA with 401 when gateway enforces a UA whitelist,
  *                                     and succeeds with custom User-Agent (e.g. `MyClient/1.0`)
  *  3. s3.bidirectional_sync         — Device A imports book & progress -> S3 -> Device B pulls & imports
@@ -36,7 +36,7 @@ const ACCESS_KEY = 'AKIA_YUYUE_E2E_TEST';
 const SECRET_KEY = 'Secret/Key+With/Special=Chars+1234567890';
 const BUCKET = 'yuyue-sync-e2e';
 const REGION = 'us-east-1';
-const PREFIX = '语阅';
+const PREFIX = 'Readly';
 
 function sha256Hex(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');

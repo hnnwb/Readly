@@ -730,7 +730,7 @@ public sealed class UpdateAndFeedbackService
         var topHead = new Grid();
         var kickerStack = new StackPanel { Spacing = 3 };
         kickerStack.Children.Add(new TextBlock { Text = L10n.T("新版本"), FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = ThemeHelper.Brush(tint.Accent) });
-        kickerStack.Children.Add(new TextBlock { Text = $"语阅 v{info.Version}", FontFamily = serif, FontSize = 22, FontWeight = Microsoft.UI.Text.FontWeights.Bold, Foreground = ThemeHelper.Brush(p.T1) });
+        kickerStack.Children.Add(new TextBlock { Text = $"Readly v{info.Version}", FontFamily = serif, FontSize = 22, FontWeight = Microsoft.UI.Text.FontWeights.Bold, Foreground = ThemeHelper.Brush(p.T1) });
         kickerStack.Children.Add(new TextBlock { Text = $"当前版本 v{CurrentVersion}", FontSize = 11.5, Foreground = ThemeHelper.Brush(p.T3) });
         topHead.Children.Add(kickerStack);
         var closeBtn = YYChrome.MakeDialogCloseButton(() => offerDlg?.Hide(), dark);
@@ -817,7 +817,7 @@ public sealed class UpdateAndFeedbackService
         ContentDialog? progDlg = null;
 
         var progressBar = new ProgressBar { Minimum = 0, Maximum = 100, Value = 0, IsIndeterminate = true, HorizontalAlignment = HorizontalAlignment.Stretch };
-        var statusText = new TextBlock { Text = $"正在下载语阅 v{info.Version} 安装包…", FontSize = 12.5, Foreground = ThemeHelper.Brush(p.T2), TextWrapping = TextWrapping.Wrap };
+        var statusText = new TextBlock { Text = $"正在下载 Readly v{info.Version} 安装包…", FontSize = 12.5, Foreground = ThemeHelper.Brush(p.T2), TextWrapping = TextWrapping.Wrap };
         var cancelBtn = YYChrome.MakeDialogButton("取消", () => { cts.Cancel(); progDlg?.Hide(); }, dark, _library.Prefs.Tint, "secondary", height: 32, horizontalPadding: 16);
         cancelBtn.HorizontalAlignment = HorizontalAlignment.Right;
 
@@ -1092,8 +1092,8 @@ public sealed class UpdateAndFeedbackService
 
         (string Title, string Body)[] items =
         [
-            ("没有账号，也没有广告", "语阅没有注册登录、广告或跨应用追踪。你的书、进度、划线想法与生词全部保存在本机目录中。为了解功能使用情况，应用默认开启匿名使用统计，仅记录功能使用形态，不关联个人身份，绝不收集书名、笔记、划线或搜索词，可随时在「关于」页关闭。"),
-            ("连接外部服务时直连服务商", "使用百度在线语音、微软 Edge 语音或主动触发在线多引擎翻译时，当前朗读句子或选中文本会直接发给对应服务；当你主动配置 WebDAV / S3 / Google Drive 云盘、书伴（DeepSeek / OpenAI / Claude / Ollama 等）、云端语音或 Notion / flomo / 新枝笔记导出时，客户端直接向你指定的服务地址发起请求，API 密钥仅在本机加密存储，从不经过语阅中转，也从不写入跨端同步包。"),
+            ("没有账号，也没有广告", "Readly 没有注册登录、广告或跨应用追踪。你的书、进度、划线想法与生词全部保存在本机目录中。为了解功能使用情况，应用默认开启匿名使用统计，仅记录功能使用形态，不关联个人身份，绝不收集书名、笔记、划线或搜索词，可随时在「关于」页关闭。"),
+            ("连接外部服务时直连服务商", "使用百度在线语音、微软 Edge 语音或主动触发在线多引擎翻译时，当前朗读句子或选中文本会直接发给对应服务；当你主动配置 WebDAV / S3 / Google Drive 云盘、书伴（DeepSeek / OpenAI / Claude / Ollama 等）、云端语音或 Notion / flomo / 新枝笔记导出时，客户端直接向你指定的服务地址发起请求，API 密钥仅在本机加密存储，从不经过 Readly 中转，也从不写入跨端同步包。"),
             ("检查更新与模型下载", "检查更新与按需下载开源字体、离线语音模型、声音包时，仅向 GitHub Releases、魔搭（ModelScope）或 Hugging Face 发起安全下载（字体预览按需访问 Google Fonts），不携带任何书库或设备标识。"),
             ("问题反馈", "只有在你主动提交反馈时才会联网，不收集邮箱，正文和截图会公开到 GitHub。"),
         ];
@@ -1121,7 +1121,7 @@ public sealed class UpdateAndFeedbackService
         Button? copyDiagBtn = null;
         copyDiagBtn = YYChrome.MakeDialogButton("复制诊断摘要", () =>
         {
-            string summary = $"语阅 {CurrentVersion} ({CurrentBuild})\n系统：{OsDisplayVersion()}\n架构：{System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}";
+            string summary = $"Readly {CurrentVersion} ({CurrentBuild})\n系统：{OsDisplayVersion()}\n架构：{System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}";
             var dp = new DataPackage();
             dp.SetText(summary);
             Clipboard.SetContent(dp);
@@ -1196,7 +1196,7 @@ public sealed class UpdateAndFeedbackService
             Padding = new Thickness(16, 12, 16, 12),
             Child = new TextBlock
             {
-                Text = L10n.T("语阅（Yuyue）基于 GNU General Public License v3.0 (GPL-3.0) 开源发布。"),
+                Text = L10n.T("Readly（Yuyue）基于 GNU General Public License v3.0 (GPL-3.0) 开源发布。"),
                 FontSize = 12.5,
                 FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
                 Foreground = ThemeHelper.Brush(p.T1),
@@ -1703,7 +1703,7 @@ public sealed class UpdateAndFeedbackService
         };
 
         // Collapsible 附带设备信息 card (default ON, collapsed by default)
-        string summaryOnText = $"{L10n.T("语阅")} {CurrentVersion} · {osDisplay} · Windows";
+        string summaryOnText = $"{L10n.T("Readly")} {CurrentVersion} · {osDisplay} · Windows";
         var chevronPresenter = new ContentControl
         {
             VerticalAlignment = VerticalAlignment.Center,
@@ -1825,12 +1825,12 @@ public sealed class UpdateAndFeedbackService
         };
 
         // Upfront Route A one-way notice card (clean neutral surface; zero email input collected)
-        string mailSummaryStr = $"{L10n.T("语阅")} {CurrentVersion} · {osDisplay} · Windows";
+        string mailSummaryStr = $"{L10n.T("Readly")} {CurrentVersion} · {osDisplay} · Windows";
         async Task LaunchMailAsync(string messageText)
         {
             string trimmed = (messageText ?? "").Trim();
             string uriStr = AirFeedbackClient.BuildMailtoUri(
-                subject: L10n.T("语阅反馈"),
+                subject: L10n.T("Readly 反馈"),
                 message: trimmed,
                 deviceSummary: withDeviceInfo ? mailSummaryStr : null);
             bool launched = false;

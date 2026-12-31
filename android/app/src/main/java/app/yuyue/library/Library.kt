@@ -1124,7 +1124,7 @@ class Library(private val context: Context) {
             is CoreException.BadBook -> t("无法读取此书，文件可能已损坏或格式不匹配")
             is CoreException.NotFound -> t("找不到此书文件，可能已被移动或删除。请从书架移除后重新导入。")
             is CoreException.Io -> t("读写文件失败，请确认文件可用后重试")
-            is CoreException.Db -> t("本地书库读写异常，请重启语阅后重试")
+            is CoreException.Db -> t("本地书库读写异常，请重启 Readly 后重试")
             is CoreException.Invalid -> e.detail.ifBlank { t("文件格式或内容异常，无法处理") }
             is java.net.UnknownHostException -> t("当前未连接网络，请联网后重试")
             is java.net.SocketTimeoutException, is java.net.SocketException -> t("网络连接中断，下载未完成。恢复网络后请重试。")

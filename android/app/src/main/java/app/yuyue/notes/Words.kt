@@ -122,7 +122,7 @@ object Vocab {
             var back = html(w.meaning ?: "")
             if (context.isNotEmpty()) back += "<br><br><i>$context</i>"
             back += "<br><small>${html(title(w))}</small>"
-            out.append("$front\t$back\t").append(t("语阅")).append("\n")
+            out.append("$front\t$back\t").append(t("Readly")).append("\n")
         }
         return out.toString()
     }
@@ -203,13 +203,13 @@ fun WordsList(library: Library, byBook: Boolean) {
                         Item(t("Anki 卡片"), Icons.collection) {
                             doneExporting()
                             val text = Vocab.anki(shown, ::source)
-                            val name = t("语阅生词 Anki.txt")
+                            val name = t("Readly 生词 Anki.txt")
                             scope.launch(Dispatchers.IO) { Vocab.share(context, text, name) }
                         }
                         Item(t("CSV 表格"), Icons.table) {
                             doneExporting()
                             val text = Vocab.csv(shown, ::source)
-                            val name = t("语阅生词.csv")
+                            val name = t("Readly 生词.csv")
                             scope.launch(Dispatchers.IO) { Vocab.share(context, text, name) }
                         }
                     }

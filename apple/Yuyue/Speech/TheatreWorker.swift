@@ -1288,7 +1288,7 @@ import YuyueCore
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: sceneTitle ?? ep.chapterTitle,
             MPMediaItemPropertyAlbumTitle: playingBookTitle.isEmpty ? ep.chapterTitle : "\(playingBookTitle) · \(ep.chapterTitle)",
-            MPMediaItemPropertyArtist: String(localized: "语阅有声剧"),
+            MPMediaItemPropertyArtist: String(localized: "Readly 有声剧"),
             MPMediaItemPropertyPlaybackDuration: duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: currentTime,
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Double(playbackRate) : 0.0,

@@ -1051,7 +1051,7 @@ public sealed partial class LibraryView
                 ? L10n.T("评分、短评与阅读记录将一并删除。")
                 : L10n.T("删除后可以立即点击撤销恢复。");
         if (anyLinked)
-            msg += "\n" + L10n.T("关联的原文件不会被删除，仅从语阅书架移除。");
+            msg += "\n" + L10n.T("关联的原文件不会被删除，仅从 Readly 书架移除。");
 
         var dlg = new ContentDialog
         {

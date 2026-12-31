@@ -831,10 +831,10 @@ class Sync(private val context: Context, private val core: YuyueCore, private va
 
     class OneDriveError(val apiError: OneDriveApiError) : IOException(apiError.code.ifEmpty { "HTTP ${apiError.status}" })
 
-    /** The Google account has to allow 语阅 again. */
+    /** The Google account has to allow Readly again. */
     class SignedOut : IOException("signed out")
 
-    /** The Microsoft OneDrive account has to allow 语阅 again. */
+    /** The Microsoft OneDrive account has to allow Readly again. */
     class OneDriveSignedOut : IOException("onedrive signed out")
 
     /** No OneDrive Entra ID client id baked into this build. */

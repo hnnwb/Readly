@@ -23,7 +23,7 @@ import kotlin.coroutines.coroutineContext
 object ModelDownload {
     class DigestMismatchException(message: String = "digest") : IOException(message)
 
-    const val GITHUB_RELEASE_BASE = "https://github.com/inokoru/yuyue/releases/download/models-1/"
+    const val GITHUB_RELEASE_BASE = "https://github.com/hnnwb/Readly/releases/download/models-1/"
     const val MODELSCOPE_REPO = "nowtin/yuyue-models"
     const val MODELSCOPE_BASE = "https://modelscope.cn/models/$MODELSCOPE_REPO/resolve/master/"
 

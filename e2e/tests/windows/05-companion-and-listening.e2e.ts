@@ -18,7 +18,7 @@ test.describe(
 
     test('书伴服务商列表与「添加服务商」分类搜索弹窗校验', async ({ agent, yuyueWin }) => {
       await yuyueWin.launch({ theme: 'light', settings: 'companion' });
-      await agent.waitFor('语阅设置窗口已打开「书伴」页面', {
+      await agent.waitFor('Readly 设置窗口已打开「书伴」页面', {
         timeout: 20_000,
         vision: true,
       });
@@ -47,7 +47,7 @@ test.describe(
 
     test('朗读页首屏默认声音、音色试听工作台与声音来源目录校验', async ({ agent, yuyueWin }) => {
       await yuyueWin.launch({ theme: 'light', settings: 'listening' });
-      await agent.waitFor('语阅设置窗口已打开「朗读」页面', {
+      await agent.waitFor('Readly 设置窗口已打开「朗读」页面', {
         timeout: 20_000,
         vision: true,
       });
@@ -80,7 +80,7 @@ test.describe(
 
     test('在线声音隐藏后可从朗读页一键恢复', async ({ agent, yuyueWin }) => {
       await yuyueWin.launch({ theme: 'dark', settings: 'listening' });
-      await agent.waitFor('语阅深色模式设置窗口已打开「朗读」页面，声音来源列表中可见「微软 Edge」卡片', {
+      await agent.waitFor('Readly 深色模式设置窗口已打开「朗读」页面，声音来源列表中可见「微软 Edge」卡片', {
         timeout: 20_000,
         vision: true,
       });
@@ -107,7 +107,7 @@ test.describe(
         fixtures: ['beiying.epub'],
         prefs: { ReaderBottomBarMode: 'docked' },
       });
-      await agent.waitFor('语阅窗口已打开《背影》阅读界面并显示中文正文', {
+      await agent.waitFor('Readly 窗口已打开《背影》阅读界面并显示中文正文', {
         timeout: 25_000,
         vision: true,
       });

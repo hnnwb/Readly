@@ -7,7 +7,7 @@ import UIKit
 struct PhoneWifi: View {
     @State private var transfer: WifiTransfer
     @State private var copied = false
-    /// No computer has come for a while: perhaps 本地网络 was turned down for 语阅.
+    /// No computer has come for a while: perhaps 本地网络 was turned down for Readly.
     @State private var stuck = false
     @Environment(\.scenePhase) private var phase
     private let tint = YYTint.standard
@@ -67,7 +67,7 @@ struct PhoneWifi: View {
     private var stuckCard: some View {
         VStack(alignment: .leading, spacing: YYUI.s(6)) {
             Text("电脑无法访问此地址？").font(YYUI.font(12.5, .semibold)).foregroundStyle(YYColor.t1)
-            Text("请确认电脑与当前设备连接在同一个 Wi‑Fi。若网络正常，请前往「设置 › 语阅」开启「本地网络」权限后重试。")
+            Text("请确认电脑与当前设备连接在同一个 Wi‑Fi。若网络正常，请前往「设置 › Readly」开启「本地网络」权限后重试。")
                 .font(YYUI.font(10.5)).lineSpacing(YYUI.s(10.5) * 0.4).foregroundStyle(YYColor.t2)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
@@ -234,7 +234,7 @@ struct PhoneImportSheet: View {
                 way("folder", String(localized: "从文件导入"), String(localized: "EPUB、PDF、TXT、MD、MOBI"), fromFiles)
                 way("wifi", String(localized: "Wi‑Fi 传书"), String(localized: "电脑与当前设备连接同一 Wi‑Fi，使用浏览器传书"), overWifi)
                 way("server.rack", String(localized: "远程书库"), String(localized: "OPDS、WebDAV：Calibre、Kavita、Komga、坚果云"), remote)
-                way("folder.badge.gearshape", String(localized: "自动导入文件夹"), watching.map { String(localized: "自动导入：「\($0)」") } ?? String(localized: "放进这个文件夹的书，下次打开语阅时自动导入"), watch)
+                way("folder.badge.gearshape", String(localized: "自动导入文件夹"), watching.map { String(localized: "自动导入：「\($0)」") } ?? String(localized: "放进这个文件夹的书，下次打开 Readly 时自动导入"), watch)
             }
             YYNote(String(localized: "同一个文件不会重复导入。"))
             Spacer(minLength: 0)
@@ -280,7 +280,7 @@ struct PhoneWatchedFolder: View {
 
     var body: some View {
         YYPage {
-            Text("放进这个文件夹的书，下次打开语阅时自动导入。可以是“文件”App 里的任何文件夹，iCloud 云盘、网盘的也行。")
+            Text("放进这个文件夹的书，下次打开 Readly 时自动导入。可以是「文件」App 里的任何文件夹，iCloud 云盘、网盘的也行。")
                 .font(YYUI.font(10.5)).lineSpacing(YYUI.s(4)).foregroundStyle(YYColor.t2)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, YYUI.s(4))

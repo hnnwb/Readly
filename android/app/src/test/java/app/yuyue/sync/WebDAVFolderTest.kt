@@ -47,7 +47,7 @@ class WebDAVFolderTest {
     @Test
     fun prepareCreatesNestedFoldersSegmentBySegment() {
         withServer({ 201 }) { base, requests ->
-            val folder = WebDAVFolder(Sync.WebDAVAccount(base, "alice", "secret", "Books/语阅"))
+            val folder = WebDAVFolder(Sync.WebDAVAccount(base, "alice", "secret", "Books/Readly"))
             folder.prepare()
             assertEquals(listOf("MKCOL", "MKCOL"), requests.map { it.method })
             assertEquals(listOf("/dav/Books/", "/dav/Books/%E8%AF%AD%E9%98%85/"), requests.map { it.path })

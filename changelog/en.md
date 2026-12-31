@@ -1,16 +1,16 @@
 # Changelog (English)
 
-## [0.3.2](https://github.com/inokoru/yuyue/compare/v0.3.1...v0.3.2) - 2026-12-27
+## [0.3.2](https://github.com/hnnwb/Readly/compare/v0.3.1...v0.3.2) - 2026-12-27
 
 0.3.2 adds OneDrive and KOReader progress sync, a Top Capsule mode for Desktop Book-Lyrics, the offline 9-language NeuTTS engine, customizable keyboard shortcuts, expanded translation engines, and cross-platform motion and desktop UI polish.
 
 ### What's New
 
-- **OneDrive & KOReader progress sync**: Added OneDrive app-folder cloud sync and KOReader KOSync progress sync across all four platforms (Settings → Sync) ([@198284163](https://github.com/198284163) [#197](https://github.com/inokoru/yuyue/pull/197) [#198](https://github.com/inokoru/yuyue/pull/198)).
+- **OneDrive & KOReader progress sync**: Added OneDrive app-folder cloud sync and KOReader KOSync progress sync across all four platforms (Settings → Sync) ([@198284163](https://github.com/198284163) [#197](https://github.com/hnnwb/Readly/pull/197) [#198](https://github.com/hnnwb/Readly/pull/198)).
 - **Top Capsule desktop captions** (macOS / Windows): Added a top-docked or floating capsule mode for Desktop Book-Lyrics with hover expansion, sentence ticks, scroll-wheel speed stepping, and fullscreen auto-hide (Settings → Tools → Desktop Captions).
 - **NeuTTS offline 9-language voice**: Added the local NeuTTS engine with 22 voices across 9 languages plus short-clip voice cloning offline (Settings → Listening).
-- **Custom shortcuts & expanded translation**: Customize reading and global keyboard shortcuts on desktop (Settings → Shortcuts) ([@198284163](https://github.com/198284163) [#199](https://github.com/inokoru/yuyue/pull/199)); added Volcengine, Tencent, DeepLX, Youdao, Zhipu, and custom HTTP translate endpoints (Settings → Tools → Multi-Engine Translate).
-- **Chapter summaries, image lightbox & lookup**: Generate per-chapter summaries and ignore books from the shelf; zoom illustrations in a lightbox, look up words inside existing highlights, and style wavy highlight color rules ([@198284163](https://github.com/198284163) [#194](https://github.com/inokoru/yuyue/pull/194)).
+- **Custom shortcuts & expanded translation**: Customize reading and global keyboard shortcuts on desktop (Settings → Shortcuts) ([@198284163](https://github.com/198284163) [#199](https://github.com/hnnwb/Readly/pull/199)); added Volcengine, Tencent, DeepLX, Youdao, Zhipu, and custom HTTP translate endpoints (Settings → Tools → Multi-Engine Translate).
+- **Chapter summaries, image lightbox & lookup**: Generate per-chapter summaries and ignore books from the shelf; zoom illustrations in a lightbox, look up words inside existing highlights, and style wavy highlight color rules ([@198284163](https://github.com/198284163) [#194](https://github.com/hnnwb/Readly/pull/194)).
 
 ### Improvements
 
@@ -23,12 +23,12 @@
 ### Fixes
 
 - **Single-column paging on older WebKit** (macOS / iOS): Fixed single-column pagination offsets and layout anchor drift on older WebKit versions, widened single-column margins, and fixed e-ink read-aloud boxes.
-- **System sans-serif reader font** (Android): Fixed the System Font option not applying the device's system sans-serif typeface in reader pages ([@cnthomass](https://github.com/cnthomass) [#191](https://github.com/inokoru/yuyue/pull/191)).
+- **System sans-serif reader font** (Android): Fixed the System Font option not applying the device's system sans-serif typeface in reader pages ([@cnthomass](https://github.com/cnthomass) [#191](https://github.com/hnnwb/Readly/pull/191)).
 - **Background audio recovery & overlay chrome** (iOS / macOS): Fixed iOS audio session recovery after interruptions, lingering PDF status bars, and macOS read-aloud capsule auto-hide.
 - **Read-aloud stalls & Edge retries** (Windows): Fixed intermittent online TTS stalls and retry banners for steadier continuous playback.
 - **Font scan stalls & minor UI fixes**: Fixed occasional macOS font classification stalls and small UI glitches across platforms.
 
-## [0.3.1](https://github.com/inokoru/yuyue/compare/v0.3.0...v0.3.1) - 2026-12-19
+## [0.3.1](https://github.com/hnnwb/Readly/compare/v0.3.0...v0.3.1) - 2026-12-19
 
 0.3.1 accelerates page turns and large-library browsing across all four platforms, adds fine spacing and independent page margins, PDF horizontal two-page spreads, custom inline gloss styling, and notes-aware Book Companion answers.
 
@@ -56,7 +56,7 @@
 - **Voice-source controls & update range** (macOS): Restored macOS voice-source configuration controls and fixed the version range shown in update prompts.
 - **Normal-mode page display toggles**: Fixed the status-bar visibility toggle in normal reading mode and decoupled footer, hairline, and chapter-meta controls from Immersive mode.
 
-## [0.3.0](https://github.com/inokoru/yuyue/compare/v0.2.5...v0.3.0) - 2026-12-13
+## [0.3.0](https://github.com/hnnwb/Readly/compare/v0.2.5...v0.3.0) - 2026-12-13
 
 0.3.0 introduces floating Desktop Book-Lyrics, on-device 14-language speech recognition with redesigned shadowing practice, vertical reading, custom accent colors, and Google Drive cloud sync.
 
@@ -78,7 +78,7 @@
 
 - **Cross-platform interaction & launch fixes**: Fixed Android swipe recovery after unlocking, iOS file import and TXT sharing issues, macOS blank pages and duplicate launch windows, and Windows caption opacity and styling.
 
-## [0.2.5](https://github.com/inokoru/yuyue/compare/v0.2.4...v0.2.5) - 2026-12-08
+## [0.2.5](https://github.com/hnnwb/Readly/compare/v0.2.4...v0.2.5) - 2026-12-08
 
 0.2.5 brings custom reading paper background images, calibrated whole-book page counts, PDF auto-crop margins, bookshelf list view across all platforms, and event-driven cloud sync.
 
@@ -99,7 +99,7 @@
 
 - **Import, layout & rendering fixes**: Fixed EPUB colon paths, `<body>` TOC anchors, unmatched Chinese book marks in TXT titles, and self-healing section caches; fixed macOS 26+ card corner clipping and e-ink custom paper preview resets.
 
-## [0.2.4](https://github.com/inokoru/yuyue/compare/v0.2.3...v0.2.4) - 2026-12-07
+## [0.2.4](https://github.com/hnnwb/Readly/compare/v0.2.3...v0.2.4) - 2026-12-07
 
 0.2.4 adds embedded EPUB publisher fonts, multi-keyword color rules, desktop floating reader capsules and detached Companion windows, 150% loudness boost, and local folder/ZIP linking.
 
@@ -115,7 +115,7 @@
 - **Refreshed shelf tags & batch notes**: Upgraded reading status tags on macOS and mobile, and added Notes multi-select, desktop marquee selection, and mobile batch Add to Collection.
 - **Faster reading & large libraries**: Improved page turns, scrolling, and large-library loading across all platforms.
 
-## [0.2.3](https://github.com/inokoru/yuyue/compare/v0.2.2...v0.2.3) - 2026-12-05
+## [0.2.3](https://github.com/hnnwb/Readly/compare/v0.2.2...v0.2.3) - 2026-12-05
 
 0.2.3 speeds up book opening without interrupting background audio, upgrades Android cross-device progress sync and in-place footnotes, and resolves Windows scaling and highlight crashes.
 
@@ -135,7 +135,7 @@
 - **Cold-launch restore & WebView hardening** (Android): Fixed restoring the last-read book after cold launch or process recreation, hardened paginated rendering across chapters, and improved WebDAV and Google Drive sync reliability.
 - **Scaling truncation & Notes crash** (Windows): Fixed clipped selection card buttons at larger text scales and a layout cycle crash when opening Notes with wavy, underline, or dotted highlights.
 
-## [0.2.2](https://github.com/inokoru/yuyue/compare/v0.2.1...v0.2.2) - 2026-12-04
+## [0.2.2](https://github.com/hnnwb/Readly/compare/v0.2.1...v0.2.2) - 2026-12-04
 
 0.2.2 adds native Markdown reading, customizable mobile reader toolbars, stricter spoiler-safe Book Companion with mobile `@` book mentions, Edge Cantonese voices, and upgraded Fish Audio support.
 
@@ -154,7 +154,7 @@
 
 - **Android system TTS & path crash fixes**: Fixed Android 11+ (including Xiaomi) default TTS engine binding; fixed UTF-8 boundary crashes on non-ASCII EPUB paths and S3 endpoints; stopped Windows font-download icon flicker and completed Traditional Chinese tooltips.
 
-## [0.2.1](https://github.com/inokoru/yuyue/compare/v0.2.0...v0.2.1) - 2026-12-03
+## [0.2.1](https://github.com/hnnwb/Readly/compare/v0.2.0...v0.2.1) - 2026-12-03
 
 0.2.1 introduces the new Blue Fish icon, direct ZIP ebook collection imports, a macOS OPDS/WebDAV remote library browser, adjustable side margins, full Markdown notes, and cleaner offline voices.
 
@@ -174,7 +174,7 @@
 
 - **EPUB images, multiline notes & startup recovery**: Fixed missing or oversized EPUB illustrations and encoded paths; restored missing Android system TTS voices and fixed dictionary card height jumps; fixed Windows multiline note truncation (auto-healing legacy breaks with smart list editing) and hardened WebView2 startup recovery.
 
-## [0.2.0](https://github.com/inokoru/yuyue/compare/v0.1.10...v0.2.0) - 2026-12-02
+## [0.2.0](https://github.com/hnnwb/Readly/compare/v0.1.10...v0.2.0) - 2026-12-02
 
 0.2.0 is a major release featuring realistic page-curl turns, step-by-sentence read-aloud with 6 highlight styles, Traditional Chinese UI and script conversion, S3 cloud sync, color rules, and ~70% smaller Android downloads.
 
@@ -195,7 +195,7 @@
 
 - **Android system & third-party TTS stalls** (Android): Fixed intermittent audio stalls when reading aloud with Android system or third-party TTS engines.
 
-## [0.1.10](https://github.com/inokoru/yuyue/compare/v0.1.9...v0.1.10) - 2026-11-29
+## [0.1.10](https://github.com/hnnwb/Readly/compare/v0.1.9...v0.1.10) - 2026-11-29
 
 0.1.10 speeds up Windows chapter navigation and enables scrolling for long definitions in imported dictionaries across all platforms.
 
@@ -204,7 +204,7 @@
 - **Faster TOC & chapter jumps** (Windows): Jumping chapters no longer rebuilds the table of contents or reapplies typography, opening the target text faster.
 - **Scrollable imported dictionary definitions**: Scroll through full definitions in imported dictionaries on iOS, Android, macOS, and Windows.
 
-## [0.1.9](https://github.com/inokoru/yuyue/compare/v0.1.8...v0.1.9) - 2026-11-29
+## [0.1.9](https://github.com/hnnwb/Readly/compare/v0.1.8...v0.1.9) - 2026-11-29
 
 0.1.9 adds swipe-to-tuck playback orbs on mobile, tightens sentence gaps during read-aloud, and brings cross-chapter scrolling, drag-and-drop import, and in-place file linking to Windows.
 
@@ -223,7 +223,7 @@
 
 - **TOC anchor navigation** (Windows): Fixed named and URL-encoded anchor jumps and an issue where a later jump stayed on the previous chapter.
 
-## [0.1.8](https://github.com/inokoru/yuyue/compare/v0.1.7...v0.1.8) - 2026-11-27
+## [0.1.8](https://github.com/hnnwb/Readly/compare/v0.1.7...v0.1.8) - 2026-11-27
 
 0.1.8 enables reopening your last book on launch by default, hardens mobile paginated chapter crossings, and improves Android offline voice fallback guidance.
 
@@ -238,7 +238,7 @@
 - **System TTS downloads & character recovery** (Android): Fixed broken system TTS download navigation and improved per-segment error recovery in manual character-voice mode.
 - **About signature & Esc modal close** (Windows): Fixed click-to-draw signature behavior on the About page and Esc key dismissal for modals.
 
-## [0.1.7](https://github.com/inokoru/yuyue/compare/v0.1.6...v0.1.7) - 2026-11-27
+## [0.1.7](https://github.com/hnnwb/Readly/compare/v0.1.6...v0.1.7) - 2026-11-27
 
 0.1.7 brings Windows to full release parity with custom page-turn sounds, adds cross-platform shelf tab persistence, and unlocks older podcast archive loading.
 
@@ -253,7 +253,7 @@
 - **Release DEX safety & system TTS refresh** (Android): Split the page-turn sound sheet with a `< 256` DEX register gate to prevent R8 startup crashes, refreshed system TTS voices on resume, and stopped returning to Home from resetting the shelf tab.
 - **Shelf double-click race & layout shift** (Windows): Fixed shelf double-click races and batch-bar layout jumps.
 
-## [0.1.6](https://github.com/inokoru/yuyue/compare/v0.1.5...v0.1.6) - 2026-11-27
+## [0.1.6](https://github.com/hnnwb/Readly/compare/v0.1.5...v0.1.6) - 2026-11-27
 
 0.1.6 adds custom page-turn sounds, customizable mobile bottom navigation, macOS Settings search, 32 buzz-free Kokoro offline voices, and fixes for Audio Drama narrator switching.
 
@@ -272,7 +272,7 @@
 
 - **Audio Drama narrator switching**: Fixed enabling Audio Drama unexpectedly switching the narrator to a system voice, unified Settings/Reader voice keys, and invalidated stale cached clips.
 
-## [0.1.5](https://github.com/inokoru/yuyue/compare/v0.1.4...v0.1.5) - 2026-11-26
+## [0.1.5](https://github.com/hnnwb/Readly/compare/v0.1.4...v0.1.5) - 2026-11-26
 
 0.1.5 guarantees Yuyue never silently switches your voice, restores missing on-device voice cloning downloads, and strengthens TXT chapter parsing and Android tap turns.
 
@@ -287,7 +287,7 @@
 - **Local voice cloning downloads** (Android / Apple): Restored ZipVoice model download triggers and progress bars across cloning, picker, listen, and settings screens instead of showing misleading synthesis errors.
 - **Cross-chapter voice switches & tap turns**: Fixed Apple canonical language keys and background cache clears that silently changed voices, plus Android paginated tap-turn stability.
 
-## [0.1.4](https://github.com/inokoru/yuyue/compare/v0.1.3...v0.1.4) - 2026-11-26
+## [0.1.4](https://github.com/hnnwb/Readly/compare/v0.1.3...v0.1.4) - 2026-11-26
 
 0.1.4 redesigns the reader More menu with independent brightness and Eye-Care Warmth, adds three-mode translation, three page-turn animations, mobile Spine shelves, and six Liquid Glass Apple icons.
 
@@ -302,7 +302,7 @@
 
 - **Voice, font & card polish**: Refined the offline-voice ready orb and floating selection card placement, and resolved cross-platform voice, font, feedback, and localization bugs.
 
-## [0.1.3](https://github.com/inokoru/yuyue/compare/v0.1.2...v0.1.3) - 2026-11-24
+## [0.1.3](https://github.com/hnnwb/Readly/compare/v0.1.2...v0.1.3) - 2026-11-24
 
 0.1.3 adds pull-to-cross chapters in scrolled mode, a fast China update mirror (CNB), and major main-thread performance improvements on Mac and iOS.
 
@@ -319,7 +319,7 @@
 
 - **Release edition & stale update state**: Separated release edition numbers from display versions and cleared stale update-check state after upgrading.
 
-## [0.1.2](https://github.com/inokoru/yuyue/compare/v0.1.1...v0.1.2) - 2026-11-24
+## [0.1.2](https://github.com/hnnwb/Readly/compare/v0.1.1...v0.1.2) - 2026-11-24
 
 0.1.2 is an urgent stability release fixing the 0.1.1 Android crash on opening books, MOBI import failures, and false EPUB DRM rejections.
 
@@ -330,7 +330,7 @@
 - **False EPUB DRM warnings**: Stopped rejecting unencrypted EPUBs that only contain leftover DRM metadata or obfuscated embedded fonts.
 - **Cross-platform stability & compatibility**: Fixed read-aloud voice downloads, Wi‑Fi transfer, custom fonts, in-app updates, macOS 14 / iOS 17 compatibility, and localization details.
 
-## [0.1.1](https://github.com/inokoru/yuyue/compare/v0.1.0...v0.1.1) - 2026-11-24
+## [0.1.1](https://github.com/hnnwb/Readly/compare/v0.1.0...v0.1.1) - 2026-11-24
 
 0.1.1 adds Intel Mac and macOS 14 / iOS 17 support, keyless Microsoft Edge neural voices, and fixes for EPUB font overrides and Android offline voice crashes.
 

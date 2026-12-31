@@ -496,9 +496,9 @@ struct CloneVoiceView: View {
             guard !Task.isCancelled else { return }
             guard ok else {
                 #if os(macOS)
-                failure = String(localized: "语阅没有麦克风权限，请在「系统设置 › 隐私与安全性 › 麦克风」中开启。")
+                failure = String(localized: "Readly 没有麦克风权限，请在「系统设置 › 隐私与安全性 › 麦克风」中开启。")
                 #else
-                failure = String(localized: "语阅没有麦克风权限，请在「设置 › 隐私与安全性 › 麦克风」中开启。")
+                failure = String(localized: "Readly 没有麦克风权限，请在「设置 › 隐私与安全性 › 麦克风」中开启。")
                 #endif
                 return
             }
@@ -1179,9 +1179,9 @@ private struct StyleClipRecordSheet: View {
         Task {
             guard await SampleRecorder.allowed() else {
                 #if os(macOS)
-                faultMessages = [String(localized: "请先在「系统设置」中允许语阅使用麦克风")]
+                faultMessages = [String(localized: "请先在「系统设置」中允许 Readly 使用麦克风")]
                 #else
-                faultMessages = [String(localized: "请先在「设置」中允许语阅使用麦克风")]
+                faultMessages = [String(localized: "请先在「设置」中允许 Readly 使用麦克风")]
                 #endif
                 return
             }

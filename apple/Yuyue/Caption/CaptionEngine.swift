@@ -1243,7 +1243,7 @@ final class CaptionEngine {
         CaptionLiveLine(
             source: .book,
             bookID: nil,
-            bookTitle: String(localized: "语阅"),
+            bookTitle: String(localized: "Readly"),
             author: "",
             coverPath: nil,
             chapterTitle: String(localized: "桌面书词"),
@@ -2024,7 +2024,7 @@ final class CaptionEngine {
                 "nextLine": String(localized: "下句预告"),
                 "reading": String(localized: "朗读"),
                 "prevLine": String(localized: "上一句"),
-                "brand": String(localized: "语阅"),
+                "brand": String(localized: "Readly"),
             ],
             "config": [
                 "fontId": settings.fontId,
@@ -2083,7 +2083,7 @@ final class CaptionEngine {
     static let samplePool: [CaptionLiveLine] = [
         CaptionLiveLine(
             source: .book,
-            bookTitle: String(localized: "语阅样张"),
+            bookTitle: String(localized: "Readly 样张"),
             author: "",
             chapterTitle: String(localized: "朗读预览"),
             text: String(localized: "字句随声轻盈流淌，在案头留下一段安静的陪伴。"),
@@ -2098,7 +2098,7 @@ final class CaptionEngine {
         ),
         CaptionLiveLine(
             source: .book,
-            bookTitle: String(localized: "语阅样张"),
+            bookTitle: String(localized: "Readly 样张"),
             author: "",
             chapterTitle: String(localized: "朗读预览"),
             text: String(localized: "听到心仪的句子时，不必切回书页也能一键收进笔记。"),

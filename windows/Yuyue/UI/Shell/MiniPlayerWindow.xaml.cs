@@ -221,7 +221,7 @@ public sealed partial class MiniPlayerWindow : Window
 
     public void ApplyAppearance()
     {
-        Title = L10n.T("语阅 · 迷你听书");
+        Title = L10n.T("Readly · 迷你听书");
         var theme = _library.Prefs.ToElementTheme();
         RootGrid.RequestedTheme = theme;
         RootGrid.Language = UiTypography.ResolveWindowLanguageTag();
@@ -303,7 +303,7 @@ public sealed partial class MiniPlayerWindow : Window
         {
             _loadedCoverPath = null;
             CoverImage.Source = null;
-            string idleTitle = L10n.T("语阅 · 迷你听书");
+            string idleTitle = L10n.T("Readly · 迷你听书");
             string idleSub = L10n.T("在书籍或有声书中开始朗读后将在此同步显示");
             if (TitleText.Text != idleTitle) TitleText.Text = idleTitle;
             if (SubtitleText.Text != idleSub) SubtitleText.Text = idleSub;

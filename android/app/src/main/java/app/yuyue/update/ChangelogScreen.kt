@@ -73,7 +73,7 @@ fun ChangelogScreen() {
                 color = YY.tint.accent,
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable { open.openUri("https://github.com/inokoru/yuyue/releases") }
+                    .clickable { open.openUri("https://github.com/hnnwb/Readly/releases") }
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             )
         }

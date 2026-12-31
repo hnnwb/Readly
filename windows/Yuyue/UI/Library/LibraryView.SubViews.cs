@@ -2391,8 +2391,8 @@ public sealed partial class LibraryView
             var exportList = _words.Where(w =>
                 _wordsFilter == "learning" ? !w.Known : _wordsFilter == "known" ? w.Known : true).ToList();
             string? path = asCsv
-                ? await NativePickerHelper.PickSaveFileAsync(_ownerWindow, "语阅生词", [("CSV", [".csv"])])
-                : await NativePickerHelper.PickSaveFileAsync(_ownerWindow, "语阅生词 Anki", [("Anki", [".txt"])]);
+                ? await NativePickerHelper.PickSaveFileAsync(_ownerWindow, "Readly 生词", [("CSV", [".csv"])])
+                : await NativePickerHelper.PickSaveFileAsync(_ownerWindow, "Readly 生词 Anki", [("Anki", [".txt"])]);
             if (string.IsNullOrEmpty(path)) return;
             var sb = new StringBuilder();
             if (asCsv)

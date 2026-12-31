@@ -180,7 +180,7 @@ fun VoiceClonePanel(
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (!ok) errorMsg = t("语阅没有用麦克风的权限。在系统设置里给语阅打开麦克风。")
+        if (!ok) errorMsg = t("Readly 没有用麦克风的权限。在系统设置里给 Readly 打开麦克风。")
     }
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->

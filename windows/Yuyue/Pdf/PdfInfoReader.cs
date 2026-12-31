@@ -359,11 +359,11 @@ public static class PdfInfoReader
         }
         catch (Exception ex) when (ex.HResult == unchecked((int)0x80070056))
         {
-            throw new InvalidOperationException("这份 PDF 受密码保护，语阅无法直接打开。请先解除密码后再导入。", ex);
+            throw new InvalidOperationException("这份 PDF 受密码保护，Readly 无法直接打开。请先解除密码后再导入。", ex);
         }
 
         if (winPdf.IsPasswordProtected)
-            throw new InvalidOperationException("这份 PDF 受密码保护，语阅无法直接打开。请先解除密码后再导入。");
+            throw new InvalidOperationException("这份 PDF 受密码保护，Readly 无法直接打开。请先解除密码后再导入。");
 
         uint pageCount = winPdf.PageCount;
         if (pageCount == 0) throw new InvalidOperationException("PDF 文件没有页面");

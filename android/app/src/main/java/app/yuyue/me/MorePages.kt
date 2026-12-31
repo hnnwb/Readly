@@ -522,7 +522,7 @@ private fun measure(library: Library): Usage {
     )
 }
 
-/** 存储, as the Mac's: what 语阅 takes, the books deleted (kept 30 days), and each book from
+/** 存储, as the Mac's: what Readly takes, the books deleted (kept 30 days), and each book from
  *  the largest. */
 @Composable
 fun StoragePage(library: Library) {
@@ -833,7 +833,7 @@ private fun MDictList(core: uniffi.yuyue_core.YuyueCore) {
         row { YYRow(t("点词时展开完整释义"), trailing = { Toggle(expandDefinition, { expandDefinition = it }) }) }
     }
     removing?.let { d ->
-        ConfirmDialog(t("移除“%@”？", d.title), t("查词时不再检索；词典文件将从语阅中删除，需要时可重新导入。"), t("移除"),
+        ConfirmDialog(t("移除「%@」？", d.title), t("查词时不再检索；词典文件将从 Readly 中删除，需要时可重新导入。"), t("移除"),
             { runCatching { core.removeDictionary(d.id) }; reload() }) { removing = null }
     }
 }

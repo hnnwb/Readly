@@ -327,7 +327,7 @@ public sealed partial class SettingsView
                 ? (!string.IsNullOrWhiteSpace(_library.Prefs.GoogleEmail)
                     ? $"已连接账号：{_library.Prefs.GoogleEmail}"
                     : "已授权 Google Drive 应用专属隐藏目录")
-                : "通过系统浏览器完成 OAuth 授权，仅访问语阅专属隐藏同步目录";
+                : "通过系统浏览器完成 OAuth 授权，仅访问 Readly 专属隐藏同步目录";
 
             var gActs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
             var gCancelBtn = new Button
@@ -439,7 +439,7 @@ public sealed partial class SettingsView
             var gAdvancedExp = new FluentSettingsExpander(
                 hasBuiltInOAuth ? "高级：自定义 Google OAuth 凭据" : "Google OAuth 凭据",
                 hasBuiltInOAuth
-                    ? "默认已内置语阅官方授权，一般无需填写；仅自建 Google Cloud 项目时覆盖"
+                    ? "默认已内置 Readly 官方授权，一般无需填写；仅自建 Google Cloud 项目时覆盖"
                     : "此本地构建未内置 OAuth 凭据，请填写 Google Cloud 桌面端凭据",
                 "lock",
                 initiallyExpanded: expandCustomOAuth,
@@ -463,8 +463,8 @@ public sealed partial class SettingsView
                 : odConnected
                     ? (!string.IsNullOrWhiteSpace(_library.Prefs.OneDriveEmail)
                         ? $"已连接账号：{_library.Prefs.OneDriveEmail}（应用专属目录）"
-                        : "已授权 OneDrive 应用专属目录（Apps/语阅）")
-                    : "通过系统浏览器完成 Microsoft 账号授权，仅访问语阅应用专属同步目录";
+                        : "已授权 OneDrive 应用专属目录（Apps/Readly）")
+                    : "通过系统浏览器完成 Microsoft 账号授权，仅访问 Readly 应用专属同步目录";
 
             var odActs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
             var odCancelBtn = new Button
@@ -737,7 +737,7 @@ public sealed partial class SettingsView
         flomoPanel.Children.Add(flomoExportBtn);
         PageBodyStack.Children.Add(new FluentSettingsCard(
             "flomo",
-            "每条划线一条 memo，带 #语阅 和书名；再发一次只发新的。",
+            "每条划线一条 memo，带 #Readly 和书名；再发一次只发新的。",
             "flomo",
             flomoPanel,
             dark: dark,
@@ -1570,7 +1570,7 @@ public sealed partial class SettingsView
         var backupBtn = new Button { Style = (Style)Application.Current.Resources["YYFluentAccentButtonStyle"], Content = L10n.T("生成快照") };
         backupBtn.Click += async (_, _) =>
         {
-            string? path = await NativePickerHelper.PickSaveFileAsync(_ownerWindow, $"语阅快照-{DateTime.Now:yyyyMMdd-HHmmss}", [("语阅快照", [".yuyue"])]);
+            string? path = await NativePickerHelper.PickSaveFileAsync(_ownerWindow, $"Readly 快照-{DateTime.Now:yyyyMMdd-HHmmss}", [("Readly 快照", [".yuyue"])]);
             if (string.IsNullOrEmpty(path) || _disposed) return;
             backupBtn.IsEnabled = false;
             try
@@ -1704,7 +1704,7 @@ public sealed partial class SettingsView
 
         leftTop.Children.Add(new TextBlock
         {
-            Text = L10n.T("语阅"),
+            Text = L10n.T("Readly"),
             FontFamily = serif,
             FontSize = 26,
             CharacterSpacing = L10n.IsEnglish ? 25 : 130,
@@ -1714,7 +1714,7 @@ public sealed partial class SettingsView
         });
         leftTop.Children.Add(L10n.Skip(new TextBlock
         {
-            Text = L10n.IsEnglish ? "语阅 · for Windows" : "Yuyue for Windows",
+            Text = L10n.IsEnglish ? "Readly · for Windows" : "Yuyue for Windows",
             FontFamily = latinSerif,
             FontStyle = Windows.UI.Text.FontStyle.Italic,
             FontSize = 13,
@@ -1759,7 +1759,7 @@ public sealed partial class SettingsView
         starContent.Children.Add(YYIcons.Make("star", 13.5, ThemeHelper.Brush(starGold), filled: true));
         starContent.Children.Add(new TextBlock
         {
-            Text = L10n.T("给语阅点个 Star"),
+            Text = L10n.T("给 Readly 点个 Star"),
             FontSize = 12.5,
             FontWeight = FontWeights.Medium,
             Foreground = ThemeHelper.Brush(p.T1),
@@ -1782,7 +1782,7 @@ public sealed partial class SettingsView
         };
         starBtn.Click += (_, _) =>
         {
-            try { Process.Start(new ProcessStartInfo("https://github.com/inokoru/yuyue") { UseShellExecute = true }); } catch { }
+            try { Process.Start(new ProcessStartInfo("https://github.com/hnnwb/Readly") { UseShellExecute = true }); } catch { }
         };
         leftTop.Children.Add(starBtn);
         leftGrid.Children.Add(leftTop);

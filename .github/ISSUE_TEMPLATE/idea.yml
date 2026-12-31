@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        语阅只做读、听、记，而且都对着书里的同一句话。下面这些不做：账号、自己的服务器、收集数据、广告、书城、推荐流、社交。
+        Readly 只做读、听、记，而且都对着书里的同一句话。下面这些不做：账号、自己的服务器、收集数据、广告、书城、推荐流、社交。
         Yuyue is about reading, listening and noting the same sentence. Out of scope: accounts, our own servers, data collection, ads, a store, feeds, social.
   - type: textarea
     id: when

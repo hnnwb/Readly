@@ -76,7 +76,7 @@ final class OpenRouterSignIn: NSObject, ASWebAuthenticationPresentationContextPr
                 let items = URLComponents(string: "http://localhost" + target)?.queryItems ?? []
                 let code = items.first { $0.name == "code" }?.value
                 let ok = code != nil && items.first { $0.name == "state" }?.value == state
-                let page = ok ? String(localized: "已经登录 OpenRouter，可以回到语阅了。") : String(localized: "没有登录成功，回到语阅再试一次。")
+                let page = ok ? String(localized: "已经登录 OpenRouter，可以回到 Readly 了。") : String(localized: "没有登录成功，回到 Readly 再试一次。")
                 let body = Data("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><body style='font:16px -apple-system,sans-serif;padding:48px 24px;text-align:center'>\(page)".utf8)
                 let head = Data("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n".utf8)
                 connection.send(content: head + body, completion: .contentProcessed { _ in connection.cancel() })
@@ -93,7 +93,7 @@ final class OpenRouterSignIn: NSObject, ASWebAuthenticationPresentationContextPr
             .init(name: "code_challenge", value: challenge),
             .init(name: "code_challenge_method", value: "S256"),
             .init(name: "state", value: state),
-            .init(name: "key_label", value: String(localized: "语阅 · 书伴")),
+            .init(name: "key_label", value: String(localized: "Readly · 书伴")),
         ]
         // The page's redirect never reaches a scheme of ours; the listener ends it instead.
         let session = ASWebAuthenticationSession(url: url.url!, callbackURLScheme: "yuyue-openrouter") { [weak self] _, error in

@@ -119,7 +119,7 @@ export default defineConfig({
       ...resolvedModels,
       tools: mobileTools(androidEngine, iosEngine),
       context:
-        '被测应用是「语阅 Yuyue」（跨平台本地读书、听书与笔记阅读器，支持浅色/深色主题与中英文界面）。' +
+        '被测应用是「Readly Yuyue」（跨平台本地读书、听书与笔记阅读器，支持浅色/深色主题与中英文界面）。' +
         '书页正文渲染在系统 WebView 中；若无障碍树未展开正文内容，可结合 screenshot 与视觉校验核对版式、纸张色调、划线高亮与墨线跟读。' +
         '测试夹具书籍位于 fixtures/books/（Android 设备在 /sdcard/Download/yuyue-fixtures/，iOS 模拟器在 Documents/yuyue-fixtures/）。',
       maxSteps: 30,

@@ -124,7 +124,7 @@ internal fun FontTiles(
                             },
                             delete = {
                                 asking = Confirm(t("删除%@？", FontShelf.name(id)),
-                                    FontShelf.size(id)?.let { t("本机上的 %@ 字体文件将被删除，需要时可重新下载。", it) } ?: t("导入语阅的字体文件将被删除。"), t("删除")) {
+                                    FontShelf.size(id)?.let { t("本机上的 %@ 字体文件将被删除，需要时可重新下载。", it) } ?: t("导入 Readly 的字体文件将被删除。"), t("删除")) {
                                     val was = id == selected
                                     FontShelf.delete(id)
                                     if (was) choose(fallbackId ?: fallback(id))
@@ -154,7 +154,7 @@ internal fun FontTiles(
                             },
                             delete = {
                                 asking = Confirm(t("删除%@？", FontShelf.name(id)),
-                                    FontShelf.size(id)?.let { t("本机上的 %@ 字体文件将被删除，需要时可重新下载。", it) } ?: t("导入语阅的字体文件将被删除。"), t("删除")) {
+                                    FontShelf.size(id)?.let { t("本机上的 %@ 字体文件将被删除，需要时可重新下载。", it) } ?: t("导入 Readly 的字体文件将被删除。"), t("删除")) {
                                     val was = id == selected
                                     FontShelf.delete(id)
                                     if (was) choose(fallbackId ?: fallback(id))
@@ -405,7 +405,7 @@ private fun FontLineRow(id: String, on: Boolean, pick: () -> Unit) {
             Text(when {
                 id == "publisher" -> t("保留精排书内置字体（正文、注释、批注等）")
                 id == "system" -> t("跟随系统字体")
-                id == "serif" -> t("语阅自带")
+                id == "serif" -> t("Readly 自带")
                 id.startsWith("file:") -> t("从文件添加")
                 p != null -> t("开源 · %@ · 下载中 %lld%%", size, (p * 100).toInt())
                 ready -> t("开源 · %@ · 已下载", size)

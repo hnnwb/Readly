@@ -17,12 +17,12 @@ public static class SettingsSearchIndex
         new("general", "通用", "书架打开习惯", "单击选中+双击打开（支持多选）或单击直开", "click double select 单击 双击 多选 书架 书库"),
         new("general", "通用", "阅读器空格键行为", "智能空格（静读翻页/听书暂停）或始终控制朗读", "space key smart 空格 翻页 朗读"),
         new("shortcuts", "快捷键", "自定义快捷键", "自定义翻页、章节跳转、搜索、书签、朗读与面板快捷键，支持冲突检测与恢复默认", "shortcut shortcuts hotkey keybind keyboard 快捷键 热键 按键 翻页键 自定义快捷键 恢复默认 全屏 缩放"),
-        new("general", "通用", "文件格式关联", "将 EPUB / PDF / TXT / MD / MOBI / AZW3 关联到语阅打开", "file association epub pdf txt md mobi 文件 关联 默认"),
+        new("general", "通用", "文件格式关联", "将 EPUB / PDF / TXT / MD / MOBI / AZW3 关联到 Readly 打开", "file association epub pdf txt md mobi 文件 关联 默认"),
         new("general", "通用", "开机自动启动", "登录 Windows 时静默常驻系统托盘", "startup login autolaunch 开机 自启"),
         new("general", "通用", "朗读时防止系统休眠", "朗读或播放有声书期间保持系统唤醒", "awake sleep power 休眠 常亮"),
         new("general", "通用", "语言", "跟随系统 / 简体中文 / 繁體中文 / English", "language zh en 语言 英文 中文 简体 繁體 繁体"),
         new("reading", "阅读", "书籍的简繁", "已有的书和新加入的书都会按此显示", "script 简繁 书籍的简繁 简体 繁體 繁体 转换"),
-        new("general", "通用", "自动导入文件夹", "放进这个文件夹的书，下次打开语阅时自动导入", "watch folder import auto 自动导入 监听 监视 文件夹 导入"),
+        new("general", "通用", "自动导入文件夹", "放进这个文件夹的书，下次打开 Readly 时自动导入", "watch folder import auto 自动导入 监听 监视 文件夹 导入"),
         new("general", "通用", "Wi‑Fi 传书", "手机或平板浏览器扫码/输入地址传书", "wifi transfer lan 传书 局域网"),
 
         // 外观

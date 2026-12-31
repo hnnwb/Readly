@@ -43,9 +43,9 @@ import java.util.concurrent.TimeoutException
 
 /**
  * 同步 · Google Drive, as on Apple: the devices' files in the app's own hidden folder on the
- * reader's Drive (`appDataFolder`), which only 语阅 can see. Android asks the phone's Google
+ * reader's Drive (`appDataFolder`), which only Readly can see. Android asks the phone's Google
  * account for that one permission, in the system's own sheet; nothing about the account is kept
- * but its address, to show. 语阅's Android client sits in the same Google Cloud project as the
+ * but its address, to show. Readly's Android client sits in the same Google Cloud project as the
  * Apple one, so both see the same hidden folder.
  */
 object DriveAuth {
@@ -142,9 +142,9 @@ object DriveAuth {
                     if (query["error"] == "access_denied") userCanceled = true
                     if (ok) code = query["code"]
                     val body = if (ok) {
-                        "<!doctype html><meta charset=utf-8><body style='font:16px sans-serif;padding:48px 24px;text-align:center'>已完成 Google Drive 授权，现在可以返回语阅。</body>"
+                        "<!doctype html><meta charset=utf-8><body style='font:16px sans-serif;padding:48px 24px;text-align:center'>已完成 Google Drive 授权，现在可以返回 Readly。</body>"
                     } else {
-                        "<!doctype html><meta charset=utf-8><body style='font:16px sans-serif;padding:48px 24px;text-align:center'>授权未完成，请返回语阅重试。</body>"
+                        "<!doctype html><meta charset=utf-8><body style='font:16px sans-serif;padding:48px 24px;text-align:center'>授权未完成，请返回 Readly 重试。</body>"
                     }
                     val bodyBytes = body.toByteArray(Charsets.UTF_8)
                     val head = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${bodyBytes.size}\r\nConnection: close\r\n\r\n"

@@ -368,7 +368,7 @@ public sealed class WifiTransferService : IDisposable
         string templatePath = Path.Combine(AppContext.BaseDirectory, "Assets", "Shared", "wifi-page.html");
         string lang = L10n.IsEnglish ? "en" : (L10n.IsTraditional ? "zh-Hant" : "zh-Hans");
         string dev = Environment.MachineName;
-        string title = L10n.T("语阅 · Wi‑Fi 传书");
+        string title = L10n.T("Readly · Wi‑Fi 传书");
         string html = File.Exists(templatePath)
             ? File.ReadAllText(templatePath)
             : $"<!doctype html><html><body><h1>{title}</h1></body></html>";
@@ -385,7 +385,7 @@ public sealed class WifiTransferService : IDisposable
             .Replace("{{done}}", $"\"{L10n.T("已加入书架")}\"")
             .Replace("{{queued}}", $"\"{L10n.T("排队中")}\"")
             .Replace("{{importing}}", $"\"{L10n.T("正在加入书架…")}\"")
-            .Replace("{{gone}}", L10n.Tr($"与 {dev} 的连接已断开。请回到语阅的「Wi‑Fi 传书」页面，传输将自动从断点继续。", $"Lost connection to {dev}. Return to Wi-Fi Transfer in Yuyue to resume."))
+            .Replace("{{gone}}", L10n.Tr($"与 {dev} 的连接已断开。请回到 Readly 的「Wi‑Fi 传书」页面，传输将自动从断点继续。", $"Lost connection to {dev}. Return to Wi-Fi Transfer in Yuyue to resume."))
             .Replace("{{awake}}", L10n.Tr($"传输过程中请保持 {dev} 上的传书页面处于打开状态。", $"Keep the Wi-Fi Transfer window open on {dev} while sending."));
     }
 

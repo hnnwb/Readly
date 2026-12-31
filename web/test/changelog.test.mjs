@@ -16,7 +16,7 @@ const SITE_JS = path.join(ROOT, 'dist', 'site.js');
 
 const SAMPLE_ZH_HANS = `# 更新日志（简体中文）
 
-## [0.1.9](https://github.com/inokoru/yuyue/compare/v0.1.8...v0.1.9) - 2026-11-29
+## [0.1.9](https://github.com/hnnwb/Readly/compare/v0.1.8...v0.1.9) - 2026-11-29
 
 0.1.9 改进了词典导入与 Windows 阅读体验。
 
@@ -25,7 +25,7 @@ const SAMPLE_ZH_HANS = `# 更新日志（简体中文）
 - **词典导入**：全端改进词典导入。
 - **导入与阅读**（Windows）：目录跳转会落到正确的章节。
 
-## [0.1.8](https://github.com/inokoru/yuyue/compare/v0.1.7...v0.1.8) - 2026-11-27
+## [0.1.8](https://github.com/hnnwb/Readly/compare/v0.1.7...v0.1.8) - 2026-11-27
 
 0.1.8 优化了 Mac 体验。
 
@@ -36,7 +36,7 @@ const SAMPLE_ZH_HANS = `# 更新日志（简体中文）
 
 const SAMPLE_ZH_HANT = `# 更新日誌（繁體中文）
 
-## [0.1.9](https://github.com/inokoru/yuyue/compare/v0.1.8...v0.1.9) - 2026-11-29
+## [0.1.9](https://github.com/hnnwb/Readly/compare/v0.1.8...v0.1.9) - 2026-11-29
 
 0.1.9 改進了詞典匯入與 Windows 閱讀體驗。
 
@@ -45,7 +45,7 @@ const SAMPLE_ZH_HANT = `# 更新日誌（繁體中文）
 - **詞典匯入**：全端改進詞典匯入。
 - **匯入與閱讀**（Windows）：目錄跳轉會落到正確的章節。
 
-## [0.1.8](https://github.com/inokoru/yuyue/compare/v0.1.7...v0.1.8) - 2026-11-27
+## [0.1.8](https://github.com/hnnwb/Readly/compare/v0.1.7...v0.1.8) - 2026-11-27
 
 0.1.8 優化了 Mac 體驗。
 
@@ -56,7 +56,7 @@ const SAMPLE_ZH_HANT = `# 更新日誌（繁體中文）
 
 const SAMPLE_EN = `# Changelog (English)
 
-## [0.1.9](https://github.com/inokoru/yuyue/compare/v0.1.8...v0.1.9) - 2026-11-29
+## [0.1.9](https://github.com/hnnwb/Readly/compare/v0.1.8...v0.1.9) - 2026-11-29
 
 0.1.9 improves dictionary imports and Windows reading.
 
@@ -65,7 +65,7 @@ const SAMPLE_EN = `# Changelog (English)
 - **Dictionary import**: improved dictionary import on all platforms.
 - **Import and reading** (Windows): table-of-contents jumps land correctly.
 
-## [0.1.8](https://github.com/inokoru/yuyue/compare/v0.1.7...v0.1.8) - 2026-11-27
+## [0.1.8](https://github.com/hnnwb/Readly/compare/v0.1.7...v0.1.8) - 2026-11-27
 
 0.1.8 polishes Mac reading.
 

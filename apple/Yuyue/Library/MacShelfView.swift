@@ -195,7 +195,7 @@ struct MacShelfView: View {
                 .presentationBackground(YYColor.bg)
         }
         .deletingRecord($deletingRecord, library: library)
-        // 反馈 from the sidebar or 帮助 › 给语阅反馈… (which may come from a book's window).
+        // 反馈 from the sidebar or 帮助 › 给 Readly 反馈… (which may come from a book's window).
         .sheet(isPresented: $feedbackShown) {
             FeedbackForm { feedbackShown = false }
                 .frame(width: 500)
@@ -2125,7 +2125,7 @@ struct MacShelfView: View {
         }
     }
 
-    /// Files opened with 语阅 from 访达, all of them on one import card.
+    /// Files opened with Readly from 访达, all of them on one import card.
     private func takeOpenedFiles() {
         let urls = AppDelegate.waiting
         guard !urls.isEmpty else { return }

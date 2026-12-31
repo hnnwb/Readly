@@ -343,7 +343,7 @@ public sealed partial class SettingsView
                 });
                 compactTop.Children.Add(new TextBlock
                 {
-                    Text = L10n.T("语阅样张"),
+                    Text = L10n.T("Readly 样张"),
                     FontSize = 11,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = new SolidColorBrush(pillInk),

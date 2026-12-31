@@ -94,9 +94,9 @@ object ImmersivePrefs {
 }
 
 /**
- * 读书时通知不打扰 (打开沉浸阅读时，语阅顺手打开勿扰，快捷开关上写着"由语阅打开"；离开书页
+ * 读书时通知不打扰 (打开沉浸阅读时，Readly 顺手打开勿扰，快捷开关上写着"由 Readly 打开"；离开书页
  * 就关掉，你自己开的勿扰不会被动). An automatic rule of the app's own, so the system shows it as
- * turned on by 语阅, and turning it off never ends a Do Not Disturb the reader turned on.
+ * turned on by Readly, and turning it off never ends a Do Not Disturb the reader turned on.
  */
 object DoNotDisturb {
     private val condition: Uri get() = Uri.parse("condition://app.yuyue/reading")
@@ -108,7 +108,7 @@ object DoNotDisturb {
 
     fun allowed(context: Context): Boolean = Build.VERSION.SDK_INT >= 29 && manager(context).isNotificationPolicyAccessGranted
 
-    /** The system page where 语阅 is let in. */
+    /** The system page where Readly is let in. */
     fun ask(context: Context) {
         runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
@@ -119,7 +119,7 @@ object DoNotDisturb {
         val id = Prefs.string(RULE).takeIf { it.isNotEmpty() && nm.getAutomaticZenRule(it) != null } ?: run {
             if (!on) return
             val rule = AutomaticZenRule(
-                t("语阅 · 沉浸阅读"), null, ComponentName(context, AppActivity::class.java), condition, null,
+                t("Readly · 沉浸阅读"), null, ComponentName(context, AppActivity::class.java), condition, null,
                 NotificationManager.INTERRUPTION_FILTER_PRIORITY, true,
             )
             nm.addAutomaticZenRule(rule).also { Prefs.set(RULE, it) }
@@ -235,7 +235,7 @@ fun ImmersiveSettings(model: ReaderModel?) {
         row { SwitchRow(t("隐藏书伴提示与难词注释"), hints) { hints = it; model?.applyImmersive() } }
     }
     if (quiet && !DoNotDisturb.allowed(context)) {
-        YYNote(t("请在系统设置中允许语阅管理勿扰权限，以便阅读时自动开启勿扰。"))
+        YYNote(t("请在系统设置中允许 Readly 管理勿扰权限，以便阅读时自动开启勿扰。"))
         Spacer(Modifier.height(8.dp))
         YYButton(t("打开设置"), ButtonKind.Raised, ButtonSize.Small) { DoNotDisturb.ask(context) }
     } else if (quiet) {

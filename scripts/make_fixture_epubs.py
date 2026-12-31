@@ -166,7 +166,7 @@ def edge_cases():
     ]
     write_epub(os.path.join(BOOKS, "edge-cases.epub"), [
         ("META-INF/container.xml", CONTAINER),
-        ("OEBPS/content.opf", opf(ident, "边界情况", "语阅", "zh-CN", items, ["c1", "c2"])),
+        ("OEBPS/content.opf", opf(ident, "边界情况", "Readly", "zh-CN", items, ["c1", "c2"])),
         ("OEBPS/nav.xhtml", nav("zh-CN", toc)),
         ("OEBPS/toc.ncx", ncx(ident, "边界情况", toc)),
         ("OEBPS/style.css", STYLE),

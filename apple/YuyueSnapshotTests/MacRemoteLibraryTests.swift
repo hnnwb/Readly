@@ -237,7 +237,7 @@ struct MacRemoteLibraryTests {
                 RemoteEntry(id: "b3", title: "The Great Gatsby", author: "F. Scott Fitzgerald", kind: .book(URL(string: "http://127.0.0.1:8780/opds/file/great-gatsby.epub")!, type: "application/epub+zip"), size: 320_000, format: "EPUB"),
                 RemoteEntry(id: "b4", title: "Pride and Prejudice", author: "Jane Austen", kind: .book(URL(string: "http://127.0.0.1:8780/opds/file/pride-and-prejudice.epub")!, type: "application/epub+zip"), size: 480_000, format: "EPUB"),
                 RemoteEntry(id: "b5", title: "乡土中国", author: "费孝通", kind: .book(URL(string: "http://127.0.0.1:8780/opds/file/xiangtu.epub")!, type: "application/epub+zip"), size: 240_000, format: "EPUB"),
-                RemoteEntry(id: "b6", title: "示例 PDF 文档", author: "语阅测试", kind: .book(URL(string: "http://127.0.0.1:8780/opds/file/sample.pdf")!, type: "application/pdf"), size: 128_000, format: "PDF"),
+                RemoteEntry(id: "b6", title: "示例 PDF 文档", author: "Readly 测试", kind: .book(URL(string: "http://127.0.0.1:8780/opds/file/sample.pdf")!, type: "application/pdf"), size: 128_000, format: "PDF"),
             ],
             search: "http://127.0.0.1:8780/opds/search?q={searchTerms}"
         )

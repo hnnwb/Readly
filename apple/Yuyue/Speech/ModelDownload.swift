@@ -8,7 +8,7 @@ import YuyueCore
 ///    超时或报错时自动无感回退 GitHub Releases；海外环境优先 GitHub Releases，失败回退魔搭。
 /// 2. 断点续传：保留 `.part` 临时文件，重连或切源时自动带 `Range` 头续传；最终按 BLAKE3 强校验。
 nonisolated enum ModelDownload {
-    static let githubReleaseBase = "https://github.com/inokoru/yuyue/releases/download/models-1/"
+    static let githubReleaseBase = "https://github.com/hnnwb/Readly/releases/download/models-1/"
     static let modelScopeRepo = "nowtin/yuyue-models"
     static let modelScopeBase = "https://modelscope.cn/models/\(modelScopeRepo)/resolve/master/"
 

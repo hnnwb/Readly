@@ -1,6 +1,6 @@
 # 反馈与崩溃上报
 
-语阅在 Apple（iOS / iPadOS / macOS）、Android 和 Windows 端统一采用 **AirFeedback** 单通道直连方案：用户在应用内填写反馈正文、可选附带截图与基础设备信息，客户端直接向 AirFeedback 接入点发起 HTTPS POST。表单内不收集邮箱或任何联系方式（需要回复的用户可通过表单内置的 `mailto:yuyue.app@icloud.com` 入口用本机邮件客户端直接发信），**反馈正文与截图会公开到 GitHub**。
+Readly 在 Apple（iOS / iPadOS / macOS）、Android 和 Windows 端统一采用 **AirFeedback** 单通道直连方案：用户在应用内填写反馈正文、可选附带截图与基础设备信息，客户端直接向 AirFeedback 接入点发起 HTTPS POST。表单内不收集邮箱或任何联系方式（需要回复的用户可通过表单内置的 `mailto:yuyue.app@icloud.com` 入口用本机邮件客户端直接发信），**反馈正文与截图会公开到 GitHub**。
 
 ```
 Apple (iOS / iPadOS / macOS) ──┐

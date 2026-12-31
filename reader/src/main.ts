@@ -1,4 +1,4 @@
-// 语阅 reader: runs inside the section document (contract §2), exposes window.yy (§4) and posts
+// Readly reader: runs inside the section document (contract §2), exposes window.yy (§4) and posts
 // messages to native (§5).
 
 import { post, log, Geometry, VisibleSpan } from './bridge';

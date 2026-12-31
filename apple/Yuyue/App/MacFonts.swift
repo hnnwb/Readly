@@ -473,7 +473,7 @@ struct FontBook: View {
         }
         if id.fileName != nil { return String(localized: "\(kind) · 手动导入") }
         if id.localFamily != nil { return String(localized: "\(kind) · 这台 Mac 上的") }
-        return String(localized: "\(kind) · 语阅自带")
+        return String(localized: "\(kind) · Readly 自带")
     }
 
     private var footer: some View {

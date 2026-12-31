@@ -416,7 +416,6 @@ private fun Main(library: Library, push: (MePage) -> Unit) {
                 link(MePage.History, if (n > 0) t("今天 %lld 处", n) else null, push)
             }
             Group(null) {
-                link(MePage.Feedback, if (app.yuyue.feedback.Feedback.EARLY) t("早期版本") else null, push)
                 // A new version lights its dot here; 检查更新 is inside 关于.
                 row {
                     val update = app.yuyue.update.Updates
@@ -895,7 +894,7 @@ private fun About(push: (MePage) -> Unit) {
                 contentDescription = null,
                 modifier = Modifier.size(YY.s(64)),
             )
-            Text(t("语阅"), style = YY.font(17f, FontWeight.Bold), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(10)))
+            Text(t("Readly"), style = YY.font(17f, FontWeight.Bold), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(10)))
             Text(t("版本 %@", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"), style = YY.font(10f, tnum = true), color = YY.c.t3)
             Text(t("免费，书库与笔记留在本地，没有账号与广告。"), style = YY.font(12.5f, FontWeight.SemiBold), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(22), bottom = YY.s(14)))
             Row(
@@ -905,13 +904,13 @@ private fun About(push: (MePage) -> Unit) {
                     .clip(CircleShape)
                     .background(YY.c.card, CircleShape)
                     .border(0.5.dp, starBorder, CircleShape)
-                    .clickable { open.openUri("https://github.com/inokoru/yuyue") }
+                    .clickable { open.openUri("https://github.com/hnnwb/Readly") }
                     .padding(horizontal = YY.s(14), vertical = YY.s(7)),
                 horizontalArrangement = Arrangement.spacedBy(YY.s(6)),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.starFill, contentDescription = null, tint = starGold, modifier = Modifier.size(YY.s(13)))
-                Text(t("给语阅点个 Star"), style = YY.font(12f, FontWeight.Medium), color = YY.c.t1)
+                Text(t("给 Readly 点个 Star"), style = YY.font(12f, FontWeight.Medium), color = YY.c.t1)
                 Icon(Icons.external, contentDescription = null, tint = YY.c.t3, modifier = Modifier.size(YY.s(11.5f)))
             }
         }
@@ -943,8 +942,7 @@ private fun About(push: (MePage) -> Unit) {
         Spacer(Modifier.height(YY.s(12)))
         YYGroup {
             row { YYRow(t("作者"), Icons.person, "nowtin", chevron = true) { open.openUri("https://github.com/nowtin") } }
-            row { YYRow(t("源代码"), Icons.link, "GitHub", chevron = true) { open.openUri("https://github.com/inokoru/yuyue") } }
-            row { YYRow(t("问题与建议"), Icons.feedback, t("前往 GitHub 反馈"), chevron = true) { open.openUri("https://github.com/inokoru/yuyue/issues") } }
+            row { YYRow(t("源代码"), Icons.link, "GitHub", chevron = true) { open.openUri("https://github.com/hnnwb/Readly") } }
         }
         Box(Modifier.fillMaxWidth().padding(top = YY.s(96), bottom = YY.s(40)), contentAlignment = Alignment.Center) { PencilSignature() }
     }
@@ -962,16 +960,16 @@ private fun TextPage(text: String) {
 }
 
 private val PRIVACY: String
-    get() = t("语阅没有账号、没有广告，也不做跨应用追踪。你的书、进度、笔记、划线和搜索词都只留在本地设备。") + "\n\n" +
+    get() = t("Readly 没有账号、没有广告，也不做跨应用追踪。你的书、进度、笔记、划线和搜索词都只留在本地设备。") + "\n\n" +
         t("匿名使用统计：默认开启，仅记录功能使用形态（如导入格式、界面浏览、朗读与音频功能使用），不关联个人身份，绝不收集书名、作者、文件名、笔记、划线、搜索词、网址或邮箱；随时可以在「我的 › 关于」关闭。") + "\n\n" +
-        t("书籍、进度、笔记和生词均保存在本机。开启同步时，数据仅在你的设备与自行选择的网盘（WebDAV、Google Drive 或 S3 对象存储）之间传输，语阅不会经过或存储你的数据。") + "\n\n" +
+        t("书籍、进度、笔记和生词均保存在本机。开启同步时，数据仅在你的设备与自行选择的网盘（WebDAV、Google Drive 或 S3 对象存储）之间传输，Readly 不会经过或存储你的数据。") + "\n\n" +
         t("百度在线语音与微软 Edge 语音会将当前朗读的句子发送至对应语音服务；主动使用在线多引擎翻译时，仅将选中文本发往所选翻译引擎；试听页每日名句按需拉取一言接口；书伴、自行配置的云端语音和笔记导出仅在你启用并填写个人密钥时联网，提问、朗读文本或笔记直接发往你选择的服务商；密钥仅加密保存在本机。") + "\n\n" +
         t("本地模型与声音包：对齐模型、离线语音模型、开源字体和内置声音包会在你需要时从 GitHub Releases、魔搭（ModelScope）或 Hugging Face 下载，运行全在这台设备上完成，原文与录音不出本机。") + "\n\n" +
         t("问题反馈：只有在你主动提交反馈时才会联网，不收集邮箱，正文和截图会公开到 GitHub。") + "\n\n" +
         t("检查更新：从 GitHub 下载安装的版本每天从 GitHub 取一个小文件，看有没有新版本，不带任何关于你和设备的信息；在我的 › 关于 › 检查更新里能关掉。App Store 和 Google Play 的版本不查，由商店更新。")
 
 private val LICENCES: String
-    get() = t("语阅用到了这些开源项目，感谢它们的作者：") + "\n\n" +
+    get() = t("Readly 用到了这些开源项目，感谢它们的作者：") + "\n\n" +
         "UniFFI (MPL-2.0) · rusqlite / SQLite (MIT / Public Domain) · serde, serde_json, regex, encoding_rs, chardetng, zip, html5ever, roxmltree, ICU4X, blake3, percent-encoding, thiserror, aho-corasick, base64, flate2, getrandom, lewton, markup5ever_rcdom, ripemd (MIT / Apache-2.0) · rars, rust-lzo1x (MIT) · foliate-js (MIT) · zhconv (GPL-2.0-or-later) · OpenCC dictionaries (Apache-2.0) · ECDICT (MIT) · pinyin, pypinyin (MIT) · ONNX Runtime, transcribe.cpp / ggml (MIT) · OkHttp, JNA (Apache-2.0) · AndroidX, Jetpack Compose, Media3, kotlinx.coroutines, Haze, AndroidLiquidGlass / Backdrop (Apache-2.0) · Sparkle (MIT) · PdfPig (Apache-2.0) · Simple Icons (CC0 1.0) · Kokoro-82M-v1.1-zh (Apache-2.0) · Cohere Transcribe 2.0 Nano / Full (Apache-2.0) · Silero VAD v6.2 (MIT) · NVIDIA Sortformer v2.1 (NVIDIA Open Model License)" + "\n\n" +
         t("完整的许可文本随源代码一起发布。")
 

@@ -2,7 +2,7 @@
 import SwiftUI
 import YuyueCore
 
-/// iPhone 播客首页 — 与 Mac 端同源的语阅宣白纸面 + 0.5pt 净白卡片 + 圆形工具钮 + 分段声轨。
+/// iPhone 播客首页 — 与 Mac 端同源的 Readly 宣白纸面 + 0.5pt 净白卡片 + 圆形工具钮 + 分段声轨。
 /// 嵌入在 `PhoneShelf` 的「播客 ⌄」标题与底部悬浮岛之间；外观纸色自动跟随全局「设置 · 外观」。
 struct PhonePodcasts: View {
     let library: Library

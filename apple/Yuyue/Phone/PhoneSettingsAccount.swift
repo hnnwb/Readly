@@ -891,7 +891,7 @@ struct PhoneKosync: View {
 
 // MARK: - 存储空间
 
-/// 存储空间: what 语阅 takes, the books deleted (kept 30 days), and each book from the largest.
+/// 存储空间: what Readly takes, the books deleted (kept 30 days), and each book from the largest.
 struct PhoneStorage: View {
     let library: Library
     @State private var usage: StorageUsage?
@@ -1255,17 +1255,17 @@ struct PhoneAbout: View {
         YYPage {
             VStack(spacing: 0) {
                 YuyueMark(px: 64)
-                Text("语阅").font(YYUI.font(17, .bold)).foregroundStyle(YYColor.t1).padding(.top, YYUI.s(10))
+                Text("Readly").font(YYUI.font(17, .bold)).foregroundStyle(YYColor.t1).padding(.top, YYUI.s(10))
                 Text("版本 \(version)").font(YYUI.font(10).monospacedDigit()).foregroundStyle(YYColor.t3).padding(.top, 2)
                 Text("免费，书库与笔记留在本地，没有账号与广告。")
                     .font(YYUI.font(12.5, .semibold)).foregroundStyle(YYColor.t1)
                     .padding(.top, YYUI.s(22)).padding(.bottom, YYUI.s(14))
-                Link(destination: URL(string: "https://github.com/inokoru/yuyue")!) {
+                Link(destination: URL(string: "https://github.com/hnnwb/Readly")!) {
                     HStack(spacing: YYUI.s(6)) {
                         Image(systemName: "star.fill")
                             .font(.system(size: YYUI.s(12), weight: .medium))
                             .foregroundStyle(starColor)
-                        Text("给语阅点个 Star")
+                        Text("给 Readly 点个 Star")
                             .font(YYUI.font(12, .medium))
                             .foregroundStyle(YYColor.t1)
                         Image(systemName: "arrow.up.right.square")
@@ -1339,11 +1339,11 @@ struct PhoneAbout: View {
                     YYRow(String(localized: "作者"), icon: "person", value: "nowtin", chevron: true)
                 }
                 .buttonStyle(.plain)
-                Link(destination: URL(string: "https://github.com/inokoru/yuyue")!) {
+                Link(destination: URL(string: "https://github.com/hnnwb/Readly")!) {
                     YYRow(String(localized: "源代码"), icon: "link", value: String(localized: "GitHub"), chevron: true)
                 }
                 .buttonStyle(.plain)
-                Link(destination: URL(string: "https://github.com/inokoru/yuyue/issues")!) {
+                Link(destination: URL(string: "https://github.com/hnnwb/Readly/issues")!) {
                     YYRow(String(localized: "问题与建议"), icon: "exclamationmark.bubble", value: String(localized: "前往 GitHub 反馈"), chevron: true)
                 }
                 .buttonStyle(.plain)
@@ -1360,15 +1360,15 @@ struct PhoneAbout: View {
     }
 
     static var licences: String {
-        String(localized: "语阅用到了这些开源项目，感谢它们的作者：") + "\n\n"
+        String(localized: "Readly 用到了这些开源项目，感谢它们的作者：") + "\n\n"
             + "UniFFI (MPL-2.0) · rusqlite / SQLite (MIT / Public Domain) · serde, serde_json, regex, encoding_rs, chardetng, zip, html5ever, roxmltree, ICU4X, blake3, percent-encoding, thiserror, aho-corasick, base64, crypto_box, flate2, getrandom, lewton, markup5ever_rcdom, ripemd (MIT / Apache-2.0) · rars, rust-lzo1x (MIT) · foliate-js (MIT) · zhconv (GPL-2.0-or-later) · OpenCC dictionaries (Apache-2.0) · ECDICT (MIT) · pinyin, pypinyin (MIT) · ONNX Runtime, transcribe.cpp / ggml (MIT) · OkHttp, JNA (Apache-2.0) · AndroidX, Jetpack Compose, Media3, kotlinx.coroutines, Haze (Apache-2.0) · Sparkle (MIT) · PdfPig (Apache-2.0) · Simple Icons (CC0 1.0) · Kokoro-82M-v1.1-zh (Apache-2.0) · Cohere Transcribe 2.0 Nano / Full (Apache-2.0) · Silero VAD v6.2 (MIT) · NVIDIA Sortformer v2.1 (NVIDIA Open Model License)"
             + "\n\n" + String(localized: "完整的许可文本随源代码一起发布。")
     }
 
     static var privacy: String {
-        [String(localized: "语阅没有账号、没有广告，也不做跨应用追踪。你的书、进度、笔记、划线和搜索词都只留在本地设备。"),
+        [String(localized: "Readly 没有账号、没有广告，也不做跨应用追踪。你的书、进度、笔记、划线和搜索词都只留在本地设备。"),
          String(localized: "匿名使用统计：默认开启，仅记录功能使用形态（如导入格式、界面浏览、朗读与音频功能使用），不关联个人身份，绝不收集书名、作者、文件名、笔记、划线、搜索词、网址或邮箱；随时可以在「我的 › 关于」关闭。"),
-         String(localized: "书、进度、笔记和生词都保存在这台设备上。开启同步后，它们只在你的设备和你选择的网盘（iCloud 云盘、WebDAV、Google Drive 或 S3 对象存储）之间传输，语阅看不到。"),
+         String(localized: "书、进度、笔记和生词都保存在这台设备上。开启同步后，它们只在你的设备和你选择的网盘（iCloud 云盘、WebDAV、Google Drive 或 S3 对象存储）之间传输，Readly 看不到。"),
          String(localized: "书伴默认使用设备自带模型，无需联网。当你填写自己的密钥时，提问和书中相关片段会直接发给你所选的服务商，费用和隐私条款按你与服务商的约定；密钥仅保存在这台设备的钥匙串中，不同步、不上传。"),
          String(localized: "百度在线语音和微软 Edge 语音会将当前朗读的句子发往对应在线语音服务；自行配置的云端声音和笔记导出（Notion、flomo、新枝）仅在你选用并填写密钥或链接时联网，朗读句子或笔记内容直接发往你所选服务。已朗读的音频缓存在本机。"),
          String(localized: "查词翻译与本地模型：离线词典查词在本机完成；主动使用在线多引擎翻译时，仅将选中文本发往所选翻译引擎；按需从 GitHub Releases、魔搭（ModelScope）或 Hugging Face 下载的对齐模型、声音包、开源字体与离线语音模型都在本机运行（字体预览样字按需从 Google Fonts 加载，试听页每日名句按需拉取一言接口），书库与录音不出这台设备。"),
@@ -1474,7 +1474,7 @@ private struct PhoneChangelog: View {
                 }
                 HStack {
                     Spacer()
-                    Link(String(localized: "在 GitHub 查看全部发布记录"), destination: URL(string: "https://github.com/inokoru/yuyue/releases")!)
+                    Link(String(localized: "在 GitHub 查看全部发布记录"), destination: URL(string: "https://github.com/hnnwb/Readly/releases")!)
                         .font(YYUI.font(12, .medium))
                     Spacer()
                 }

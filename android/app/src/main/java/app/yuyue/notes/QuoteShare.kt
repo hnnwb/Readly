@@ -65,7 +65,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /** 分享书摘, as on Apple: one highlighted sentence on a card, with a little
- *  cover and where it comes from, a small 语阅 in the corner, and the thought if wanted. */
+ *  cover and where it comes from, a small Readly in the corner, and the thought if wanted. */
 class QuoteShare(val text: String, val note: String?, val title: String, val author: String?, val chapter: String?, val coverPath: String?)
 
 enum class QuoteLook(val key: String) {
@@ -133,7 +133,7 @@ private fun QuoteCard(quote: QuoteShare, look: QuoteLook, shape: QuoteShape, wit
                     val sub = listOfNotNull(quote.author, quote.chapter).joinToString(" · ")
                     if (sub.isNotEmpty()) Text(sub, fontSize = 9.5.sp, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Text(t("语阅"), fontSize = 9.5.sp, letterSpacing = 1.2.sp, color = c.ink2.copy(alpha = 0.8f))
+                Text(t("Readly"), fontSize = 9.5.sp, letterSpacing = 1.2.sp, color = c.ink2.copy(alpha = 0.8f))
             }
         }
     }

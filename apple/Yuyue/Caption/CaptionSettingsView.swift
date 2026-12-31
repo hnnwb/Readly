@@ -1684,7 +1684,7 @@ struct CaptionSettingsSections: View {
             dividedCard {
                 captionRow(
                     String(localized: "何时显示"),
-                    detail: isMac ? String(localized: "默认切离阅读窗后自动出现，回到书页自动隐藏") : String(localized: "默认切到其他应用时自动出现，回到语阅自动收起"),
+                    detail: isMac ? String(localized: "默认切离阅读窗后自动出现，回到书页自动隐藏") : String(localized: "默认切到其他应用时自动出现，回到 Readly 自动收起"),
                     stackWhenNarrow: true
                 ) {
                     YYSegments(
@@ -1809,7 +1809,7 @@ struct CaptionSettingsSections: View {
                     }
                     shortcutRow(
                         String(localized: "收藏当前句到笔记"),
-                        detail: String(localized: "不用切回语阅，直接记入本书笔记"),
+                        detail: String(localized: "不用切回 Readly，直接记入本书笔记"),
                         keys: "⌥ ⇧ M"
                     )
                     shortcutRow(String(localized: "跳回原书当前句"), keys: "⌥ ⇧ B")

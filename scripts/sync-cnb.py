@@ -325,7 +325,7 @@ def verify_public_urls(cnb_repo: str, tag: str, filenames: list[str], check_late
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="同步语阅代码与安装包到 CNB.cool Releases")
+    parser = argparse.ArgumentParser(description="同步Readly代码与安装包到 CNB.cool Releases")
     parser.add_argument("version", nargs="?", help="版本号（如 0.1.2），默认读取 apple/project.yml")
     parser.add_argument("--beta", help="测试版序号（如 1 对应 v0.2.0-beta.1）")
     parser.add_argument("--repo", default=os.environ.get("CNB_REPO", DEFAULT_CNB_REPO), help="CNB 仓库路径（默认 inokoru/yuyue）")
@@ -339,7 +339,7 @@ def main() -> None:
     version = args.version or detect_current_version(root)
     shown = f"{version}-beta.{args.beta}" if args.beta else version
     tag = f"v{shown}"
-    title = f"语阅 {version}" + (f" 测试版 {args.beta}" if args.beta else "")
+    title = f"Readly {version}" + (f" 测试版 {args.beta}" if args.beta else "")
     prerelease = bool(args.beta)
 
     release_dir = root / "dist" / f"release-{version}"
@@ -347,7 +347,7 @@ def main() -> None:
         sys.exit(f"找不到发布产物目录：{release_dir}\n请先运行 scripts/publish-release.sh 生成该版本产物。")
 
     notes_file = root / "dist" / f"release-{version}-notes.md"
-    body = notes_file.read_text(encoding="utf-8") if notes_file.is_file() else f"语阅 {shown}"
+    body = notes_file.read_text(encoding="utf-8") if notes_file.is_file() else f"Readly {shown}"
 
     token = read_token(Path(args.token_file).expanduser())
 

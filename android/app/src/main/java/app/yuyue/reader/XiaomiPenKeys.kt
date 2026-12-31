@@ -6,7 +6,7 @@ import android.view.KeyEvent
 /**
  * Xiaomi Focus Pen Pro gestures (#7875) arrive as KEYCODE_BUTTON_7..10 only
  * while HyperOS's pen engine has registered the app. There is no separate
- * "learn mode" in 语阅: these reuse the same page-turn handler as volume keys.
+ * "learn mode" in Readly: these reuse the same page-turn handler as volume keys.
  * Only slide up/down are used — squeeze and double tap are left out.
  */
 object XiaomiPenKeys {

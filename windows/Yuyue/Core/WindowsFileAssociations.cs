@@ -21,7 +21,7 @@ public static class WindowsFileAssociations
         new(".md",       "Yuyue.MD",       "Markdown 文档", "book-md.ico"),
         new(".markdown", "Yuyue.MD",       "Markdown 文档", "book-md.ico"),
         new(".m4b",      "Yuyue.M4B",      "M4B 有声书",    "book-audio.ico"),
-        new(".yuyue",    "Yuyue.Snapshot", "语阅书库快照",  "book-yuyue.ico"),
+        new(".yuyue",    "Yuyue.Snapshot", "Readly 书库快照",  "book-yuyue.ico"),
     ];
 
     private const string FallbackIconFile = "book-doc.ico";

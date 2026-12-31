@@ -49,7 +49,7 @@ fun WatchedPage(library: Library) {
     }
     YYPage {
         Text(
-            t("放入此文件夹的书籍，下次打开语阅时将自动导入。可以选择本机任意文件夹，例如「下载」或网盘应用同步的目录。"),
+            t("放入此文件夹的书籍，下次打开 Readly 时将自动导入。可以选择本机任意文件夹，例如「下载」或网盘应用同步的目录。"),
             style = YY.font(10.5f), color = YY.c.t2, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = YY.s(10), bottom = YY.s(14)),
         )
         YYGroup {

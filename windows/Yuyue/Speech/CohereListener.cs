@@ -38,7 +38,7 @@ public static class CohereListener
     public static readonly CohereTierSpec NanoSpec = new(
         AsrModelTier.Nano,
         "cohere-transcribe-2.0-nano-Q4_K_M.gguf",
-        "https://github.com/inokoru/yuyue/releases/download/models-1/cohere-transcribe-2.0-nano-Q4_K_M.gguf",
+        "https://github.com/hnnwb/Readly/releases/download/models-1/cohere-transcribe-2.0-nano-Q4_K_M.gguf",
         "https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/main/cohere-transcribe-2.0-nano-Q4_K_M.gguf",
         "ad4afeba0dd8b069d64edc4dc69e6f98d130052c7dca7f9ee978dfbf69501cea",
         334_728_224L,
@@ -47,7 +47,7 @@ public static class CohereListener
     public static readonly CohereTierSpec FullSpec = new(
         AsrModelTier.Full,
         "cohere-transcribe-2.0-Q4_K_M.gguf",
-        "https://github.com/inokoru/yuyue/releases/download/models-1/cohere-transcribe-2.0-Q4_K_M.gguf",
+        "https://github.com/hnnwb/Readly/releases/download/models-1/cohere-transcribe-2.0-Q4_K_M.gguf",
         "https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf/resolve/main/cohere-transcribe-2.0-Q4_K_M.gguf",
         "sha256:27ce7f9d9a69bf00353e8d69a17a4a79f070fad993a3e836ab76514589da8890",
         1_404_711_296L,
@@ -55,14 +55,14 @@ public static class CohereListener
 
     // Optional Silero neural VAD (1.2 MB, MIT)
     public const string VadFileName = "silero-vad-v6.2-F32.gguf";
-    public const string VadUrl = "https://github.com/inokoru/yuyue/releases/download/models-1/silero-vad-v6.2-F32.gguf";
+    public const string VadUrl = "https://github.com/hnnwb/Readly/releases/download/models-1/silero-vad-v6.2-F32.gguf";
     public const string VadHfUrl = "https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/resolve/main/silero-vad-v6.2-F32.gguf";
     public const string VadDigest = "sha256:0d871a800c420fdd5d1b17a3aea4296d1c39608f0ff4a9295eb76457eb1c88e6";
     public const long VadBytes = 1_241_056L;
 
     // Optional NVIDIA Sortformer 4-speaker diarizer (133 MB, NVIDIA Open Model License)
     public const string DiarizeFileName = "diar_streaming_sortformer_4spk-v2.1-Q8_0.gguf";
-    public const string DiarizeUrl = "https://github.com/inokoru/yuyue/releases/download/models-1/diar_streaming_sortformer_4spk-v2.1-Q8_0.gguf";
+    public const string DiarizeUrl = "https://github.com/hnnwb/Readly/releases/download/models-1/diar_streaming_sortformer_4spk-v2.1-Q8_0.gguf";
     public const string DiarizeHfUrl = "https://huggingface.co/handy-computer/diar_streaming_sortformer_4spk-v2.1-gguf/resolve/main/diar_streaming_sortformer_4spk-v2.1-Q8_0.gguf";
     public const string DiarizeDigest = "sha256:a5dacdc650790266c7a362e54e6bf51952015487edaa606c4e11632bc32442a9";
     public const long DiarizeBytes = 139_310_336L;

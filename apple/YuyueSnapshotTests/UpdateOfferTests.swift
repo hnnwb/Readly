@@ -14,7 +14,7 @@ final class UpdateOfferTests: XCTestCase {
             version: version,
             code: 19,
             date: date,
-            page: "https://github.com/inokoru/yuyue/releases/tag/v\(version)",
+            page: "https://github.com/hnnwb/Readly/releases/tag/v\(version)",
             apk: "",
             size: 0,
             sha256: "",
@@ -105,13 +105,13 @@ final class UpdateOfferTests: XCTestCase {
     }
 
     func testFeedbackMailtoURLAndClipboardFallback() {
-        let url = Feedback.mailtoURL(subject: "语阅反馈", message: "  翻页动画很顺滑  ", deviceSummary: "0.3.1 · macOS")
+        let url = Feedback.mailtoURL(subject: "Readly 反馈", message: "  翻页动画很顺滑  ", deviceSummary: "0.3.1 · macOS")
         let comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
         XCTAssertEqual(comps?.scheme, "mailto")
         XCTAssertEqual(comps?.path, Feedback.supportEmail)
         let subject = comps?.queryItems?.first(where: { $0.name == "subject" })?.value
         let body = comps?.queryItems?.first(where: { $0.name == "body" })?.value
-        XCTAssertEqual(subject, "语阅反馈")
+        XCTAssertEqual(subject, "Readly 反馈")
         XCTAssertEqual(body, "翻页动画很顺滑\n\n---\n0.3.1 · macOS")
 
         let longText = String(repeating: "语", count: Feedback.mailBodyMax + 100)

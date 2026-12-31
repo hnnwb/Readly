@@ -1324,7 +1324,7 @@ public static partial class L10n
         if (m.Success) return $"{m.Groups[1].Value} 項";
 
         m = RxYuyueVer().Match(s);
-        if (m.Success) return $"語閱 {m.Groups[1].Value}";
+        if (m.Success) return $"Readly {m.Groups[1].Value}";
 
         m = RxCheckedTodayAt().Match(s);
         if (m.Success) return $"今天 {m.Groups[1].Value} 檢查過";
@@ -1697,7 +1697,7 @@ public static partial class L10n
     [GeneratedRegex(@"^(\d+)\s*项$")]
     private static partial Regex RxChangelogItemsCount();
 
-    [GeneratedRegex(@"^语阅\s+(.+)$")]
+    [GeneratedRegex(@"^Readly\s+(.+)$")]
     private static partial Regex RxYuyueVer();
 
     [GeneratedRegex(@"^今天\s*(\d{1,2}:\d{2})\s*检查过$")]
