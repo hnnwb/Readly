@@ -1874,14 +1874,6 @@ public sealed partial class SettingsView
         };
         rightStack.Children.Add(new FluentSettingsCard("版本与更新", $"当前版本 {ver} ({build})", "info-circle", checkBtn, dark: dark));
 
-        var fbBtn = new Button { Style = (Style)Application.Current.Resources["YYFluentButtonStyle"], Content = YYChrome.MakeOpenContent("写反馈", dark) };
-        fbBtn.Click += async (_, _) =>
-        {
-            if (RootGrid.XamlRoot is { } xr)
-                await _library.Updates.ShowFeedbackComposerAsync(_ownerWindow, xr);
-        };
-        rightStack.Children.Add(new FluentSettingsCard("问题与建议", "可附截图，无需注册账号", "feedback", fbBtn, dark: dark));
-
         var logBtn = new Button { Style = (Style)Application.Current.Resources["YYFluentButtonStyle"], Content = L10n.T("查看") };
         logBtn.Click += async (_, _) =>
         {

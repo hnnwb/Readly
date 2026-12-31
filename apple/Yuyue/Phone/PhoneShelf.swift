@@ -873,7 +873,6 @@ struct PhoneShelf: View {
     /// PhonePodcasts' accent `+` menu beside the search bar.
     private var topButtons: some View {
         TopButtons {
-            TopButton(title: "反馈", symbol: "exclamationmark.bubble") { feedbackShown = true }
             if kind != .podcasts {
                 if kind != .books {
                     if library.importing > 0 {

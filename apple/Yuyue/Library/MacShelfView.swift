@@ -688,9 +688,6 @@ struct MacShelfView: View {
             syncStatus
             SidebarFootButton(symbol: "gearshape", label: String(localized: "设置")) { openSettings() }
                 .accessibilityIdentifier("yy.shelf.settings")
-            SidebarFootButton(symbol: "exclamationmark.bubble", label: String(localized: "反馈")) {
-                feedbackShown = true
-            }
         }
     }
 

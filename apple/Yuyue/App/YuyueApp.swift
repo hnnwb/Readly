@@ -49,7 +49,6 @@ struct YuyueApp: App {
                 .keyboardShortcut("o", modifiers: [.command, .shift])
             }
             ReaderCommands()
-            FeedbackCommands()
             UpdateCommands()
         }
 

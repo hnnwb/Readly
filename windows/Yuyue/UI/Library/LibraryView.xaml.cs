@@ -373,7 +373,6 @@ public sealed partial class LibraryView : UserControl, ITabContent, ILibraryHost
 
         QuickSearchIcon.Content = YYIcons.Make("search", 13, ThemeHelper.Brush(p.T2));
         SidebarAddCollectionBtn.Content = YYIcons.Make("plus", 11.5, ThemeHelper.Brush(p.T3));
-        IconFeedback.Content = YYIcons.Make("feedback", 14, ThemeHelper.Brush(p.T2));
         IconSettings.Content = YYIcons.Make("gear", 14, ThemeHelper.Brush(p.T2));
         var onAccent = ThemeHelper.OnAccentFill(tc.Fill);
         ImportBtnIcon.Content = YYIcons.Make("plus", 12.5, ThemeHelper.Brush(onAccent));
@@ -667,7 +666,6 @@ public sealed partial class LibraryView : UserControl, ITabContent, ILibraryHost
         GroupLabelNotes.Visibility = labelVis;
         GroupCollectionsHeader.Visibility = labelVis;
         SyncFooterLabel.Visibility = labelVis;
-        FeedbackFooterLabel.Visibility = labelVis;
         SettingsFooterLabel.Visibility = labelVis;
         SettingsFooterHint.Visibility = labelVis;
         _ownerWindow?.SyncTitleBarLeftSlot();

@@ -100,20 +100,6 @@
                     </Grid>
                 </Button>
                 <Button
-                    x:Name="FeedbackFooterBtn"
-                    Style="{StaticResource YYSidebarItemStyle}"
-                    ToolTipService.ToolTip="反馈"
-                    Click="FeedbackFooter_Click">
-                    <Grid ColumnSpacing="9">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="18" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <ContentPresenter x:Name="IconFeedback" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <TextBlock x:Name="FeedbackFooterLabel" Grid.Column="1" Text="反馈" FontSize="12.5" Foreground="{ThemeResource YYText1Brush}" VerticalAlignment="Center" />
-                    </Grid>
-                </Button>
-                <Button
                     x:Name="SettingsFooterBtn"
                     AutomationProperties.AutomationId="yy.shelf.settings"
                     Style="{StaticResource YYSidebarItemStyle}"

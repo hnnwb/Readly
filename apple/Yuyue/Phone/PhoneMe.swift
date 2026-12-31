@@ -208,12 +208,6 @@ struct PhoneMe: View {
 
     private var aboutGroup: some View {
         group(nil) {
-            Button { feedbackShown = true } label: {
-                YYRow(String(localized: "反馈"), icon: "exclamationmark.bubble", value: Feedback.early ? String(localized: "早期版本") : nil, chevron: true)
-                    .frame(minHeight: YYUI.s(36))
-                    .contentShape(.rect)
-            }
-            .buttonStyle(YYRowPressStyle())
             // A new version lights its dot here; 检查更新 is inside.
             NavigationLink { PhoneAbout() } label: {
                 YYRow(title: String(localized: "关于"), icon: "info.circle",

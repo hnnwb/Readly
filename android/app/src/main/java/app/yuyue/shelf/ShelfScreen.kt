@@ -505,7 +505,6 @@ fun ShelfScreen(
                 .background(Brush.verticalGradient(listOf(YY.c.bg, YY.c.bg.copy(alpha = 0.85f), YY.c.bg.copy(alpha = 0f)))))
             Box(Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.statusBars).padding(top = 14.dp, end = 16.dp)) {
                 TopButtons {
-                    TopButton(Icons.feedback, t("反馈"), action = openFeedback)
                     if (place != ShelfPlace.Podcasts) {
                         if (place != ShelfPlace.Progress) {
                             if (library.importing > 0) Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {

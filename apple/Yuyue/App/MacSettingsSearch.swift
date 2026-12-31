@@ -123,7 +123,6 @@ enum SettingsAnchor: String, CaseIterable, Hashable, Identifiable, Sendable {
     case aboutChangelog
     case aboutAutoUpdate
     case aboutChannel
-    case aboutFeedback
     case aboutAnalytics
     case aboutPrivacy
     case aboutLicences
@@ -164,7 +163,7 @@ enum SettingsAnchor: String, CaseIterable, Hashable, Identifiable, Sendable {
             .storage
         case .dataSnapshots, .dataReadingExport:
             .data
-        case .aboutVersion, .aboutChangelog, .aboutAutoUpdate, .aboutChannel, .aboutFeedback,
+        case .aboutVersion, .aboutChangelog, .aboutAutoUpdate, .aboutChannel,
              .aboutAnalytics, .aboutPrivacy, .aboutLicences:
             .update
         }
@@ -1038,14 +1037,6 @@ enum SettingsSearchIndex {
                 detail: String(localized: "切换正式版或测试版更新渠道"),
                 section: nil,
                 keywords: ["channel", "beta", "stable", "release", "更新渠道", "测试版", "正式版"],
-                isPopular: false
-            ),
-            SettingsSearchItem(
-                anchor: .aboutFeedback,
-                title: String(localized: "问题与建议"),
-                detail: String(localized: "可附截图写反馈，无需注册账号，或前往 GitHub"),
-                section: nil,
-                keywords: ["feedback", "bug", "issue", "github", "support", "反馈", "问题", "建议", "报错"],
                 isPopular: false
             ),
             SettingsSearchItem(

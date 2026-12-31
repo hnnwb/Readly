@@ -85,7 +85,7 @@ public static class SettingsSearchIndex
         new("data", "数据", "修改记录", "查看最近的设置修改，支持一键撤销或还原", "history undo redo 历史 撤销 修改记录 最近改过"),
 
         // 关于
-        new("about", "关于", "版本、更新和作者", "查看当前版本、更新日志、问题与建议、隐私说明", "about version update changelog feedback privacy 关于 更新 反馈 隐私"),
+        new("about", "关于", "版本、更新和作者", "查看当前版本、更新日志、隐私说明", "about version update changelog privacy 关于 更新 隐私"),
     ];
 
     public static IReadOnlyList<SettingsSearchEntry> Search(string? query)

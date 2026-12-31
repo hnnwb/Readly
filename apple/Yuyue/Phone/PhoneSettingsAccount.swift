@@ -1343,10 +1343,6 @@ struct PhoneAbout: View {
                     YYRow(String(localized: "源代码"), icon: "link", value: String(localized: "GitHub"), chevron: true)
                 }
                 .buttonStyle(.plain)
-                Link(destination: URL(string: "https://github.com/hnnwb/Readly/issues")!) {
-                    YYRow(String(localized: "问题与建议"), icon: "exclamationmark.bubble", value: String(localized: "前往 GitHub 反馈"), chevron: true)
-                }
-                .buttonStyle(.plain)
             }
             .padding(.top, YYUI.s(12))
             PencilSignature()

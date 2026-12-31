@@ -330,18 +330,6 @@ struct MacUpdateSettings: View {
             }
 
             AboutCard {
-                AboutRow(String(localized: "问题与建议"),
-                         detail: String(localized: "可附截图，无需注册账号")) {
-                    HStack(spacing: 10) {
-                        AboutLinkButton(title: "GitHub", prominent: false) {
-                            NSWorkspace.shared.open(Self.issues)
-                        }
-                        AboutPillButton(title: String(localized: "写反馈"), small: true, opens: true) {
-                            activeSheet = .feedback
-                        }
-                    }
-                }
-                .settingsAnchor(.aboutFeedback)
                 AboutRow(String(localized: "匿名使用统计"),
                          detail: String(localized: "仅记录功能使用形态，不关联身份，绝不收集书名、笔记或搜索词")) {
                     SettingsSwitch(isOn: Binding(
