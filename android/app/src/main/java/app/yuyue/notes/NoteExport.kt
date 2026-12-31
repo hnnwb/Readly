@@ -142,7 +142,7 @@ object NoteExport {
                 }
             }
         }
-        val bot = get("users/me").optString("name").ifEmpty { t("Readly") }
+        val bot = get("users/me").optString("name").ifEmpty { t("简阅") }
         val props = get("pages/$page").optJSONObject("properties")
         var title = ""
         props?.keys()?.forEach { k ->

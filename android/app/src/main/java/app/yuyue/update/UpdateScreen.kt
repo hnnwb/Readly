@@ -151,7 +151,7 @@ private fun Status(checking: Boolean) {
     val context = LocalContext.current
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Mark(64)
-        Text(t("Readly"), style = YY.font(17f, FontWeight.Bold), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(8)))
+        Text(t("简阅"), style = YY.font(17f, FontWeight.Bold), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(8)))
         Text(u.currentLabel, style = YY.font(12.5f), color = YY.c.t3)
         if (checking) Text(t("正在检查更新…"), style = YY.font(12.5f), color = YY.c.t2, modifier = Modifier.padding(top = YY.s(8)))
         else if (u.lastWasCurrent && u.lastSuccess != null) Text(u.checkedLine(), style = YY.font(13f, FontWeight.SemiBold), color = YY.c.ok, modifier = Modifier.padding(top = YY.s(8)))
@@ -169,7 +169,7 @@ private fun FailedCheck() {
     val context = LocalContext.current
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Mark(64)
-        Text(t("Readly"), style = YY.font(17f, FontWeight.Bold), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(8)))
+        Text(t("简阅"), style = YY.font(17f, FontWeight.Bold), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(8)))
         Text(u.currentLabel, style = YY.font(12.5f), color = YY.c.t3)
         Text(t("无法检查更新，请检查网络连接后重试。"), style = YY.font(13f, FontWeight.SemiBold), color = YY.c.danger, textAlign = TextAlign.Center, modifier = Modifier.padding(top = YY.s(8)))
     }

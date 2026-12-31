@@ -591,8 +591,8 @@ public sealed class SystemIntegrationService : IDisposable
                 uCallbackMessage = WM_APP_TRAY,
                 hIcon = iconToShow,
                 szTip = string.IsNullOrEmpty(ActivePlaybackTitle)
-                    ? L10n.T("Readly")
-                    : $"{L10n.T("Readly")} · {(IsAudioPlaying ? L10n.T("正在播放") : L10n.T("已暂停"))}：{ActivePlaybackTitle}",
+                    ? L10n.T("简阅")
+                    : $"{L10n.T("简阅")} · {(IsAudioPlaying ? L10n.T("正在播放") : L10n.T("已暂停"))}：{ActivePlaybackTitle}",
                 szInfo = "",
                 szInfoTitle = "",
             };

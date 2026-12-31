@@ -133,7 +133,7 @@ private fun QuoteCard(quote: QuoteShare, look: QuoteLook, shape: QuoteShape, wit
                     val sub = listOfNotNull(quote.author, quote.chapter).joinToString(" · ")
                     if (sub.isNotEmpty()) Text(sub, fontSize = 9.5.sp, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Text(t("Readly"), fontSize = 9.5.sp, letterSpacing = 1.2.sp, color = c.ink2.copy(alpha = 0.8f))
+                Text(t("简阅"), fontSize = 9.5.sp, letterSpacing = 1.2.sp, color = c.ink2.copy(alpha = 0.8f))
             }
         }
     }

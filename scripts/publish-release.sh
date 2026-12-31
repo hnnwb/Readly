@@ -27,7 +27,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIST="$ROOT/dist"
-REPO="inokoru/yuyue"
+REPO="hnnwb/Readly"
 LOCAL=0
 SYNC_CNB=0
 SKIP_WINDOWS="${SKIP_WINDOWS:-0}"

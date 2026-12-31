@@ -35,8 +35,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-DEFAULT_CNB_REPO = "inokoru/yuyue"
-GITHUB_REPO = "inokoru/yuyue"
+DEFAULT_CNB_REPO = "hnnwb/Readly"
+GITHUB_REPO = "hnnwb/Readly"
 API_BASE = "https://api.cnb.cool"
 WEB_BASE = "https://cnb.cool"
 
@@ -86,7 +86,7 @@ def git_push_cnb(root: Path, cnb_repo: str, tag: str, token: str) -> None:
     cmd = ["git", "-C", str(root), "-c", auth_cfg, "push", "--force", remote_url, *refs]
     res = subprocess.run(cmd)
     if res.returncode != 0:
-        sys.exit("git push 到 CNB 失败，请检查令牌是否包含 repo-code:rw 权限以及仓库 inokoru/yuyue 是否已创建。")
+        sys.exit("git push 到 CNB 失败，请检查令牌是否包含 repo-code:rw 权限以及仓库 hnnwb/Readly 是否已创建。")
 
 
 def api_json(
@@ -328,7 +328,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="同步Readly代码与安装包到 CNB.cool Releases")
     parser.add_argument("version", nargs="?", help="版本号（如 0.1.2），默认读取 apple/project.yml")
     parser.add_argument("--beta", help="测试版序号（如 1 对应 v0.2.0-beta.1）")
-    parser.add_argument("--repo", default=os.environ.get("CNB_REPO", DEFAULT_CNB_REPO), help="CNB 仓库路径（默认 inokoru/yuyue）")
+    parser.add_argument("--repo", default=os.environ.get("CNB_REPO", DEFAULT_CNB_REPO), help="CNB 仓库路径（默认 hnnwb/Readly）")
     parser.add_argument("--token-file", default=str(Path.home() / ".config" / "yuyue" / "cnb.token"), help="CNB 令牌文件路径")
     parser.add_argument("--draft", action="store_true", help="创建为草稿（默认直接正式发布）")
     parser.add_argument("--skip-git", action="store_true", help="跳过 git push，仅上传 Release 附件")

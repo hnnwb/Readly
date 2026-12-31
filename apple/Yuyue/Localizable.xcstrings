@@ -124973,6 +124973,23 @@
         }
       }
     },
+    "简阅" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readly"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "簡閱"
+          }
+        }
+      }
+    },
     "Readly" : {
       "localizations" : {
         "en" : {

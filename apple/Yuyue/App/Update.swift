@@ -77,7 +77,7 @@ enum UpdateChannel: String, CaseIterable, Identifiable {
 }
 
 enum UpdateRules {
-    nonisolated static let repo = "inokoru/yuyue"
+    nonisolated static let repo = "hnnwb/Readly"
     nonisolated static let remindInterval: TimeInterval = 3 * 24 * 60 * 60
     nonisolated static let checkInterval: TimeInterval = 24 * 60 * 60
     nonisolated static let retryBackoffInterval: TimeInterval = 30 * 60
@@ -208,7 +208,7 @@ enum UpdatePhase: Equatable {
 final class UpdateCenter {
     static let shared = UpdateCenter()
     nonisolated static let latest = "https://github.com/hnnwb/Readly/releases/latest/download/"
-    nonisolated static let mirrorLatest = "https://cnb.cool/inokoru/yuyue/-/releases/latest/download/"
+    nonisolated static let mirrorLatest = "https://cnb.cool/hnnwb/Readly/-/releases/latest/download/"
 
     private(set) var phase: UpdatePhase = .idle
     private(set) var offer: UpdateOffer?

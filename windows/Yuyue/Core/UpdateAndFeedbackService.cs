@@ -37,7 +37,7 @@ public sealed class UpdateAndFeedbackService
 {
     public static string CurrentVersion { get; } = ResolveAppVersion();
     public static ulong CurrentBuild { get; } = ResolveAppBuild();
-    public const string RepoSlug = "inokoru/yuyue";
+    public const string RepoSlug = "hnnwb/Readly";
 
     private static string ResolveAppVersion()
     {
@@ -1703,7 +1703,7 @@ public sealed class UpdateAndFeedbackService
         };
 
         // Collapsible 附带设备信息 card (default ON, collapsed by default)
-        string summaryOnText = $"{L10n.T("Readly")} {CurrentVersion} · {osDisplay} · Windows";
+        string summaryOnText = $"{L10n.T("简阅")} {CurrentVersion} · {osDisplay} · Windows";
         var chevronPresenter = new ContentControl
         {
             VerticalAlignment = VerticalAlignment.Center,
@@ -1825,7 +1825,7 @@ public sealed class UpdateAndFeedbackService
         };
 
         // Upfront Route A one-way notice card (clean neutral surface; zero email input collected)
-        string mailSummaryStr = $"{L10n.T("Readly")} {CurrentVersion} · {osDisplay} · Windows";
+        string mailSummaryStr = $"{L10n.T("简阅")} {CurrentVersion} · {osDisplay} · Windows";
         async Task LaunchMailAsync(string messageText)
         {
             string trimmed = (messageText ?? "").Trim();

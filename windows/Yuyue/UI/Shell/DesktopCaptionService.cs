@@ -416,7 +416,7 @@ public sealed class DesktopCaptionService
     public static CaptionLiveLine EmptyStandbyLine() => new(
         Source: CaptionSourceKind.Book,
         BookId: null,
-        BookTitle: L10n.T("Readly"),
+        BookTitle: L10n.T("简阅"),
         ChapterTitle: L10n.T("桌面书词"),
         Text: L10n.T("暂未朗读"),
         NextText: L10n.T("选一本书，直接开始后台伴听"),
@@ -1459,7 +1459,7 @@ public sealed class DesktopCaptionService
                 ["nextLine"] = L10n.T("下句预告"),
                 ["reading"] = L10n.T("朗读"),
                 ["prevLine"] = L10n.T("上一句"),
-                ["brand"] = L10n.T("Readly"),
+                ["brand"] = L10n.T("简阅"),
             },
             ["config"] = new JsonObject
             {

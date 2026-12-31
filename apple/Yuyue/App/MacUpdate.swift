@@ -151,7 +151,7 @@ struct MacUpdateSettings: View {
     @State private var signRun = 0
     @State private var releases: [StructuredRelease] = BundledChangelog.load()
 
-    private static let author = URL(string: "https://github.com/nowtin")!
+    private static let author = URL(string: "https://github.com/hnnwb")!
     private static let source = URL(string: "https://github.com/hnnwb/Readly")!
     private static let issues = URL(string: "https://github.com/hnnwb/Readly/issues")!
     private static let releasesURL = URL(string: "https://github.com/hnnwb/Readly/releases")!
@@ -213,7 +213,7 @@ struct MacUpdateSettings: View {
                 .frame(width: 54, height: 54)
                 .accessibilityHidden(true)
             if isEn {
-                Text("Readly")
+                Text(String(localized: "简阅"))
                     .font(.system(size: 28, weight: .semibold, design: .serif))
                     .tracking(0.6)
                     .foregroundStyle(YYColor.t1)
@@ -224,12 +224,12 @@ struct MacUpdateSettings: View {
                     .foregroundStyle(YYColor.t3)
                     .padding(.top, 5)
             } else {
-                Text("Readly")
+                Text(String(localized: "简阅"))
                     .font(YYUI.serif(28, .semibold))
                     .tracking(3.92)
                     .foregroundStyle(YYColor.t1)
                     .padding(.top, 16)
-                Text(verbatim: "Yuyue for macOS")
+                Text(verbatim: "简阅 for macOS")
                     .font(.system(size: 13, design: .serif).italic())
                     .tracking(0.26)
                     .foregroundStyle(YYColor.t3)
@@ -263,7 +263,7 @@ struct MacUpdateSettings: View {
                 Button {
                     NSWorkspace.shared.open(Self.author)
                 } label: {
-                    Text(verbatim: "nowtin")
+                    Text(verbatim: "hnnwb")
                         .font(.yy(size: 11, weight: .medium))
                         .underline(hoverAuthor, color: YYColor.t3)
                         .foregroundStyle(YYColor.t1)
@@ -1103,7 +1103,7 @@ private struct LicencesSheetContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: "Readly Yuyue")
+                Text(verbatim: "简阅 Readly")
                     .font(YYUI.serif(15, .semibold))
                     .foregroundStyle(UpdatePaper.ink)
                 Spacer()

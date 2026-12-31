@@ -486,7 +486,7 @@ object CaptionManager {
     fun emptyStandbyLine(): CaptionLiveLine = CaptionLiveLine(
         source = CaptionSourceKind.BOOK,
         bookId = null,
-        bookTitle = t("Readly"),
+        bookTitle = t("简阅"),
         chapterTitle = t("悬浮书词"),
         text = t("暂未朗读"),
         nextText = t("选一本书，直接开始后台伴听"),
@@ -1445,7 +1445,7 @@ object CaptionManager {
             put("nextLine", t("下句预告"))
             put("reading", t("朗读"))
             put("prevLine", t("上一句"))
-            put("brand", t("Readly"))
+            put("brand", t("简阅"))
         }
 
         return JSONObject().apply {

@@ -1704,7 +1704,7 @@ public sealed partial class SettingsView
 
         leftTop.Children.Add(new TextBlock
         {
-            Text = L10n.T("Readly"),
+            Text = L10n.T("简阅"),
             FontFamily = serif,
             FontSize = 26,
             CharacterSpacing = L10n.IsEnglish ? 25 : 130,
@@ -1714,7 +1714,7 @@ public sealed partial class SettingsView
         });
         leftTop.Children.Add(L10n.Skip(new TextBlock
         {
-            Text = L10n.IsEnglish ? "Readly · for Windows" : "Yuyue for Windows",
+            Text = L10n.IsEnglish ? "Readly · for Windows" : "简阅 · for Windows",
             FontFamily = latinSerif,
             FontStyle = Windows.UI.Text.FontStyle.Italic,
             FontSize = 13,
@@ -1814,7 +1814,7 @@ public sealed partial class SettingsView
         }));
         var authorText = L10n.Skip(new TextBlock
         {
-            Text = "nowtin",
+            Text = "hnnwb",
             FontSize = 11,
             FontWeight = FontWeights.Medium,
             Foreground = ThemeHelper.Brush(p.T1),
@@ -1832,7 +1832,7 @@ public sealed partial class SettingsView
         };
         authorBtn.PointerEntered += (_, _) => authorText.TextDecorations = Windows.UI.Text.TextDecorations.Underline;
         authorBtn.PointerExited += (_, _) => authorText.TextDecorations = Windows.UI.Text.TextDecorations.None;
-        string authorUrl = preferCn ? "https://cnb.cool/inokoru" : "https://github.com/nowtin";
+        string authorUrl = "https://github.com/hnnwb";
         authorBtn.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(authorUrl) { UseShellExecute = true }); } catch { } };
         leftFoot.Children.Add(authorBtn);
         leftFoot.Children.Add(new Border

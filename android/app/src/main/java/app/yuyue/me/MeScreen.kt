@@ -894,7 +894,7 @@ private fun About(push: (MePage) -> Unit) {
                 contentDescription = null,
                 modifier = Modifier.size(YY.s(64)),
             )
-            Text(t("Readly"), style = YY.font(17f, FontWeight.Bold), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(10)))
+            Text(t("简阅"), style = YY.font(17f, FontWeight.Bold), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(10)))
             Text(t("版本 %@", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"), style = YY.font(10f, tnum = true), color = YY.c.t3)
             Text(t("免费，书库与笔记留在本地，没有账号与广告。"), style = YY.font(12.5f, FontWeight.SemiBold), color = YY.c.t1, modifier = Modifier.padding(top = YY.s(22), bottom = YY.s(14)))
             Row(
@@ -941,7 +941,7 @@ private fun About(push: (MePage) -> Unit) {
         }
         Spacer(Modifier.height(YY.s(12)))
         YYGroup {
-            row { YYRow(t("作者"), Icons.person, "nowtin", chevron = true) { open.openUri("https://github.com/nowtin") } }
+            row { YYRow(t("作者"), Icons.person, "hnnwb", chevron = true) { open.openUri("https://github.com/hnnwb") } }
             row { YYRow(t("源代码"), Icons.link, "GitHub", chevron = true) { open.openUri("https://github.com/hnnwb/Readly") } }
         }
         Box(Modifier.fillMaxWidth().padding(top = YY.s(96), bottom = YY.s(40)), contentAlignment = Alignment.Center) { PencilSignature() }

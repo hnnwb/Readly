@@ -1996,7 +1996,7 @@ class FloatingCaptionService : Service() {
         }
         val activeLine = CaptionManager.displayLine()
         val (coverPath, _) = CaptionManager.resolvedBookVisual(activeLine)
-        val title = activeLine.bookTitle.ifBlank { t("Readly") }
+        val title = activeLine.bookTitle.ifBlank { t("简阅") }
         val (surfaceCol, titleInkCol, frameCol) = CaptionManager.clothToneColors(title)
         val pal = resolveBackdrop(active = controlsVisible || coverFlipped)
         val ruleInk = pal.accent
@@ -2985,7 +2985,7 @@ class FloatingCaptionService : Service() {
         if (!CaptionManager.isSessionActive) return
         val live = CaptionManager.displayLine()
         val (coverPath, _) = CaptionManager.resolvedBookVisual(live)
-        val title = live.bookTitle.ifBlank { t("Readly") }
+        val title = live.bookTitle.ifBlank { t("简阅") }
         val (surfaceCol, titleInkCol, _) = CaptionManager.clothToneColors(title)
 
         coverFallbackBg?.setColor(surfaceCol)

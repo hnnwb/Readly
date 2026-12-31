@@ -6,7 +6,7 @@
 #   scripts/upload-models.sh <模型文件夹> [选项]
 #
 # 选项：
-#   --repo <owner/repo>          GitHub 仓库（默认 inokoru/yuyue）
+#   --repo <owner/repo>          GitHub 仓库（默认 hnnwb/Readly）
 #   --modelscope [owner/repo]    同步到魔搭公开模型仓（默认 nowtin/yuyue-models）
 #   --only-modelscope            只传魔搭，跳过 GitHub Releases
 #   --fonts <字体文件夹>          顺带把 fonts/*.ttf|*.otf 传到魔搭的 fonts/ 目录（加速霞鹜文楷/思源字体）
@@ -20,7 +20,7 @@
 set -eu
 
 DIR=""
-REPO="inokoru/yuyue"
+REPO="hnnwb/Readly"
 MS_REPO=""
 ONLY_MS=0
 FONTS_DIR=""

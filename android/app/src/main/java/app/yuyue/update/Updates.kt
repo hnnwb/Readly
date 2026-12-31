@@ -94,7 +94,7 @@ sealed interface UpdatePhase {
  */
 object Updates {
     const val LATEST = "https://github.com/hnnwb/Readly/releases/latest/download/"
-    const val MIRROR_LATEST = "https://cnb.cool/inokoru/yuyue/-/releases/latest/download/"
+    const val MIRROR_LATEST = "https://cnb.cool/hnnwb/Readly/-/releases/latest/download/"
     const val BASE_KEY = "update.base"
     private const val AUTO_KEY = "update.auto"
     private const val CHANNEL_KEY = "update.channel"
@@ -215,7 +215,7 @@ object Updates {
 
     /** GitHub's list is newest first; drafts aren't shown to anyone else, `models-1` has no `update.json`. */
     private fun newestBase(): String? {
-        val list = org.json.JSONArray(get("https://api.github.com/repos/inokoru/yuyue/releases?per_page=20"))
+        val list = org.json.JSONArray(get("https://api.github.com/repos/hnnwb/Readly/releases?per_page=20"))
         for (i in 0 until list.length()) {
             val r = list.getJSONObject(i)
             if (r.optBoolean("draft")) continue
@@ -230,7 +230,7 @@ object Updates {
     /** CNB public web JSON release list for beta channel discovery without token. */
     private fun newestMirrorBase(): String? {
         val req = Request.Builder()
-            .url("https://cnb.cool/inokoru/yuyue/-/releases?page=1&page_size=20")
+            .url("https://cnb.cool/hnnwb/Readly/-/releases?page=1&page_size=20")
             .header("Accept", "application/vnd.cnb.web+json")
             .build()
         val body = metaHttp.newCall(req).execute().use { r ->
@@ -244,7 +244,7 @@ object Updates {
             val assets = r.optJSONArray("assets") ?: continue
             if ((0 until assets.length()).any { assets.getJSONObject(it).optString("name") == "update.json" }) {
                 val tag = r.optString("tag_ref").removePrefix("refs/tags/")
-                if (tag.isNotEmpty()) return "https://cnb.cool/inokoru/yuyue/-/releases/download/$tag/"
+                if (tag.isNotEmpty()) return "https://cnb.cool/hnnwb/Readly/-/releases/download/$tag/"
             }
         }
         return null
@@ -444,7 +444,7 @@ object Updates {
 
     private fun apkCandidates(primaryUrl: String): List<String> {
         val ghPrefix = "https://github.com/hnnwb/Readly/releases/download/"
-        val cnbPrefix = "https://cnb.cool/inokoru/yuyue/-/releases/download/"
+        val cnbPrefix = "https://cnb.cool/hnnwb/Readly/-/releases/download/"
         val alt = when {
             primaryUrl.startsWith(cnbPrefix) -> ghPrefix + primaryUrl.removePrefix(cnbPrefix)
             primaryUrl.startsWith(ghPrefix) -> cnbPrefix + primaryUrl.removePrefix(ghPrefix)

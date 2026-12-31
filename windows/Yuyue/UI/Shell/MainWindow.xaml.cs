@@ -341,7 +341,7 @@ public sealed partial class MainWindow : Window, IDebugScreenshotCapable
         IsPrimaryShell = isPrimaryShell;
         InitializeComponent();
 
-        Title = L10n.T("Readly");
+        Title = L10n.T("简阅");
         // IMPORTANT: Use ONLY Window.ExtendsContentIntoTitleBar + Window.SetTitleBar(TabDragRegion).
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TabDragRegion);
@@ -1511,7 +1511,7 @@ public sealed partial class MainWindow : Window, IDebugScreenshotCapable
     {
         if (_activeTab is null || _activeTab.IsPinned)
         {
-            Title = L10n.T("Readly");
+            Title = L10n.T("简阅");
         }
         else if (_activeTab.TabKind == "settings")
         {
@@ -1519,7 +1519,7 @@ public sealed partial class MainWindow : Window, IDebugScreenshotCapable
         }
         else
         {
-            Title = $"{_activeTab.TabTitle} · {L10n.T("Readly")}";
+            Title = $"{_activeTab.TabTitle} · {L10n.T("简阅")}";
         }
         FullScreenTitleText.Text = Title;
     }

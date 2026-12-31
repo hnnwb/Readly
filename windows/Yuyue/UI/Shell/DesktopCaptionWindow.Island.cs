@@ -549,7 +549,7 @@ public sealed partial class DesktopCaptionWindow
                 minPill.Children.Add(BuildIslandCover(live.IsUnpairedAudiobook ? 16 : 12, live.IsUnpairedAudiobook ? 16 : 18, live.IsUnpairedAudiobook, pal.DarkSurface));
                 minPill.Children.Add(new TextBlock
                 {
-                    Text = string.IsNullOrEmpty(live.BookTitle) ? L10n.T("Readly") : live.BookTitle,
+                    Text = string.IsNullOrEmpty(live.BookTitle) ? L10n.T("简阅") : live.BookTitle,
                     FontSize = 11,
                     FontWeight = FontWeights.Medium,
                     Foreground = new SolidColorBrush(pal.Ink),
@@ -573,7 +573,7 @@ public sealed partial class DesktopCaptionWindow
                 leftWing.Children.Add(BuildIslandCover(live.IsUnpairedAudiobook ? 16 : 12, live.IsUnpairedAudiobook ? 16 : 18, live.IsUnpairedAudiobook, pal.DarkSurface));
                 leftWing.Children.Add(new TextBlock
                 {
-                    Text = string.IsNullOrEmpty(live.BookTitle) ? L10n.T("Readly") : live.BookTitle,
+                    Text = string.IsNullOrEmpty(live.BookTitle) ? L10n.T("简阅") : live.BookTitle,
                     FontSize = 10.5,
                     FontWeight = FontWeights.Medium,
                     Foreground = new SolidColorBrush(pal.Muted),
@@ -1288,7 +1288,7 @@ public sealed partial class DesktopCaptionWindow
         var active = _service.DisplayLine;
         var pal = ResolveIslandBackdrop();
         var accent = IslandAccent(pal);
-        string title = string.IsNullOrEmpty(active.BookTitle) ? L10n.T("Readly") : active.BookTitle;
+        string title = string.IsNullOrEmpty(active.BookTitle) ? L10n.T("简阅") : active.BookTitle;
         var tone = ClothToneForKey(title);
 
         if (_coverSurface is not null) _coverSurface.Background = new SolidColorBrush(tone.Surface);

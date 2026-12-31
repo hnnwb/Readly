@@ -61,7 +61,7 @@ public static class Program
                 MessageBoxW(
                     IntPtr.Zero,
                     "Readly 启动失败，请尝试重新打开。若问题持续，可将以下位置的错误日志发送给开发者：\n" + Path.Combine(logDir, "yuyue.log"),
-                    "Readly Yuyue",
+                    "简阅",
                     0x00000010); // MB_ICONERROR
             }
             catch { }

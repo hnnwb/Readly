@@ -297,7 +297,7 @@ public sealed class AirFeedbackTests
     public void IsSilentSetupUrl_AcceptsOnlyHttpsSetupExe()
     {
         Assert.True(UpdateAndFeedbackService.IsSilentSetupUrl("https://github.com/hnnwb/Readly/releases/download/v0.3.2/Yuyue-0.3.2-windows-x64-Setup.exe"));
-        Assert.True(UpdateAndFeedbackService.IsSilentSetupUrl("https://cnb.cool/inokoru/yuyue/-/releases/download/v0.3.2/Yuyue-0.3.2-windows-arm64-Setup.exe?token=abc"));
+        Assert.True(UpdateAndFeedbackService.IsSilentSetupUrl("https://cnb.cool/hnnwb/Readly/-/releases/download/v0.3.2/Yuyue-0.3.2-windows-arm64-Setup.exe?token=abc"));
         Assert.False(UpdateAndFeedbackService.IsSilentSetupUrl("https://github.com/hnnwb/Readly/releases/download/v0.3.2/Yuyue-0.3.2-windows-x64.zip"));
         Assert.False(UpdateAndFeedbackService.IsSilentSetupUrl("http://example.com/Yuyue-0.3.2-windows-x64-Setup.exe"));
         Assert.False(UpdateAndFeedbackService.IsSilentSetupUrl(null));

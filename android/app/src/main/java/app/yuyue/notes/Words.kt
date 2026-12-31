@@ -122,7 +122,7 @@ object Vocab {
             var back = html(w.meaning ?: "")
             if (context.isNotEmpty()) back += "<br><br><i>$context</i>"
             back += "<br><small>${html(title(w))}</small>"
-            out.append("$front\t$back\t").append(t("Readly")).append("\n")
+            out.append("$front\t$back\t").append(t("简阅")).append("\n")
         }
         return out.toString()
     }

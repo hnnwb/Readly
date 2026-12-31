@@ -1435,7 +1435,7 @@ public sealed partial class DesktopCaptionWindow : Window
             return;
         }
         var active = _service.DisplayLine;
-        string title = string.IsNullOrEmpty(active.BookTitle) ? L10n.T("Readly") : active.BookTitle;
+        string title = string.IsNullOrEmpty(active.BookTitle) ? L10n.T("简阅") : active.BookTitle;
         var tone = ClothToneForKey(title);
         var pal = ResolveBackdrop(hovered: _hovered || HasOpenPopover || _coverFlipped);
         var ruleInk = pal.Accent;

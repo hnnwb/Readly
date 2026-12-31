@@ -21,7 +21,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const REPO = 'inokoru/yuyue';
+const REPO = 'hnnwb/Readly';
 const CHANGELOG_DIR = path.join(ROOT, 'changelog');
 const DOWNLOADS_TEMPLATE = path.join(ROOT, 'scripts/lib/release-downloads.md');
 

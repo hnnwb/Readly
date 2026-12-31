@@ -1255,7 +1255,7 @@ struct PhoneAbout: View {
         YYPage {
             VStack(spacing: 0) {
                 YuyueMark(px: 64)
-                Text("Readly").font(YYUI.font(17, .bold)).foregroundStyle(YYColor.t1).padding(.top, YYUI.s(10))
+                Text(String(localized: "简阅")).font(YYUI.font(17, .bold)).foregroundStyle(YYColor.t1).padding(.top, YYUI.s(10))
                 Text("版本 \(version)").font(YYUI.font(10).monospacedDigit()).foregroundStyle(YYColor.t3).padding(.top, 2)
                 Text("免费，书库与笔记留在本地，没有账号与广告。")
                     .font(YYUI.font(12.5, .semibold)).foregroundStyle(YYColor.t1)
@@ -1335,8 +1335,8 @@ struct PhoneAbout: View {
             }
             .padding(.top, YYUI.s(12))
             YYGroup {
-                Link(destination: URL(string: "https://github.com/nowtin")!) {
-                    YYRow(String(localized: "作者"), icon: "person", value: "nowtin", chevron: true)
+                Link(destination: URL(string: "https://github.com/hnnwb")!) {
+                    YYRow(String(localized: "作者"), icon: "person", value: "hnnwb", chevron: true)
                 }
                 .buttonStyle(.plain)
                 Link(destination: URL(string: "https://github.com/hnnwb/Readly")!) {
