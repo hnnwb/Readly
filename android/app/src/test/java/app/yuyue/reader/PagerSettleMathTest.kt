@@ -11,6 +11,21 @@ import uniffi.yuyue_core.LayoutMode
 class PagerSettleMathTest {
 
     @Test
+    fun failedCurlDragDoesNotRetryAfterSwipeFallbackBegins() {
+        assertTrue(PagerTouchPolicy.shouldAttemptCurlForDrag(curlOwnsViewport = false, fallbackForDrag = false, distancePx = 3f))
+        assertFalse(PagerTouchPolicy.shouldAttemptCurlForDrag(curlOwnsViewport = false, fallbackForDrag = true, distancePx = 83f))
+        assertFalse(PagerTouchPolicy.shouldAttemptCurlForDrag(curlOwnsViewport = true, fallbackForDrag = false, distancePx = 83f))
+        assertFalse(PagerTouchPolicy.shouldAttemptCurlForDrag(curlOwnsViewport = false, fallbackForDrag = false, distancePx = 2f))
+    }
+
+    @Test
+    fun curlCaptureResetsPositionOnlyWhenDragMovedAwayFromCurrentPage() {
+        assertTrue(PagerTouchPolicy.shouldResetPositionBeforeCurlCapture(position = 0.058f, currentPage = 0))
+        assertTrue(PagerTouchPolicy.shouldResetPositionBeforeCurlCapture(position = Float.NaN, currentPage = 2))
+        assertFalse(PagerTouchPolicy.shouldResetPositionBeforeCurlCapture(position = 2f, currentPage = 2))
+    }
+
+    @Test
     fun forwardChapterBoundaryResolvesNextSectionEvenWhenSpringUndershoots() {
         // Critically damped spring from page 4 -> 5 stops at ~4.9787f at t=0.32s.
         assertEquals(
@@ -155,6 +170,14 @@ class PagerSettleMathTest {
     }
 
     @Test
+    fun curlReleaseCommitsOnDistanceOrVelocityAndCancelsOnReverseFling() {
+        assertTrue(PagerTouchPolicy.shouldCommitCurl(progress = 0.32f, velocityTowardTarget = 0f, flingThreshold = 1000f))
+        assertFalse(PagerTouchPolicy.shouldCommitCurl(progress = 0.31f, velocityTowardTarget = 0f, flingThreshold = 1000f))
+        assertTrue(PagerTouchPolicy.shouldCommitCurl(progress = 0.05f, velocityTowardTarget = 1001f, flingThreshold = 1000f))
+        assertFalse(PagerTouchPolicy.shouldCommitCurl(progress = 0.9f, velocityTowardTarget = -1001f, flingThreshold = 1000f))
+    }
+
+    @Test
     fun instantTurnHoldsForRasterOnlyInPaginatedInstantEInkModeWithLiveViewport() {
         assertTrue(
             InstantTurnPolicy.shouldHoldForRaster(
@@ -265,6 +288,59 @@ class PagerSettleMathTest {
         assertTrue(StalledLoadPolicy.shouldRetry(0))
         assertFalse(StalledLoadPolicy.shouldRetry(1))
         assertFalse(StalledLoadPolicy.shouldRetry(3))
+    }
+
+    @Test
+    fun configuredTapDurationUsesTheWholeSettingWhileDragsUseRemainingTravel() {
+        assertEquals(800, PagerSettleMath.durationMs(800, 1f, isTap = true))
+        assertEquals(800, PagerSettleMath.durationMs(800, 0.1f, isTap = true))
+        assertEquals(600, PagerSettleMath.durationMs(800, -0.75f, isTap = false))
+        assertEquals(200, PagerSettleMath.durationMs(800, 0.25f, isTap = false))
+        assertEquals(110, PagerSettleMath.durationMs(800, 0.01f, isTap = false))
+        assertEquals(100, PagerSettleMath.durationMs(100, 0.01f, isTap = false))
+        assertEquals(800, PagerSettleMath.durationMs(800, 2f, isTap = false))
+        assertEquals(0, PagerSettleMath.durationMs(0, 1f, isTap = true))
+    }
+
+    @Test
+    fun rapidCurlTapsAccelerateRelativeToTheSelectedDuration() {
+        assertEquals(576, PagerSettleMath.durationMs(800, 0.95f, isTap = true, rapidTapStreak = 1))
+        assertEquals(400, PagerSettleMath.durationMs(800, 0.95f, isTap = true, rapidTapStreak = 2))
+        assertEquals(600, PagerSettleMath.durationMs(1200, 0.95f, isTap = true, rapidTapStreak = 4))
+        assertEquals(400, PagerSettleMath.durationMs(800, 0.5f, isTap = false, rapidTapStreak = 4))
+    }
+
+    @Test
+    fun configuredSpringScalesItsResponseAndDoesNotFinishVisuallyAtLegacySpeed() {
+        val quick = PagerSettleMath.createSpring(0f, 1f, 0f, durationMs = 200)
+        val slow = PagerSettleMath.createSpring(0f, 1f, 0f, durationMs = 1000)
+        assertEquals(0.2f, quick.totalSec, 1e-6f)
+        assertEquals(1f, slow.totalSec, 1e-6f)
+        assertEquals(quick.sample(0.1f), slow.sample(0.5f), 1e-5f)
+        assertTrue("the slow turn must still be moving after the old 280ms limit", slow.sample(0.28f) < 0.6f)
+        assertTrue("the final portion must remain visible", slow.sample(0.75f) < 0.96f)
+        assertEquals(1f, slow.sample(1f), 1e-6f)
+    }
+
+    @Test
+    fun configuredSpringsKeepVelocityAndLandMonotonicallyWithoutOvershoot() {
+        for (duration in listOf(110, 260, 800, 1000)) {
+            for ((start, target, velocity) in listOf(Triple(0f, 1f, 0f), Triple(2.3f, 3f, 4.5f), Triple(0.22f, 0f, -2.5f))) {
+                val spring = PagerSettleMath.createSpring(start, target, velocity, durationMs = duration)
+                assertEquals(velocity, spring.v0, 1e-6f)
+                val h = 0.00001f
+                assertEquals(velocity, (spring.sample(h) - spring.sample(0f)) / h, 0.06f)
+                var previous = spring.sample(0f)
+                val direction = if (target > start) 1f else -1f
+                for (index in 1..100) {
+                    val current = spring.sample(spring.totalSec * index / 100)
+                    assertTrue("spring reversed at " + duration + "ms", (current - previous) * direction >= -1e-5f)
+                    assertTrue("spring overshot at " + duration + "ms", (target - current) * direction >= -1e-5f)
+                    previous = current
+                }
+                assertEquals(target, previous, 1e-6f)
+            }
+        }
     }
 
     @Test

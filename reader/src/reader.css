@@ -59,16 +59,9 @@ html[data-yy-eink="1"] {
 
 /* ---------- root and page box ---------- */
 html {
-  -webkit-text-size-adjust: 100% !important;
-  text-size-adjust: 100% !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
-  background-color: var(--yy-p-bg) !important;
-  background-image: var(--yy-p-texture) !important;
-  color: var(--yy-p-ink) !important;
-  writing-mode: horizontal-tb !important;
-  direction: ltr;
   scroll-behavior: auto !important;
   /* The reader restores the reading position itself (layout.ts anchors); Blink's scroll
      anchoring would move it a second time. */
@@ -76,11 +69,27 @@ html {
   scrollbar-width: none;
   -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
   touch-action: manipulation;
+}
+html:not([data-yy-original-layout]) {
+  -webkit-text-size-adjust: 100% !important;
+  text-size-adjust: 100% !important;
+  background-color: var(--yy-p-bg) !important;
+  background-image: var(--yy-p-texture) !important;
+  color: var(--yy-p-ink) !important;
+  writing-mode: horizontal-tb !important;
+  direction: ltr;
   -webkit-font-smoothing: antialiased;
+}
+/* A dark reader paper must not change the default text on a publisher's white page. */
+html[data-yy-original-layout] {
+  color-scheme: normal !important;
+  /* WebView text autosizing would inflate text per block; keep publisher sizes as authored. */
+  -webkit-text-size-adjust: 100% !important;
+  text-size-adjust: 100% !important;
 }
 html::-webkit-scrollbar { display: none; width: 0; height: 0; }
 /* data-yy-raw is set for a moment while typography.ts reads the publisher's own sizes. */
-html:not([data-yy-raw]) { font-size: var(--yy-fs) !important; }
+html:not([data-yy-original-layout]):not([data-yy-raw]) { font-size: var(--yy-fs) !important; }
 body {
   margin: 0 !important;
   border: 0 !important;
@@ -91,33 +100,35 @@ body {
   float: none !important;
   position: static !important;
   transform: none !important;
-  background: transparent !important;
-  color: var(--yy-p-ink) !important;
-  overflow-wrap: break-word;
-  word-wrap: break-word;
-  text-spacing-trim: space-all;
   overflow-anchor: none;
 }
-html:not([data-yy-raw]) body {
+html:not([data-yy-original-layout]) body {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  background: transparent !important;
+  color: var(--yy-p-ink) !important;
+  text-spacing-trim: space-all;
+}
+html:not([data-yy-original-layout]):not([data-yy-raw]) body {
   font-size: var(--yy-base) !important;
   line-height: var(--yy-lh-eff) !important;
 }
-html:not([data-yy-raw]):not([data-yy-font="publisher"]) body {
+html:not([data-yy-original-layout]):not([data-yy-raw]):not([data-yy-font="publisher"]) body {
   font-family: var(--yy-font-eff) !important;
 }
-html:not([data-yy-raw]) body:lang(en) {
+html:not([data-yy-original-layout]):not([data-yy-raw]) body:lang(en) {
   font-size: var(--yy-base-en) !important;
   line-height: var(--yy-lh, var(--yy-lt-lh)) !important;
 }
-html:not([data-yy-raw]):not([data-yy-font="publisher"]) body:lang(en) {
+html:not([data-yy-original-layout]):not([data-yy-raw]):not([data-yy-font="publisher"]) body:lang(en) {
   font-family: var(--yy-font-en, var(--yy-lt-font)) !important;
 }
 /* Zero-specificity fallback in publisher-font mode so books without any stylesheet font
    still render in the paper's default face while any publisher font rule wins cleanly. */
-:where(html:not([data-yy-raw])[data-yy-font="publisher"]) {
+:where(html:not([data-yy-original-layout]):not([data-yy-raw])[data-yy-font="publisher"]) {
   font-family: var(--yy-p-font);
 }
-:where(html:not([data-yy-raw])[data-yy-font="publisher"]:lang(en)) {
+:where(html:not([data-yy-original-layout]):not([data-yy-raw])[data-yy-font="publisher"]:lang(en)) {
   font-family: var(--yy-lt-font);
 }
 #yy-content { display: block; margin: 0 !important; padding: 0 !important; border: 0 !important; }
@@ -223,22 +234,22 @@ html[data-yy-mode="scrolled"][data-yy-continuous] body {
 /* Picture-only chapters (manga/comic pages) in scrolled mode: keep each page at full viewport
    height so consecutive previews stay flush and match the active document pixel-for-pixel,
    while trimming outer top/bottom whitespace so artwork fills the screen cleanly. */
-html[data-yy-kind="image"][data-yy-mode="scrolled"] body {
+html:not([data-yy-original-layout])[data-yy-kind="image"][data-yy-mode="scrolled"] body {
   padding-top: 12px !important;
   padding-bottom: 12px !important;
 }
-html[data-yy-kind="image"][data-yy-mode="scrolled"][data-yy-continuous] body {
+html:not([data-yy-original-layout])[data-yy-kind="image"][data-yy-mode="scrolled"][data-yy-continuous] body {
   padding-top: 0 !important;
   padding-bottom: 0 !important;
 }
-html[data-yy-kind="image"][data-yy-mode="scrolled"][data-yy-continuous] #yy-continuous-chapter {
+html:not([data-yy-original-layout])[data-yy-kind="image"][data-yy-mode="scrolled"][data-yy-continuous] #yy-continuous-chapter {
   padding: 12px 0;
 }
-html[data-yy-kind="image"][data-yy-mode="scrolled"] #yy-content[data-kind="image"] {
+html:not([data-yy-original-layout])[data-yy-kind="image"][data-yy-mode="scrolled"] #yy-content[data-kind="image"] {
   min-height: calc(var(--yy-ph, 100vh) - 24px);
 }
-html[data-yy-kind="image"][data-yy-mode="scrolled"] #yy-content[data-kind="image"] img,
-html[data-yy-kind="image"][data-yy-mode="scrolled"] #yy-content[data-kind="image"] svg {
+html:not([data-yy-original-layout])[data-yy-kind="image"][data-yy-mode="scrolled"] #yy-content[data-kind="image"] img,
+html:not([data-yy-original-layout])[data-yy-kind="image"][data-yy-mode="scrolled"] #yy-content[data-kind="image"] svg {
   max-height: calc(var(--yy-ph, 100vh) - 24px) !important;
 }
 
@@ -275,28 +286,39 @@ yy-page {
 yy-bg {
   display: none !important;
 }
+/* Publisher backdrop (原排版): original-background.ts lifts html/body background art into this
+   viewport-fixed layer so a horizontal page strip or a long scrolled chapter cannot clip or
+   stretch it. The reader's own <yy-bg> is never painted in original layout. */
+html[data-yy-original-layout] yy-bg[data-yy-publisher-bg="1"] {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -10 !important;
+  pointer-events: none !important;
+  background-attachment: scroll !important;
+}
 /* Custom paper background image: in paginated mode each <yy-page> carries its own page-framed
    backdrop so page turns / curl / spread match book pages cleanly; in scrolled mode <yy-bg> stays
    fixed behind the reading flow and continuous neighbor previews stay transparent over it. */
-html[data-yy-bg-img="1"]:not([data-yy-eink="1"]) yy-pages {
+html:not([data-yy-original-layout])[data-yy-bg-img="1"]:not([data-yy-eink="1"]) yy-pages {
   z-index: -10 !important;
 }
-html[data-yy-bg-img="1"]:not([data-yy-eink="1"]) yy-page {
+html:not([data-yy-original-layout])[data-yy-bg-img="1"]:not([data-yy-eink="1"]) yy-page {
   background-image: var(--yy-p-bg-img) !important;
   background-position: center center !important;
   background-repeat: no-repeat !important;
   background-size: cover !important;
   opacity: var(--yy-p-bg-alpha, 1) !important;
 }
-html[data-yy-bg-img="1"][data-yy-bg-mode="stretch"]:not([data-yy-eink="1"]) yy-page {
+html:not([data-yy-original-layout])[data-yy-bg-img="1"][data-yy-bg-mode="stretch"]:not([data-yy-eink="1"]) yy-page {
   background-size: 100% 100% !important;
 }
-html[data-yy-bg-img="1"][data-yy-bg-mode="tile"]:not([data-yy-eink="1"]) yy-page {
+html:not([data-yy-original-layout])[data-yy-bg-img="1"][data-yy-bg-mode="tile"]:not([data-yy-eink="1"]) yy-page {
   background-position: 0 0 !important;
   background-repeat: repeat !important;
   background-size: auto !important;
 }
-html[data-yy-mode="scrolled"][data-yy-bg-img="1"]:not([data-yy-eink="1"]):not([data-yy-preview="1"]) yy-bg {
+html:not([data-yy-original-layout])[data-yy-mode="scrolled"][data-yy-bg-img="1"]:not([data-yy-eink="1"]):not([data-yy-preview="1"]) yy-bg {
   display: block !important;
   position: fixed !important;
   inset: 0 !important;
@@ -308,15 +330,15 @@ html[data-yy-mode="scrolled"][data-yy-bg-img="1"]:not([data-yy-eink="1"]):not([d
   background-size: cover !important;
   opacity: var(--yy-p-bg-alpha, 1) !important;
 }
-html[data-yy-mode="scrolled"][data-yy-bg-img="1"][data-yy-bg-mode="stretch"]:not([data-yy-eink="1"]):not([data-yy-preview="1"]) yy-bg {
+html:not([data-yy-original-layout])[data-yy-mode="scrolled"][data-yy-bg-img="1"][data-yy-bg-mode="stretch"]:not([data-yy-eink="1"]):not([data-yy-preview="1"]) yy-bg {
   background-size: 100% 100% !important;
 }
-html[data-yy-mode="scrolled"][data-yy-bg-img="1"][data-yy-bg-mode="tile"]:not([data-yy-eink="1"]):not([data-yy-preview="1"]) yy-bg {
+html:not([data-yy-original-layout])[data-yy-mode="scrolled"][data-yy-bg-img="1"][data-yy-bg-mode="tile"]:not([data-yy-eink="1"]):not([data-yy-preview="1"]) yy-bg {
   background-position: 0 0 !important;
   background-repeat: repeat !important;
   background-size: auto !important;
 }
-html[data-yy-preview="1"][data-yy-bg-img="1"]:not([data-yy-eink="1"]) {
+html:not([data-yy-original-layout])[data-yy-preview="1"][data-yy-bg-img="1"]:not([data-yy-eink="1"]) {
   background-color: transparent !important;
   background-image: none !important;
 }
@@ -326,16 +348,60 @@ html[data-yy-preview="1"][data-yy-bg-img="1"]:not([data-yy-eink="1"]) {
 }
 
 /* ---------- nothing straddles two pages ---------- */
-#yy-content * { max-width: 100% !important; box-sizing: border-box; }
-#yy-content img, #yy-content svg, #yy-content video, #yy-content canvas, #yy-content object {
+html:not([data-yy-original-layout]) #yy-content * { max-width: 100% !important; box-sizing: border-box; }
+html:not([data-yy-original-layout]) #yy-content img, html:not([data-yy-original-layout]) #yy-content svg, html:not([data-yy-original-layout]) #yy-content video, html:not([data-yy-original-layout]) #yy-content canvas, html:not([data-yy-original-layout]) #yy-content object {
   max-width: 100% !important;
   max-height: var(--yy-colh) !important;
   object-fit: contain !important;
   -webkit-column-break-inside: avoid;
   break-inside: avoid;
 }
-:where(#yy-content img) { height: auto; vertical-align: bottom; }
-:where(#yy-content svg[viewBox]) { height: auto; }
+html[data-yy-original-layout] #yy-content img[data-yy-illustration] {
+  height: auto !important;
+}
+html[data-yy-original-layout] #yy-content [data-yy-illustration] {
+  display: block !important;
+  max-width: 100% !important;
+  object-fit: contain !important;
+  -webkit-column-break-inside: avoid;
+  break-inside: avoid;
+}
+html[data-yy-original-layout][data-yy-mode="paginated"] #yy-content [data-yy-illustration] {
+  max-height: var(--yy-colh) !important;
+}
+html[data-yy-original-layout] #yy-content [data-yy-media-wrapper] {
+  height: auto !important;
+  max-height: var(--yy-colh) !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  -webkit-column-break-inside: avoid !important;
+  break-inside: avoid !important;
+}
+html[data-yy-original-layout] #yy-content [data-yy-media-bleed] {
+  width: calc(100% + var(--yy-left) + var(--yy-right)) !important;
+  max-width: none !important;
+  height: auto !important;
+  margin-left: calc(-1 * var(--yy-left)) !important;
+  margin-right: calc(-1 * var(--yy-right)) !important;
+}
+html[data-yy-original-layout] #yy-content [data-yy-media-bleed="horizontal-top"] {
+  margin-top: calc(-1 * var(--yy-top)) !important;
+}
+html[data-yy-original-layout][data-yy-mode="paginated"] #yy-content [data-yy-media-bleed="horizontal-top"] {
+  max-height: calc(var(--yy-colh) + var(--yy-top)) !important;
+}
+html[data-yy-original-layout]:not([data-yy-image-page]) #yy-content :is(
+  sup img, a[href*="footnote" i] img, img[class*="footnote" i],
+  .yy-noteref img, [role="doc-noteref"] img, [epub\:type~="noteref"] img
+) {
+  display: inline-block !important;
+  max-width: 1.2em !important;
+  max-height: 1.2em !important;
+  vertical-align: -0.14em !important;
+  object-fit: contain !important;
+}
+:where(html:not([data-yy-original-layout]) #yy-content img) { height: auto; vertical-align: bottom; }
+:where(html:not([data-yy-original-layout]) #yy-content svg[viewBox]) { height: auto; }
 @media (hover: hover) {
   #yy-content img:not(.yy-glyph-fit):not(.yy-glyph-va):not(.yy-glyph-blend),
   #yy-content svg {
@@ -383,31 +449,37 @@ html[data-yy-paper="kaminight"]:not([data-yy-eink="1"]) #yy-content img.yy-glyph
   margin-right: auto !important;
 }
 #yy-content .yy-pic > svg { width: 100%; }
-#yy-content .yy-open-pic {
+html:not([data-yy-original-layout]) #yy-content .yy-open-pic {
   max-height: var(--yy-open-imgh, var(--yy-colh)) !important;
   width: auto !important;
   height: auto !important;
 }
-#yy-content svg.yy-open-pic { width: 100% !important; }
+html:not([data-yy-original-layout]) #yy-content svg.yy-open-pic { width: 100% !important; }
 /* A picture in a figure leaves room for two lines of caption on the same page. */
-#yy-content figure img, #yy-content figure svg { display: block; margin-left: auto; margin-right: auto; max-height: calc(var(--yy-colh) - 6em) !important; }
+html:not([data-yy-original-layout]) #yy-content figure img,
+html:not([data-yy-original-layout]) #yy-content figure svg {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  max-height: calc(var(--yy-colh) - 6em) !important;
+}
 #yy-content .yy-hide { display: none !important; }
 
 /* Picture-only sections (core: data-kind="image": covers, full-page illustrations): one page,
    the picture centred in the text area whatever the column setting. layout.ts sets --yy-imgh
    when a caption or a second picture would not fit otherwise. */
-html[data-yy-kind="image"][data-yy-mode="paginated"] body { -webkit-column-count: 1; column-count: 1 !important; }
-#yy-content[data-kind="image"] {
+html:not([data-yy-original-layout])[data-yy-kind="image"][data-yy-mode="paginated"] body { -webkit-column-count: 1; column-count: 1 !important; }
+html:not([data-yy-original-layout]) #yy-content[data-kind="image"] {
   display: flex !important;
   flex-direction: column;
   justify-content: center;
   min-height: var(--yy-colh);
   text-align: center;
 }
-#yy-content[data-kind="image"] * { background-color: transparent !important; text-indent: 0 !important; }
+html:not([data-yy-original-layout]) #yy-content[data-kind="image"] * { background-color: transparent !important; text-indent: 0 !important; }
 /* Block, not inline: an inline picture as tall as the column plus the line's descent would
    spill onto a second page. */
-#yy-content[data-kind="image"] img {
+html:not([data-yy-original-layout]) #yy-content[data-kind="image"] img {
   object-fit: contain !important;
   display: block !important;
   width: auto !important;
@@ -415,19 +487,84 @@ html[data-yy-kind="image"][data-yy-mode="paginated"] body { -webkit-column-count
   max-height: var(--yy-imgh, var(--yy-colh)) !important;
   margin: 0 auto !important;
 }
-#yy-content[data-kind="image"] svg {
+html:not([data-yy-original-layout]) #yy-content[data-kind="image"] svg {
   display: block !important;
   width: 100% !important;
   height: auto !important;
   max-height: var(--yy-imgh, var(--yy-colh)) !important;
   margin: 0 auto !important;
 }
-#yy-content[data-kind="image"] svg:not([viewBox]) {
+html:not([data-yy-original-layout]) #yy-content[data-kind="image"] svg:not([viewBox]) {
   height: var(--yy-imgh, var(--yy-colh)) !important;
 }
-#yy-content figure, #yy-content table, #yy-content tr { -webkit-column-break-inside: avoid; break-inside: avoid; }
-#yy-content pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
-#yy-content table { table-layout: auto; width: auto; }
+
+/* A single-media EPUB page uses the whole viewport, including nested publisher wrappers.
+   In scrolling mode interior illustrations keep their natural height. */
+html[data-yy-original-layout][data-yy-image-page] body {
+  position: relative !important;
+  width: var(--yy-pw, 100vw) !important;
+  height: var(--yy-ph, 100vh) !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  -webkit-column-count: auto;
+  column-count: auto !important;
+  -webkit-column-width: auto;
+  column-width: auto !important;
+}
+html[data-yy-original-layout][data-yy-image-page] #yy-continuous-chapter {
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+/* Full-bleed pages have no body padding for neighboring previews to offset. */
+html[data-yy-original-layout][data-yy-image-page] body > .yy-continuous-preview {
+  margin-left: 0;
+  margin-right: 0;
+}
+html[data-yy-original-layout][data-yy-image-page] [data-yy-page-container] {
+  position: static !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: visible !important;
+  transform: none !important;
+}
+html[data-yy-original-layout][data-yy-image-page] #yy-content [data-yy-page-media] {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  transform: none !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+html[data-yy-original-layout][data-yy-image-page][data-yy-mode="scrolled"] body,
+html[data-yy-original-layout][data-yy-image-page][data-yy-mode="scrolled"] [data-yy-page-container] {
+  height: auto !important;
+}
+html[data-yy-original-layout][data-yy-image-page][data-yy-mode="scrolled"] #yy-content [data-yy-page-media] {
+  position: static !important;
+  height: auto !important;
+}
+html:not([data-yy-original-layout]) #yy-content figure,
+html:not([data-yy-original-layout]) #yy-content table,
+html:not([data-yy-original-layout]) #yy-content tr { -webkit-column-break-inside: avoid; break-inside: avoid; }
+html:not([data-yy-original-layout]) #yy-content pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+html:not([data-yy-original-layout]) #yy-content table { table-layout: auto; width: auto; }
 
 /* ---------- body text (classes from typography.ts) ----------
    yy-b  body size + line height     yy-r  relative size (--yy-fr) + line height
@@ -438,7 +575,7 @@ html[data-yy-kind="image"][data-yy-mode="paginated"] body { -webkit-column-count
 #yy-content .yy-r { font-size: calc(var(--yy-base) * var(--yy-fr, 1)) !important; line-height: var(--yy-lh-eff) !important; }
 html:not([data-yy-raw]):not([data-yy-font="publisher"]) body #yy-content .yy-f,
 html:not([data-yy-raw])[data-yy-font="1"] body #yy-content .yy-f-pub { font-family: var(--yy-font-eff) !important; }
-html:not([data-yy-raw])[data-yy-fw="1"] body,
+html:not([data-yy-original-layout]):not([data-yy-raw])[data-yy-fw="1"] body,
 html:not([data-yy-raw])[data-yy-fw="1"] body #yy-content .yy-w { font-weight: var(--yy-fw-eff, var(--yy-fw)) !important; }
 html:not([data-yy-raw])[data-yy-fw="1"][data-yy-fw-syn="stroke"] body #yy-content .yy-w,
 html:not([data-yy-raw])[data-yy-fw="1"][data-yy-fw-syn="stroke-bold"] body #yy-content .yy-w {
@@ -448,8 +585,8 @@ html:not([data-yy-raw])[data-yy-fw="1"][data-yy-fw-syn="stroke-bold"] body #yy-c
 html:not([data-yy-raw])[data-yy-fw="1"][data-yy-fw-syn="light"]:not([data-yy-eink="1"]) body #yy-content .yy-c.yy-w {
   color: color-mix(in srgb, var(--yy-p-ink) 78%, var(--yy-p-bg)) !important;
 }
-html:not([data-yy-raw])[data-yy-fw="1"] #yy-content b,
-html:not([data-yy-raw])[data-yy-fw="1"] #yy-content strong { font-weight: bolder; }
+html:not([data-yy-original-layout]):not([data-yy-raw])[data-yy-fw="1"] #yy-content b,
+html:not([data-yy-original-layout]):not([data-yy-raw])[data-yy-fw="1"] #yy-content strong { font-weight: bolder; }
 html:not([data-yy-raw])[data-yy-fw="1"][data-yy-fw-syn="stroke"] #yy-content b,
 html:not([data-yy-raw])[data-yy-fw="1"][data-yy-fw-syn="stroke"] #yy-content strong { -webkit-text-stroke: 0; }
 html:not([data-yy-raw])[data-yy-fw="1"][data-yy-fw-syn="stroke-bold"] #yy-content b,
@@ -457,9 +594,9 @@ html:not([data-yy-raw])[data-yy-fw="1"][data-yy-fw-syn="stroke-bold"] #yy-conten
   -webkit-text-stroke: calc(var(--yy-fw-stroke) + 0.015em) currentColor;
   paint-order: stroke fill;
 }
-html:not([data-yy-raw]) #yy-content .s,
-html:not([data-yy-raw]) #yy-content .pz-r,
-html:not([data-yy-raw]) #yy-content .pz-l { font-family: inherit !important; font-weight: inherit !important; }
+html:not([data-yy-original-layout]):not([data-yy-raw]) #yy-content .s,
+html:not([data-yy-original-layout]):not([data-yy-raw]) #yy-content .pz-r,
+html:not([data-yy-original-layout]):not([data-yy-raw]) #yy-content .pz-l { font-family: inherit !important; font-weight: inherit !important; }
 #yy-content .yy-m { margin-top: 0 !important; margin-bottom: var(--yy-ps-eff) !important; }
 #yy-content .yy-hm { margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; width: auto !important; max-width: 100% !important; }
 #yy-content .yy-wrap { margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; width: auto !important; max-width: 100% !important; }
@@ -509,7 +646,8 @@ html:not([data-yy-raw]):not([data-yy-font="publisher"]) body #yy-content .yy-t:l
 html:not([data-yy-raw]):not([data-yy-font="publisher"]) body #yy-content .yy-t *:not(rt):not(rp):not(.yy-noteref) { font-family: inherit !important; }
 #yy-content .yy-t.yy-t-m { margin-bottom: 0 !important; }
 html[data-yy-hide-meta="1"] #yy-content .yy-t.yy-t-m { margin-bottom: calc(var(--yy-fs) * 1.4286) !important; }
-html[data-yy-hide-meta="1"] #yy-content .yy-meta { display: none !important; }
+html[data-yy-hide-meta="1"] #yy-content .yy-meta,
+html[data-yy-original-layout] #yy-content .yy-meta { display: none !important; }
 #yy-content .yy-t:not(.yy-a) { text-align: start !important; }
 #yy-content .yy-t::after {
   content: "";
@@ -564,19 +702,21 @@ html[data-yy-hide-meta="1"] #yy-content .yy-meta { display: none !important; }
 }
 
 /* ---------- inline content ---------- */
-#yy-content rt, #yy-content rp {
+html:not([data-yy-original-layout]) #yy-content rt,
+html:not([data-yy-original-layout]) #yy-content rp {
   -webkit-user-select: none !important;
   user-select: none !important;
 }
-#yy-content rt {
+html:not([data-yy-original-layout]) #yy-content rt {
   font-family: var(--yy-sans) !important;
   font-size: .5em !important;
   letter-spacing: 0 !important;
   text-indent: 0 !important;
   color: var(--yy-p-ink-2);
 }
-#yy-content rt:lang(en), #yy-content :lang(en) rt { font-size: .7em !important; color: var(--yy-p-pa); }
-#yy-content a.yy-noteref {
+html:not([data-yy-original-layout]) #yy-content rt:lang(en),
+html:not([data-yy-original-layout]) #yy-content :lang(en) rt { font-size: .7em !important; color: var(--yy-p-pa); }
+html:not([data-yy-original-layout]) #yy-content a.yy-noteref {
   font-family: var(--yy-sans) !important;
   font-size: calc(var(--yy-fs) * .6786) !important;
   font-weight: 600 !important;
@@ -591,18 +731,19 @@ html[data-yy-hide-meta="1"] #yy-content .yy-meta { display: none !important; }
   -webkit-user-select: none;
   user-select: none;
 }
-#yy-content sup a.yy-noteref { vertical-align: baseline; }
-#yy-content a.yy-noteref sup { font-size: inherit !important; vertical-align: baseline !important; line-height: inherit !important; }
-#yy-content a[data-yy-target]:not(.yy-noteref), #yy-content a[data-yy-external] {
+html:not([data-yy-original-layout]) #yy-content sup a.yy-noteref { vertical-align: baseline; }
+html:not([data-yy-original-layout]) #yy-content a.yy-noteref sup { font-size: inherit !important; vertical-align: baseline !important; line-height: inherit !important; }
+html:not([data-yy-original-layout]) #yy-content a[data-yy-target]:not(.yy-noteref),
+html:not([data-yy-original-layout]) #yy-content a[data-yy-external] {
   color: var(--yy-p-pa) !important;
   text-decoration: none !important;
 }
-#yy-content a { background-color: transparent !important; -webkit-touch-callout: none; touch-action: manipulation; }
+html:not([data-yy-original-layout]) #yy-content a { background-color: transparent !important; -webkit-touch-callout: none; touch-action: manipulation; }
 #yy-content a, #yy-content img { -webkit-user-drag: none; }
 
 /* Footnotes (core: <aside class="yy-footnote">, no sentences). Native shows a note in a card when
    its reference is tapped; in the flow they sit at the end of the section, set small and quiet. */
-#yy-content .yy-footnote {
+html:not([data-yy-original-layout]) #yy-content .yy-footnote {
   display: block !important;
   font-size: calc(var(--yy-base) * .8) !important;
   line-height: 1.8 !important;
@@ -613,32 +754,38 @@ html[data-yy-hide-meta="1"] #yy-content .yy-meta { display: none !important; }
   border: 0 !important;
   border-top: .5px solid var(--yy-p-line) !important;
 }
-html:not([data-yy-raw]):not([data-yy-font="publisher"]) #yy-content .yy-footnote { font-family: var(--yy-font-eff) !important; }
-#yy-content .yy-footnote:lang(en) { font-size: calc(var(--yy-base-en) * .8) !important; }
-html:not([data-yy-raw]):not([data-yy-font="publisher"]) #yy-content .yy-footnote:lang(en) { font-family: var(--yy-font-en, var(--yy-lt-font)) !important; }
-#yy-content .yy-footnote + .yy-footnote { margin-top: calc(var(--yy-fs) * .4) !important; padding-top: 0 !important; border-top: 0 !important; }
-#yy-content .yy-footnote *:not(code):not(pre):not(rt) { font-size: inherit !important; line-height: inherit !important; color: inherit !important; text-indent: 0 !important; }
-html:not([data-yy-raw]):not([data-yy-font="publisher"]) #yy-content .yy-footnote *:not(code):not(pre):not(rt) { font-family: inherit !important; }
-#yy-content .yy-footnote p { margin: 0 !important; }
+html:not([data-yy-original-layout]):not([data-yy-raw]):not([data-yy-font="publisher"]) #yy-content .yy-footnote { font-family: var(--yy-font-eff) !important; }
+html:not([data-yy-original-layout]) #yy-content .yy-footnote:lang(en) { font-size: calc(var(--yy-base-en) * .8) !important; }
+html:not([data-yy-original-layout]):not([data-yy-raw]):not([data-yy-font="publisher"]) #yy-content .yy-footnote:lang(en) { font-family: var(--yy-font-en, var(--yy-lt-font)) !important; }
+html:not([data-yy-original-layout]) #yy-content .yy-footnote + .yy-footnote { margin-top: calc(var(--yy-fs) * .4) !important; padding-top: 0 !important; border-top: 0 !important; }
+html:not([data-yy-original-layout]) #yy-content .yy-footnote *:not(code):not(pre):not(rt) { font-size: inherit !important; line-height: inherit !important; color: inherit !important; text-indent: 0 !important; }
+html:not([data-yy-original-layout]):not([data-yy-raw]):not([data-yy-font="publisher"]) #yy-content .yy-footnote *:not(code):not(pre):not(rt) { font-family: inherit !important; }
+html:not([data-yy-original-layout]) #yy-content .yy-footnote p { margin: 0 !important; }
 
 /* Dark papers: publisher colours and backgrounds would be unreadable, so text inherits. */
-html[data-yy-paper="dark"] #yy-content *, html[data-yy-paper="kaminight"] #yy-content * {
+html:not([data-yy-original-layout])[data-yy-paper="dark"] #yy-content *,
+html:not([data-yy-original-layout])[data-yy-paper="kaminight"] #yy-content * {
   color: inherit !important;
   background-color: transparent !important;
   border-color: var(--yy-p-line) !important;
 }
-html[data-yy-paper="dark"] #yy-content .yy-meta, html[data-yy-paper="kaminight"] #yy-content .yy-meta,
-html[data-yy-paper="dark"] #yy-content .yy-footnote, html[data-yy-paper="kaminight"] #yy-content .yy-footnote { color: var(--yy-p-ink-2) !important; }
-html[data-yy-paper="dark"] #yy-content a.yy-noteref, html[data-yy-paper="kaminight"] #yy-content a.yy-noteref,
-html[data-yy-paper="dark"] #yy-content a[data-yy-target], html[data-yy-paper="kaminight"] #yy-content a[data-yy-target],
-html[data-yy-paper="dark"] #yy-content a[data-yy-external], html[data-yy-paper="kaminight"] #yy-content a[data-yy-external] { color: var(--yy-p-pa) !important; }
+html:not([data-yy-original-layout])[data-yy-paper="dark"] #yy-content .yy-meta,
+html:not([data-yy-original-layout])[data-yy-paper="kaminight"] #yy-content .yy-meta,
+html:not([data-yy-original-layout])[data-yy-paper="dark"] #yy-content .yy-footnote,
+html:not([data-yy-original-layout])[data-yy-paper="kaminight"] #yy-content .yy-footnote { color: var(--yy-p-ink-2) !important; }
+html:not([data-yy-original-layout])[data-yy-paper="dark"] #yy-content a.yy-noteref,
+html:not([data-yy-original-layout])[data-yy-paper="kaminight"] #yy-content a.yy-noteref,
+html:not([data-yy-original-layout])[data-yy-paper="dark"] #yy-content a[data-yy-target],
+html:not([data-yy-original-layout])[data-yy-paper="kaminight"] #yy-content a[data-yy-target],
+html:not([data-yy-original-layout])[data-yy-paper="dark"] #yy-content a[data-yy-external],
+html:not([data-yy-original-layout])[data-yy-paper="kaminight"] #yy-content a[data-yy-external] { color: var(--yy-p-pa) !important; }
 
 /* ---------- 中文标点挤压 (contract §3) ---------- */
-html[data-yy-compress="1"] #yy-content .pz-r { letter-spacing: -.5em !important; }
-html[data-yy-compress="1"] #yy-content .pz-l { margin-left: -.5em !important; }
+html:not([data-yy-original-layout])[data-yy-compress="1"] #yy-content .pz-r { letter-spacing: -.5em !important; }
+html:not([data-yy-original-layout])[data-yy-compress="1"] #yy-content .pz-l { margin-left: -.5em !important; }
 /* compress.ts: this font draws the glyph across the half that would be dropped. */
-html[data-yy-compress="1"] #yy-content .pz-r.yy-pz-keep { letter-spacing: inherit !important; }
-html[data-yy-compress="1"] #yy-content .pz-l.yy-pz-keep { margin-left: 0 !important; }
+html:not([data-yy-original-layout])[data-yy-compress="1"] #yy-content .pz-r.yy-pz-keep { letter-spacing: inherit !important; }
+html:not([data-yy-original-layout])[data-yy-compress="1"] #yy-content .pz-l.yy-pz-keep { margin-left: 0 !important; }
 
 /* ---------- marks inside the text ---------- */
 /* Read-aloud highlight palette (contract §7):
@@ -673,7 +820,7 @@ html[data-yy-paper="kaminight"] {
   --yy-ink-fg: var(--yy-read-d, var(--yy-p-accent));
 }
 
-#yy-content .s {
+html:not([data-yy-original-layout]) #yy-content .s {
   padding-bottom: 2px;
   -webkit-box-decoration-break: slice;
   box-decoration-break: slice;
@@ -953,9 +1100,9 @@ html[data-yy-eink="1"] #yy-content .hl {
   box-shadow: inset 0 -2px 0 #000000;
 }
 /* 墨水屏模式: optional grayscale for monochrome screens (off for colour e-ink). */
-html[data-yy-eink="1"][data-yy-eink-gray="1"] #yy-content img,
-html[data-yy-eink="1"][data-yy-eink-gray="1"] #yy-content svg image,
-html[data-yy-eink="1"][data-yy-eink-gray="1"] #yy-content video {
+html:not([data-yy-original-layout])[data-yy-eink="1"][data-yy-eink-gray="1"] #yy-content img,
+html:not([data-yy-original-layout])[data-yy-eink="1"][data-yy-eink-gray="1"] #yy-content svg image,
+html:not([data-yy-original-layout])[data-yy-eink="1"][data-yy-eink-gray="1"] #yy-content video {
   filter: grayscale(1) contrast(1.05);
 }
 html[data-yy-eink="1"] *, html[data-yy-eink="1"] *::before, html[data-yy-eink="1"] *::after {
@@ -2597,14 +2744,14 @@ html[data-yy-writing="vertical"] #yy-content .yy-meta .yy-ls::before {
   margin-right: 0;
   margin-bottom: .28em;
 }
-html[data-yy-writing="vertical"] #yy-content rt {
+html:not([data-yy-original-layout])[data-yy-writing="vertical"] #yy-content rt {
   ruby-position: over;
   -webkit-ruby-position: before;
 }
-html[data-yy-writing="vertical"] #yy-content .pz-r {
+html:not([data-yy-original-layout])[data-yy-writing="vertical"] #yy-content .pz-r {
   letter-spacing: inherit !important;
 }
-html[data-yy-writing="vertical"] #yy-content .pz-l {
+html:not([data-yy-original-layout])[data-yy-writing="vertical"] #yy-content .pz-l {
   margin-left: 0 !important;
 }
 /* Vertical decorative highlight lines along the left edge of each vertical column (leaving <rt> clear on the right). */

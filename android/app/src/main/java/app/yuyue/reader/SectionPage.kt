@@ -2,6 +2,7 @@ package app.yuyue.reader
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
@@ -26,6 +27,7 @@ import java.io.FileInputStream
 import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.CRC32
 import kotlin.coroutines.resume
+import kotlin.math.roundToInt
 
 /** A place in the text: sentence and UTF-16 offset (reader contract §8). */
 data class TextPoint(val s: Int, val o: Int, val tr: Int? = null) {
@@ -125,6 +127,13 @@ data class SectionLayout(
 ) {
     fun pageOf(sentence: Int): Int = sentencePages.getOrElse(sentence) { 0 }
 
+    /** A locally persisted bookmark can distinguish pages sharing the same core position. */
+    fun bookmarkPage(sentence: Int, savedPage: Int?, savedCount: Int): Int {
+        if (savedPage != null && savedCount == pageCount && savedPage in 0 until pageCount &&
+            firstSentence(savedPage) == sentence) return savedPage
+        return pageOf(sentence)
+    }
+
     /** The sentence that stands for a page: the first one that starts on it (as on Apple). */
     fun firstSentence(page: Int): Int {
         var p = minOf(page, pageFirstSentence.size - 1)
@@ -152,14 +161,30 @@ sealed interface Target {
     data object Start : Target
     data object End : Target
     data class Page(val page: Int) : Target
-    data class Sentence(val sentence: Int, val align: String = "top") : Target
+    data class Sentence(
+        val sentence: Int,
+        val align: String = "top",
+        val offset: Int? = null,
+        val hit: uniffi.yuyue_core.SearchHit? = null,
+    ) : Target
+    data class Bookmark(val sentence: Int, val localPage: Int, val pageCount: Int) : Target {
+        fun pageIn(layout: SectionLayout?): Int = layout?.bookmarkPage(sentence, localPage, pageCount) ?: localPage
+    }
     data class Anchor(val id: String, val align: String = "top") : Target
 }
 
 /** One section of the book in its own WebView, shown by the pager (as `SectionPage` on Apple).
  *  The document is served by the core at the reader contract's origin. */
 @SuppressLint("SetJavaScriptEnabled", "ViewConstructor")
-class SectionPage(context: Context, private val core: YuyueCore, private val bookID: String, private val geometry: () -> PageGeometry, private val layoutMode: () -> LayoutMode, private val received: (SectionPage, ReaderMessage) -> Unit) {
+class SectionPage(
+    context: Context,
+    private val core: YuyueCore,
+    private val bookID: String,
+    private val geometry: () -> PageGeometry,
+    private val layoutMode: () -> LayoutMode,
+    private val originalEpubLayout: () -> Boolean,
+    private val received: (SectionPage, ReaderMessage) -> Unit,
+) {
     val webView = ReaderWebView(context)
     var section: Int? = null
         private set
@@ -167,6 +192,8 @@ class SectionPage(context: Context, private val core: YuyueCore, private val boo
         private set
     /** The page showing, as far as native knows. */
     var page = 0
+    var resolvedHit: Pair<uniffi.yuyue_core.SearchHit, Int>? = null
+        private set
     /** In scrolled mode, the first sentence in view (from `scroll`). */
     var scrolledTo: Int? = null
     private var target: Target? = null
@@ -213,7 +240,7 @@ class SectionPage(context: Context, private val core: YuyueCore, private val boo
             displayZoomControls = false
             mediaPlaybackRequiresUserGesture = true
             cacheMode = WebSettings.LOAD_DEFAULT
-            textZoom = 100
+            textZoom = DEFAULT_TEXT_ZOOM
         }
         webView.isHorizontalScrollBarEnabled = false
         webView.isVerticalScrollBarEnabled = false
@@ -233,7 +260,7 @@ class SectionPage(context: Context, private val core: YuyueCore, private val boo
 
     fun setBackground(color: Int) = webView.setBackgroundColor(color)
 
-    fun load(bookID: String, section: Int, target: Target, bypassAssetCache: Boolean = false) {
+    fun load(bookID: String, section: Int, target: Target, textZoom: Int, bypassAssetCache: Boolean = false) {
         if (closed) return
         cancelWatchdogs()
         generation++
@@ -245,6 +272,7 @@ class SectionPage(context: Context, private val core: YuyueCore, private val boo
         this.target = target
         this.pendingTarget = target
         layout = null
+        resolvedHit = null
         page = 0
         scrolledTo = null
         settled = false
@@ -255,10 +283,40 @@ class SectionPage(context: Context, private val core: YuyueCore, private val boo
         webView.resetTouchState()
         webView.alpha = 1f
         webView.stopLoading()
+        updateTextZoom(textZoom)
         webView.scrollTo(0, 0)
         val query = if (bypassAssetCache) "g=$g&r=$g" else "g=$g"
         webView.loadUrl("$ORIGIN/book/$bookID/s/$section.html?$query")
         scheduleReadyProbe(expectedGen = g, attempt = 0, delayMs = ReadyProbePolicy.LOAD_WATCHDOG_MS)
+    }
+
+    private fun updateTextZoom(percent: Int): Boolean {
+        val settings = webView.settings
+        if (settings.textZoom == percent) return false
+        settings.textZoom = percent
+        return true
+    }
+
+    /** Re-checks the WebView text zoom before the page is shown; a mismatch lays out again once
+     *  the native zoom change has landed. */
+    internal fun ensureTextZoom(percent: Int) {
+        if (closed) return
+        if (!updateTextZoom(percent)) return
+        webView.post { call("yy.relayout()") }
+    }
+
+    internal fun applySettings(settings: JSONObject, textZoom: Int) {
+        if (closed) return
+        if (!updateTextZoom(textZoom)) {
+            call("yy.applySettings($settings)")
+            return
+        }
+        // Native zoom can change the line breaks even when the reader's CSS settings already match.
+        call(
+            "const beforeZoomLayout = yy.geometry().layoutGeneration;" +
+                "yy.applySettings($settings);" +
+                "if (yy.geometry().layoutGeneration === beforeZoomLayout) yy.relayout()",
+        )
     }
 
     /** Forget the section, so the view can be reused. */
@@ -434,6 +492,7 @@ class SectionPage(context: Context, private val core: YuyueCore, private val boo
     fun take(m: ReaderMessage) {
         if (m.type != "ready" && m.type != "layout") return
         layout = SectionLayout.of(m) ?: return
+        resolvedHit = null
         cancelWatchdogs()
         m.layoutGeneration?.let { lg -> if (lg >= layoutGeneration) layoutGeneration = lg }
     }
@@ -442,7 +501,7 @@ class SectionPage(context: Context, private val core: YuyueCore, private val boo
 
     /** After `take`: a newly loaded section goes to its target and shows itself (returns true);
      *  one laid out again learns which page the reader kept in view. */
-    suspend fun settle(): Boolean {
+    suspend fun settle(mayUpdatePage: () -> Boolean): Boolean {
         if (closed) return false
         val layout = layout ?: return false
         val g = generation
@@ -457,8 +516,10 @@ class SectionPage(context: Context, private val core: YuyueCore, private val boo
             onReady?.invoke(this)
             return true
         }
-        if (!settled) return false
-        (ask("yy.currentPage()") as? Number)?.toInt()?.let { if (!closed && g == generation) page = minOf(it, layout.pageCount - 1) }
+        if (!settled || !mayUpdatePage()) return false
+        (ask("yy.currentPage()") as? Number)?.toInt()?.let {
+            if (!closed && g == generation && mayUpdatePage()) page = minOf(it, layout.pageCount - 1)
+        }
         return false
     }
 
@@ -480,11 +541,26 @@ class SectionPage(context: Context, private val core: YuyueCore, private val boo
             Target.Start -> ask(find("yy.scrollToSectionEdge('start'), 0")) ?: 0
             Target.End -> ask(find("yy.scrollToSectionEdge('end'), $last")) ?: last
             is Target.Page -> t.page.coerceIn(0, last)
-            is Target.Sentence -> ask(find("yy.scrollToSentence(${t.sentence}, false, {align: '${t.align}'})"))
+            is Target.Bookmark -> t.pageIn(layout)
+            is Target.Sentence -> {
+                val detail = when {
+                    t.hit != null -> "nth:${t.hit.nth}"
+                    t.offset != null -> "o:${t.offset}"
+                    else -> null
+                }
+                val exact = if (detail != null && layout.pageCount > 1) {
+                    ask("yy.textPages([{s:${t.sentence},$detail}])[0]") as? Number
+                } else null
+                exact?.toInt()?.takeIf { it in 0..last }
+                    ?: ask(find("yy.scrollToSentence(${t.sentence}, false, {align: '${t.align}'})"))
+            }
             is Target.Anchor -> ask(find("yy.scrollToAnchor(${JSONObject.quote(t.id)}, false, {align: '${t.align}'})"))
         }
         val p = (landed as? Number)?.toInt() ?: return
-        if (!closed && p >= 0 && g == generation) page = minOf(p, last)
+        if (!closed && p >= 0 && g == generation) {
+            page = minOf(p, last)
+            if (t is Target.Sentence && t.hit != null) resolvedHit = t.hit to page
+        }
     }
 
     /** Runs `expression` with `window.yy`. */
@@ -607,6 +683,7 @@ class SectionPage(context: Context, private val core: YuyueCore, private val boo
             html = html.replaceFirst(Regex("data-yy-mode=\"(?:scrolled|paginated)\""), "data-yy-mode=\"$mode\"")
             val htmlAttrs = buildString {
                 append("data-yy-android=\"1\" ")
+                if (originalEpubLayout()) append("data-yy-original-layout=\"1\" ")
                 if (EInk.on) {
                     append("data-yy-eink=\"1\" ")
                     if (EInk.grayscale) append("data-yy-eink-gray=\"1\" ")
@@ -654,8 +731,17 @@ class SectionPage(context: Context, private val core: YuyueCore, private val boo
     companion object {
         const val HOST = "appassets.androidplatform.net"
         const val ORIGIN = "https://$HOST"
+        private const val DEFAULT_TEXT_ZOOM = 100
+        private const val READER_DEFAULT_FONT_SIZE = 18.0
         private val appAssetCache = ConcurrentHashMap<String, ByteArray>()
         private val appAssetVersionCache = ConcurrentHashMap<String, String>()
+
+        /** Use the reader's default size as 100% so the EPUB's typography starts at its authored scale. */
+        internal fun resolveTextZoom(fontSize: Double, originalEpubLayout: Boolean): Int {
+            if (!originalEpubLayout || !fontSize.isFinite()) return DEFAULT_TEXT_ZOOM
+            val scaled = fontSize / READER_DEFAULT_FONT_SIZE * DEFAULT_TEXT_ZOOM
+            return scaled.roundToInt().coerceIn(50, 300)
+        }
 
         /** Eagerly loads `reader.js` and `reader.css` into RAM and computes their content fingerprints. */
         fun preloadAppAssets(context: Context) {
@@ -823,6 +909,14 @@ internal object ReadyProbePolicy {
 
 /** The WebView of one section. Its own scrolling is off: the pager moves it. */
 class ReaderWebView(context: Context) : WebView(context) {
+    internal var hardwareDrawCount = 0L
+        private set
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        if (canvas.isHardwareAccelerated) hardwareDrawCount++
+    }
+
     /** Active text selection reported by the reader bridge (`selection`). */
     var hasTextSelection = false
 

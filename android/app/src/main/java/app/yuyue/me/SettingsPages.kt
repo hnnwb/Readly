@@ -54,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -87,6 +88,7 @@ import app.yuyue.design.rememberPref
 import app.yuyue.library.Library
 import app.yuyue.reader.DoNotDisturb
 import app.yuyue.reader.EInk
+import app.yuyue.reader.EpubLayoutPrefs
 import app.yuyue.reader.ForeignPrefs
 import app.yuyue.reader.ImmersivePrefs
 import app.yuyue.reader.PaperEditor
@@ -153,8 +155,8 @@ internal fun DetailRow(title: String, detail: String?, modifier: Modifier = Modi
 
 /** A switch with its name and line; the whole row turns it. */
 @Composable
-internal fun DetailSwitch(title: String, detail: String?, on: Boolean, enabled: Boolean = true, set: (Boolean) -> Unit) {
-    DetailRow(title, detail, Modifier.toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = set).alpha(if (enabled) 1f else 0.5f)) {
+internal fun DetailSwitch(title: String, detail: String?, on: Boolean, enabled: Boolean = true, modifier: Modifier = Modifier, set: (Boolean) -> Unit) {
+    DetailRow(title, detail, modifier.toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = set).alpha(if (enabled) 1f else 0.5f)) {
         SettingSwitch(on, null, enabled)
     }
 }
@@ -529,6 +531,17 @@ private fun fontName(f: Font?) = when (f) {
     else -> t("系统")
 }
 
+@Composable
+private fun OriginalEpubLayoutSwitch() {
+    var enabled by rememberPref(EpubLayoutPrefs.KEY, EpubLayoutPrefs.DEFAULT)
+    DetailSwitch(
+        t("保留原书排版"),
+        t("使用 EPUB 自带的字体、颜色和背景"),
+        enabled,
+        modifier = Modifier.testTag("yy.settings.reading.originalEpubLayout"),
+    ) { enabled = it }
+}
+
 
 /** 阅读, as the Mac's: what a book opens with — paper, font, size, spacing, how pages turn and how
  *  the text sits — under a sample of 《故乡》; a book's own Aa changes only that book. 沉浸阅读 and
@@ -799,6 +812,7 @@ fun ReadingPage(library: Library, push: (MePage) -> Unit) {
         }
         item(key = "layout") {
         YYGroup {
+            row { OriginalEpubLayoutSwitch() }
             row {
                 Column(
                     Modifier.fillMaxWidth().padding(vertical = YY.s(8)),
@@ -1194,6 +1208,7 @@ object SettingsLog {
         app.yuyue.design.NowPlayingBarPrefs.KEY to Watched({ t("悬浮播放条") }, MePage.Appearance, true),
         app.yuyue.reader.PaperAppearance.FOLLOW_KEY to Watched({ t("纸色跟随外观") }, MePage.Reading, true),
         app.yuyue.reader.ReaderColumns.KEY to Watched({ t("宽屏双栏阅读") }, MePage.Reading, app.yuyue.reader.ReaderColumns.DEFAULT),
+        EpubLayoutPrefs.KEY to Watched({ t("保留原书排版") }, MePage.Reading, EpubLayoutPrefs.DEFAULT),
         app.yuyue.reader.PageTurnPrefs.VOLUME_KEYS_KEY to Watched({ t("音量键翻页") }, MePage.Reading, app.yuyue.reader.PageTurnPrefs.VOLUME_KEYS_DEFAULT),
         ImmersivePrefs.ALWAYS to Watched({ t("打开书籍时自动进入") }, MePage.Reading, false),
         ImmersivePrefs.LINE to Watched({ t("沉浸时保留底部细线") }, MePage.Reading, true),

@@ -1,6 +1,31 @@
 // Active-mark drag handles and range expansion (contract §8).
 import { test, expect, open, clearMessages, messages, waitMessages } from './util';
 
+test('highlight starts and repeated hits resolve to their own page inside one sentence', async ({ page }) => {
+  await open(page, 'hlm/s/2.html');
+  const result = await page.evaluate(() => {
+    const node = document.querySelector('.s[data-s="1"]')!.firstChild as Text;
+    const prefix = '定位' + '山河🌙日月'.repeat(600);
+    node.data = prefix + '定位';
+    const y = window.yy;
+    y.relayout();
+    y.setHits('定位', { s: 1, nth: 1 });
+    const points = [{ s: 1, nth: 0 }, { s: 1, nth: 1 }, { s: 1, o: prefix.length }, { s: 1, nth: 2 }];
+    const pages = y.textPages(points);
+    y.scrollToPage(pages[1], false);
+    const rect = document.createRange();
+    rect.setStart(node, prefix.length);
+    rect.setEnd(node, prefix.length + 1);
+    const x = rect.getBoundingClientRect().left;
+    return { pages, after: y.textPages(points), visible: x >= 0 && x < innerWidth };
+  });
+  expect(result.pages[1]).toBeGreaterThan(result.pages[0]);
+  expect(result.pages[2]).toBe(result.pages[1]);
+  expect(result.pages[3]).toBe(-1);
+  expect(result.visible).toBe(true);
+  expect(result.after).toEqual(result.pages);
+});
+
 for (const direction of [1, -1] as const) {
   test(`mobile touch selection extends to the ${direction > 0 ? 'next' : 'previous'} page`, async ({ page }) => {
     await open(page, 'beiying/s/0.html', { paging: 'native' });

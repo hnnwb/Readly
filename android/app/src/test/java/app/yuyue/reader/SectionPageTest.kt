@@ -10,6 +10,21 @@ import uniffi.yuyue_core.LayoutMode
 class SectionPageTest {
 
     @Test
+    fun `original EPUB uses publisher scale at the default reader font size and scales proportionally`() {
+        assertEquals(100, SectionPage.resolveTextZoom(18.0, originalEpubLayout = true))
+        assertEquals(67, SectionPage.resolveTextZoom(12.0, originalEpubLayout = true))
+        assertEquals(150, SectionPage.resolveTextZoom(27.0, originalEpubLayout = true))
+    }
+
+    @Test
+    fun `EPUB text zoom stays bounded and normal layout uses unscaled WebView text`() {
+        assertEquals(50, SectionPage.resolveTextZoom(6.0, originalEpubLayout = true))
+        assertEquals(300, SectionPage.resolveTextZoom(72.0, originalEpubLayout = true))
+        assertEquals(100, SectionPage.resolveTextZoom(27.0, originalEpubLayout = false))
+        assertEquals(100, SectionPage.resolveTextZoom(Double.NaN, originalEpubLayout = true))
+    }
+
+    @Test
     fun `generationOfUrl extracts g parameter and rejects about-blank or missing generation`() {
         assertEquals(1, SectionPage.generationOfUrl("https://appassets.androidplatform.net/book/abc/s/0.html?g=1"))
         assertEquals(42, SectionPage.generationOfUrl("https://appassets.androidplatform.net/book/abc/s/3.html?g=42#fn1"))

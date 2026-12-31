@@ -8,11 +8,19 @@ import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Shader
+import android.os.SystemClock
 import android.view.View
+import org.json.JSONArray
+import org.json.JSONObject
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.roundToInt
+
+/** Backward curls can reveal the previous page before the pager updates its settled position. */
+internal fun hideReadingFooterDuringCurl(active: Boolean, forward: Boolean): Boolean = active && !forward
 
 /**
  * Hardware-accelerated realistic page-curl overlay for Android (`PageTurn.CURL`).
@@ -25,6 +33,7 @@ class PageCurlView(context: Context) : View(context) {
     private var curlBitmap: Bitmap? = null
     private var underBitmap: Bitmap? = null
     private var backBitmap: Bitmap? = null
+    private var heldPage: Bitmap? = null
     private var hasSpreadBackBitmap: Boolean = false
     private var state: PageCurlState? = null
     private var paperBackground: Int = Color.WHITE
@@ -35,6 +44,7 @@ class PageCurlView(context: Context) : View(context) {
     private val edgeStripPath = Path()
     private val reflectionMatrix = Matrix()
     private val matrixValues = FloatArray(9)
+    private val bitmapDestination = Rect()
 
     private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val paperFrontPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -54,6 +64,7 @@ class PageCurlView(context: Context) : View(context) {
         0x38000000, 0x0D000000, 0x52FFFFFF, 0x00000000, 0x0D000000, 0x21000000,
     )
     private val lightingStops = floatArrayOf(0f, 0.14f, 0.33f, 0.62f, 0.90f, 1f)
+    @Volatile private var lastDrawDiagnostics: JSONObject? = null
 
     init {
         visibility = GONE
@@ -68,6 +79,7 @@ class PageCurlView(context: Context) : View(context) {
         backBitmap: Bitmap? = null,
         twoPage: Boolean = false,
     ) {
+        heldPage = null
         this.curlBitmap = curlBitmap
         this.underBitmap = underBitmap
         this.backBitmap = backBitmap
@@ -75,6 +87,12 @@ class PageCurlView(context: Context) : View(context) {
         applyPaperPalette(paperBackground)
         backContentPaint.alpha = if (hasSpreadBackBitmap) 255 else (if (isDarkPaper) 41 else 51)
         visibility = VISIBLE
+    }
+
+    fun hold(bitmap: Bitmap) {
+        heldPage = bitmap
+        visibility = VISIBLE
+        invalidate()
     }
 
     fun render(state: PageCurlState) {
@@ -87,9 +105,13 @@ class PageCurlView(context: Context) : View(context) {
         curlBitmap = null
         underBitmap = null
         backBitmap = null
+        heldPage = null
         hasSpreadBackBitmap = false
+        lastDrawDiagnostics = null
         visibility = GONE
     }
+
+    internal fun diagDrawInfo(): JSONObject? = lastDrawDiagnostics
 
     private fun applyPaperPalette(bg: Int) {
         paperBackground = bg
@@ -141,25 +163,86 @@ class PageCurlView(context: Context) : View(context) {
     }
 
     override fun onDraw(canvas: Canvas) {
-        val s = state ?: return
+        val s = state
         val w = width.toFloat()
         val h = height.toFloat()
-        if (w <= 1f || h <= 1f) return
+        val diagnostic = DiagCapture.enabled
+        val canvasMatrix = if (diagnostic) Matrix().also(canvas::getMatrix).let(::matrixJson) else null
+        val clipBounds = if (diagnostic) canvas.clipBounds else null
+        val held = heldPage
+        if (held != null && !held.isRecycled) {
+            drawPage(canvas, held)
+            if (diagnostic) recordDrawDiagnostics(
+                mode = "hold",
+                canvasMatrix = canvasMatrix,
+                clipBounds = clipBounds,
+                state = null,
+                frontBitmap = held,
+                under = null,
+                backMatrix = null,
+                backBitmap = null,
+                width = w,
+                height = h,
+            )
+            return
+        }
+        if (s == null || w <= 1f || h <= 1f) {
+            if (diagnostic) recordDrawDiagnostics(
+                mode = if (s == null) "no-state" else "empty-size",
+                canvasMatrix = canvasMatrix,
+                clipBounds = clipBounds,
+                state = s,
+                frontBitmap = curlBitmap,
+                under = underBitmap,
+                backMatrix = null,
+                backBitmap = null,
+                width = w,
+                height = h,
+            )
+            return
+        }
 
         val under = underBitmap
         if (under != null && !under.isRecycled) {
-            canvas.drawBitmap(under, 0f, 0f, bitmapPaint)
+            drawPage(canvas, under)
         }
 
         val cur = curlBitmap?.takeIf { !it.isRecycled }
         if (s.isFlat) {
-            if (cur != null) canvas.drawBitmap(cur, 0f, 0f, bitmapPaint)
-            else canvas.drawRect(0f, 0f, w, h, paperFrontPaint)
+            drawFront(canvas, cur, w, h)
+            if (diagnostic) recordDrawDiagnostics(
+                mode = "flat",
+                canvasMatrix = canvasMatrix,
+                clipBounds = clipBounds,
+                state = s,
+                frontBitmap = cur,
+                under = under,
+                backMatrix = null,
+                backBitmap = null,
+                width = w,
+                height = h,
+            )
             return
         }
-        if (s.isComplete) return
+        if (s.isComplete) {
+            if (diagnostic) recordDrawDiagnostics(
+                mode = "complete",
+                canvasMatrix = canvasMatrix,
+                clipBounds = clipBounds,
+                state = s,
+                frontBitmap = cur,
+                under = under,
+                backMatrix = null,
+                backBitmap = null,
+                width = w,
+                height = h,
+            )
+            return
+        }
 
         buildPaths(s)
+        var drawBackMatrix: FloatArray? = null
+        var drawBackBitmap: Bitmap? = null
 
         // 1. Cast shadow on revealed destination page (clipped to `pathA`; occluded by opaque `pathBack` below).
         if (s.castShadowWidth > 0.5f) {
@@ -180,8 +263,7 @@ class PageCurlView(context: Context) : View(context) {
         // 2. Flat front of the curling page (`bounds - pathA`) + soft shadow cast by the lifted lip.
         canvas.save()
         canvas.clipOutPath(pathA)
-        if (cur != null) canvas.drawBitmap(cur, 0f, 0f, bitmapPaint)
-        else canvas.drawRect(0f, 0f, w, h, paperFrontPaint)
+        drawFront(canvas, cur, w, h)
 
         if (s.isHorizontal) {
             if (s.backLeftX > 0.5f && s.frontEdgeShadowWidth > 0.5f) {
@@ -209,11 +291,19 @@ class PageCurlView(context: Context) : View(context) {
                 backContentPaint.alpha = 255
                 s.backTransform.toMatrixValues(matrixValues)
                 reflectionMatrix.setValues(matrixValues)
+                if (diagnostic) {
+                    drawBackMatrix = matrixValues.copyOf()
+                    drawBackBitmap = spreadBack
+                }
                 canvas.drawBitmap(spreadBack, reflectionMatrix, backContentPaint)
             } else if (cur != null) {
                 backContentPaint.alpha = if (isDarkPaper) 41 else 51
                 s.reflection.toMatrixValues(matrixValues)
                 reflectionMatrix.setValues(matrixValues)
+                if (diagnostic) {
+                    drawBackMatrix = matrixValues.copyOf()
+                    drawBackBitmap = cur
+                }
                 canvas.drawBitmap(cur, reflectionMatrix, backContentPaint)
             }
             if (s.backLightingOpacity > 0.01f) {
@@ -231,6 +321,90 @@ class PageCurlView(context: Context) : View(context) {
             }
             canvas.restore()
         }
+        if (diagnostic) recordDrawDiagnostics(
+            mode = "curl",
+            canvasMatrix = canvasMatrix,
+            clipBounds = clipBounds,
+            state = s,
+            frontBitmap = cur,
+            under = under,
+            backMatrix = drawBackMatrix,
+            backBitmap = drawBackBitmap,
+            width = w,
+            height = h,
+        )
+    }
+
+    private fun drawFront(canvas: Canvas, bitmap: Bitmap?, width: Float, height: Float) {
+        if (bitmap != null) drawPage(canvas, bitmap)
+        else canvas.drawRect(0f, 0f, width, height, paperFrontPaint)
+    }
+
+    private fun drawPage(canvas: Canvas, bitmap: Bitmap) {
+        // PixelCopy already supplies physical pixels. An explicit rect avoids density scaling.
+        bitmapDestination.set(0, 0, bitmap.width, bitmap.height)
+        canvas.drawBitmap(bitmap, null, bitmapDestination, bitmapPaint)
+    }
+
+    private fun recordDrawDiagnostics(
+        mode: String,
+        canvasMatrix: JSONArray?,
+        clipBounds: android.graphics.Rect?,
+        state: PageCurlState?,
+        frontBitmap: Bitmap?,
+        under: Bitmap?,
+        backMatrix: FloatArray?,
+        backBitmap: Bitmap?,
+        width: Float,
+        height: Float,
+    ) {
+        val clip = clipBounds?.let {
+            JSONArray().put(it.left).put(it.top).put(it.right).put(it.bottom)
+        } ?: JSONObject.NULL
+        lastDrawDiagnostics = JSONObject()
+            .put("tUptimeMs", SystemClock.uptimeMillis())
+            .put("mode", mode)
+            .put("viewWidth", width.toDouble())
+            .put("viewHeight", height.toDouble())
+            .put("canvasMatrix", canvasMatrix ?: JSONObject.NULL)
+            .put("clipBounds", clip)
+            .put("curlBitmap", bitmapSize(frontBitmap))
+            .put("underBitmap", bitmapSize(under))
+            .put("backBitmap", bitmapSize(backBitmap))
+            .put("frontRect", bitmapRectJson(frontBitmap))
+            .put("underRect", bitmapRectJson(under))
+            .put("frontPaperRect", if (frontBitmap == null) rectJson(0f, 0f, width, height) else JSONObject.NULL)
+            .put("backSourceRect", bitmapRectJson(backBitmap))
+            .put("backMappedRect", mappedBitmapRectJson(backBitmap, backMatrix))
+            .put("backMatrix", backMatrix?.let(::floatArrayJson) ?: JSONObject.NULL)
+            .put("progress", state?.progress?.toDouble() ?: JSONObject.NULL)
+            .put("foldX", state?.foldX?.toDouble() ?: JSONObject.NULL)
+            .put("backLeftX", state?.backLeftX?.toDouble() ?: JSONObject.NULL)
+    }
+
+    private fun bitmapSize(bitmap: Bitmap?): Any = bitmap?.let {
+        JSONArray().put(it.width).put(it.height)
+    } ?: JSONObject.NULL
+
+    private fun bitmapRectJson(bitmap: Bitmap?): Any = bitmap?.let {
+        rectJson(0f, 0f, it.width.toFloat(), it.height.toFloat())
+    } ?: JSONObject.NULL
+
+    private fun mappedBitmapRectJson(bitmap: Bitmap?, values: FloatArray?): Any {
+        if (bitmap == null || values == null) return JSONObject.NULL
+        val matrix = Matrix().apply { setValues(values) }
+        val bounds = RectF(0f, 0f, bitmap.width.toFloat(), bitmap.height.toFloat())
+        matrix.mapRect(bounds)
+        return rectJson(bounds.left, bounds.top, bounds.right, bounds.bottom)
+    }
+
+    private fun rectJson(left: Float, top: Float, right: Float, bottom: Float) =
+        JSONArray().put(left.toDouble()).put(top.toDouble()).put(right.toDouble()).put(bottom.toDouble())
+
+    private fun matrixJson(matrix: Matrix) = FloatArray(9).also(matrix::getValues).let(::floatArrayJson)
+
+    private fun floatArrayJson(values: FloatArray) = JSONArray().also { json ->
+        values.forEach { json.put(it.toDouble()) }
     }
 
     private fun buildPaths(s: PageCurlState) {

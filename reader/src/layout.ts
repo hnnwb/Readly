@@ -10,6 +10,9 @@ import { log } from './bridge';
 import * as continuous from './continuous';
 import { syncTableWheelListeners } from './taps';
 import { fitInlineGlyphs } from './typography';
+import { clearOriginalMedia, markOriginalIllustrations } from './original-media';
+import { applyOriginalBackground } from './original-background';
+import { fitOriginalTextFrames, normalizeOriginalFontSizes } from './original-text';
 
 type Mode = 'paginated' | 'scrolled';
 
@@ -30,6 +33,20 @@ let fragS: number[] = [];
 let bySentence: HTMLElement[][] = [];
 // Inclusive sentence bounds for each viewport-sized strip, including lines that cross its edge.
 let stripSentences: { first: number; last: number }[] = [];
+
+/** Marks a single-media EPUB section for full-bleed layout in both active and preview documents. */
+export function markOriginalImagePage(section: HTMLElement): void {
+  const html = document.documentElement;
+  if (!html.hasAttribute('data-yy-original-layout') || section.getAttribute('data-kind') !== 'image') return;
+  const media = section.querySelectorAll('img, svg, video, canvas, object');
+  if (media.length !== 1) return;
+
+  html.setAttribute('data-yy-image-page', '1');
+  media[0].setAttribute('data-yy-page-media', '1');
+  for (let container = media[0].parentElement; container && container !== document.body; container = container.parentElement) {
+    container.setAttribute('data-yy-page-container', '1');
+  }
+}
 
 export function initLayout(c: HTMLElement): void {
   root = document.documentElement;
@@ -121,6 +138,124 @@ function setVar(name: string, value: string): void {
   if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value);
 }
 
+const originalOverflowStyles = new Map<HTMLElement, Map<string, { value: string; priority: string }>>();
+
+function restoreOriginalOverflowStyles(): void {
+  for (const [element, properties] of originalOverflowStyles) {
+    for (const [name, { value, priority }] of properties) {
+      if (value) element.style.setProperty(name, value, priority);
+      else element.style.removeProperty(name);
+    }
+  }
+  originalOverflowStyles.clear();
+}
+
+function setOriginalOverflowStyles(element: HTMLElement, properties: Record<string, string>): void {
+  let saved = originalOverflowStyles.get(element);
+  if (!saved) {
+    saved = new Map();
+    originalOverflowStyles.set(element, saved);
+  }
+  for (const name of Object.keys(properties)) {
+    if (!saved.has(name)) saved.set(name, {
+      value: element.style.getPropertyValue(name), priority: element.style.getPropertyPriority(name),
+    });
+  }
+  for (const [name, value] of Object.entries(properties)) element.style.setProperty(name, value, 'important');
+}
+
+function fitOriginalHorizontalBox(element: HTMLElement, style: CSSStyleDeclaration, columnWidth: number): void {
+  const parent = element.parentElement!;
+  const parentStyle = getComputedStyle(parent);
+  const availableWidth = Math.min(columnWidth, parent.clientWidth - parseFloat(parentStyle.paddingLeft) - parseFloat(parentStyle.paddingRight));
+  if (!(availableWidth > 0)) return;
+  const tolerance = 2;
+  const boxOverflow = Array.from(element.getClientRects()).some((rect) => rect.width > availableWidth + tolerance);
+  // A word without break opportunities can overflow its box while the box still fits the column.
+  const textOverflow = !boxOverflow && (element.textContent ?? '').trim() !== '' &&
+    element.scrollWidth > element.clientWidth + tolerance;
+  if (!boxOverflow && !textOverflow) return;
+  const properties: Record<string, string> = boxOverflow ? {
+    'box-sizing': 'border-box', 'max-width': '100%', 'min-width': '0px',
+    'margin-left': 'auto', 'margin-right': 'auto', 'overflow-wrap': 'anywhere',
+  } : { 'overflow-wrap': 'anywhere' };
+  if (textOverflow && style.whiteSpace === 'nowrap') properties['white-space'] = 'normal';
+  setOriginalOverflowStyles(element, properties);
+  if (boxOverflow && Array.from(element.getClientRects()).some((rect) => rect.width > availableWidth + tolerance)) {
+    setOriginalOverflowStyles(element, { width: '100%' });
+  }
+}
+
+const excludedProse = '[hidden], [aria-hidden="true"], .yy-footnote, .yy-noteref, [role="doc-footnote"], ' +
+  '[epub\\:type~="footnote"], [epub\\:type~="endnote"], figure, nav, table';
+
+/** Look for a rendered text line intersecting the clip edge. Scroll overflow alone can be deliberate. */
+function clipsProseLine(element: HTMLElement, style: CSSStyleDeclaration): boolean {
+  const height = element.clientHeight;
+  if (height < parseFloat(style.fontSize) || element.scrollHeight <= height ||
+      element.querySelector('img, svg, video, canvas, object, math, table, pre') ||
+      element.getClientRects().length !== 1) return false;
+  const bottom = element.getBoundingClientRect().top + element.clientTop + height;
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent?.trim()) continue;
+    range.selectNodeContents(node);
+    if (Array.from(range.getClientRects()).some((rect) => rect.width > 0 &&
+        rect.top < bottom && rect.bottom > bottom + 1)) return true;
+  }
+  return false;
+}
+
+function fitOriginalProseBox(element: HTMLElement, style: CSSStyleDeclaration, columnHeight: number): void {
+  if ((style.overflowY !== 'hidden' && style.overflowY !== 'clip') || style.visibility !== 'visible' ||
+      !style.writingMode.startsWith('horizontal') || !element.matches('p, div, blockquote, section, article, li') ||
+      element.closest(excludedProse)) return;
+  if (clipsProseLine(element, style)) {
+    setOriginalOverflowStyles(element, { height: 'auto', 'max-height': 'none' });
+  }
+  // An overflow-hidden block can stay in a single column. Preserve its formatting context
+  // with flow-root while allowing a long passage to fragment into later columns.
+  if (style.overflowY === 'hidden' && style.display === 'block' && element.localName !== 'li' &&
+      element.offsetHeight > columnHeight && element.getClientRects().length === 1 && element.textContent?.trim()) {
+    setOriginalOverflowStyles(element, { 'overflow-x': 'visible', 'overflow-y': 'visible', display: 'flow-root' });
+  }
+}
+
+/** Fit oversized publisher boxes and recover clipped prose while retaining their appearance. */
+function fitOriginalOverflow(section: HTMLElement): void {
+  const html = document.documentElement;
+  if (html.hasAttribute('data-yy-image-page') || html.getAttribute('data-yy-writing') === 'vertical') return;
+  const bodyStyle = getComputedStyle(document.body);
+  const columns = Math.max(1, parseInt(bodyStyle.columnCount, 10) || 1);
+  const bodyWidth = document.body.clientWidth - parseFloat(bodyStyle.paddingLeft) - parseFloat(bodyStyle.paddingRight);
+  const gap = parseFloat(bodyStyle.columnGap) || 0;
+  const columnWidth = Math.max(1, (bodyWidth - gap * (columns - 1)) / columns);
+  const columnHeight = html.getAttribute('data-yy-mode') === 'paginated' && bodyStyle.writingMode.startsWith('horizontal')
+    ? document.body.clientHeight - parseFloat(bodyStyle.paddingTop) - parseFloat(bodyStyle.paddingBottom)
+    : 0;
+  for (const element of section.querySelectorAll<HTMLElement>('*')) {
+    if (!(element instanceof HTMLElement) || element.closest('script, style, svg, img, video, canvas, object, picture, iframe, math, table, pre, code')) continue;
+    const style = getComputedStyle(element);
+    if (style.display === 'inline' || style.display === 'contents' || style.display === 'none' ||
+        style.position === 'absolute' || style.position === 'fixed') continue;
+    fitOriginalHorizontalBox(element, style, columnWidth);
+    if (columnHeight > 0) fitOriginalProseBox(element, style, columnHeight);
+  }
+}
+
+/** Active and preview documents share the same EPUB media and overflow preparation. */
+export function fitOriginalLayout(section: HTMLElement): void {
+  applyOriginalBackground();
+  restoreOriginalOverflowStyles();
+  if (!document.documentElement.hasAttribute('data-yy-original-layout')) return;
+  clearOriginalMedia(section);
+  normalizeOriginalFontSizes(section);
+  fitOriginalOverflow(section);
+  markOriginalIllustrations(section);
+  fitOriginalTextFrames(section);
+}
+
 let lastMarkersN = -1;
 let lastMarkersW = 0;
 let lastMarkersH = 0;
@@ -189,6 +324,7 @@ function fitPictures(): void {
   const prevOpen = content.querySelectorAll('.yy-open-pic');
   for (let i = 0; i < prevOpen.length; i++) prevOpen[i].classList.remove('yy-open-pic');
   if (root.style.getPropertyValue('--yy-open-imgh')) root.style.removeProperty('--yy-open-imgh');
+  if (root.hasAttribute('data-yy-original-layout')) return;
 
   if (content.getAttribute('data-kind') === 'image') {
     if (root.style.getPropertyValue('--yy-imgh')) root.style.removeProperty('--yy-imgh');
@@ -341,6 +477,7 @@ export function measure(): boolean {
   setVar('--yy-ph', H + 'px');
   normalizeCoverSvgs();
   fitInlineGlyphs(content);
+  fitOriginalLayout(content);
 
   if (mode() === 'paginated') {
     fitPictures();

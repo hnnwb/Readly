@@ -7,6 +7,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
@@ -126,10 +127,15 @@ fun TypesetSheet(model: ReaderModel, dismiss: () -> Unit) {
             },
             label = "typeset",
         ) { shown ->
+            // Each page carries its own sheet-coloured surface: the push transition slides the old page
+            // left only 24% while the new one slides in on top, so without an opaque layer the two
+            // pages' text showed through each other for the length of the animation. Transparent only
+            // in focus mode (dragging a spacing slider), where the sheet itself turns transparent.
+            val pageBg = if (focus) androidx.compose.ui.graphics.Color.Transparent else YY.c.card
             val columnModifier = if (shown == 3) {
-                Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp)
+                Modifier.background(pageBg).padding(horizontal = 16.dp).padding(bottom = 24.dp)
             } else {
-                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)
+                Modifier.background(pageBg).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)
             }
             Column(columnModifier, verticalArrangement = Arrangement.spacedBy(if (shown == 4) 6.dp else 12.dp)) {
                 when (shown) {
@@ -280,6 +286,36 @@ private fun Main(model: ReaderModel, openSpacing: () -> Unit, openMore: () -> Un
 }
 
 @Composable
+private fun PageTurnSpeed(mode: PageTurnDurations.Mode) {
+    val storedMs by rememberPref(mode.key, PageTurnDurations.defaultMs(mode))
+    val durationMs = PageTurnDurations.sanitize(mode, storedMs)
+    val range = PageTurnDurations.range(mode)
+    Row(
+        Modifier.fillMaxWidth().height(48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(t("翻页速度"), fontSize = 12.sp, color = YY.c.t2)
+        Slider(
+            value = durationMs.toFloat(),
+            onValueChange = { PageTurnDurations.set(mode, it.roundToInt()) },
+            valueRange = range.first.toFloat()..range.last.toFloat(),
+            steps = (range.last - range.first) / PageTurnDurations.step(mode) - 1,
+            modifier = Modifier.weight(1f).testTag("yy.reader.pageTurnSpeed").semantics {
+                contentDescription = t("翻页速度")
+                stateDescription = "$durationMs ms"
+            },
+            colors = SliderDefaults.colors(
+                thumbColor = YY.tint.fill, activeTrackColor = YY.tint.fill, inactiveTrackColor = YY.c.line,
+                activeTickColor = androidx.compose.ui.graphics.Color.Transparent,
+                inactiveTickColor = androidx.compose.ui.graphics.Color.Transparent,
+            ),
+        )
+        Text("$durationMs ms", fontSize = 12.sp, color = YY.c.t1, style = YY.tnum, modifier = Modifier.widthIn(min = 58.dp))
+    }
+}
+
+@Composable
 private fun More(model: ReaderModel, back: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val s = model.settings
@@ -317,6 +353,9 @@ private fun More(model: ReaderModel, back: () -> Unit) {
             )
         }
     }
+    if (model.effectiveMode == LayoutMode.SCROLLED) {
+        PageTurnSpeed(PageTurnDurations.Mode.SCROLL)
+    }
     if (model.effectiveMode == LayoutMode.PAGINATED) {
         Row2(t("翻页动画")) {
             YYSegments(
@@ -331,6 +370,9 @@ private fun More(model: ReaderModel, back: () -> Unit) {
                 small = true,
                 modifier = Modifier.widthIn(min = 196.dp),
             )
+        }
+        if (PageTurn.of(pageTurnRaw) != PageTurn.NONE) {
+            PageTurnSpeed(PageTurnDurations.mode(PageTurn.of(pageTurnRaw), LayoutMode.PAGINATED))
         }
         SwitchRow(t("翻页音效"), pageTurnSound) { next ->
             pageTurnSound = next

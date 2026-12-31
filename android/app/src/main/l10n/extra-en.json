@@ -310,6 +310,7 @@
   "你之前选的声音当前不可用，请重新选择声音": "Your chosen voice isn't available right now. Please pick another voice.",
   "你的想法：%@": "Your thought: %@",
   "你的评分": "Your rating",
+  "使用 EPUB 自带的字体、颜色和背景": "Use the EPUB's fonts, colors, and backgrounds",
   "使用 KOReader 进度同步账号（sync.koreader.rocks 或自建服务），与 Kindle / Kobo / 墨水屏互通进度。": "Sign in with a KOReader sync account (sync.koreader.rocks or self-hosted) to sync progress with Kindle, Kobo, and e-ink devices.",
   "使用 “%@”": "Use “%@”",
   "使用你自己的 Microsoft 账号": "Use your own Microsoft account",
@@ -323,6 +324,7 @@
   "保存安装包失败，请重试": "Failed to save installer package. Try again",
   "保持底栏原宽": "Keep full width",
   "保留原话": "Keep original",
+  "保留原书排版": "Preserve original layout",
   "修改于 %@": "Edited %@",
   "修改参数后将自动跳过旧缓存重新合成。": "Changing parameters automatically bypasses older cached audio.",
   "倍速朗读按实际经过时间记录：例如 1.5× 速听 1 小时，计为 1 小时。": "Speed-adjusted listening is logged by actual elapsed time—for example, 1 hour at 1.5× counts as 1 hour.",
@@ -1622,5 +1624,6 @@
   "；OpenList / AList 填到具体网盘路径，如 http://地址:5244/dav/百度网盘/。": "; for OpenList / AList, point to a mounted drive subfolder such as http://host:5244/dav/BaiduNetdisk/.",
   "；OpenList / AList 需在后台给该账号勾选「WebDAV 读取」和「WebDAV 管理」。": "; for OpenList / AList, enable both WebDAV Read and WebDAV Management for this account.",
   "；局域网服务支持 http://（如 OpenList 填 http://地址:5244/dav/网盘名/），出门在外要用外网能到的地址。": "; local servers support http:// (e.g. OpenList: http://host:5244/dav/mount-name/). For remote access, use an externally reachable address.",
-  "；局域网服务支持 http://（如 OpenList 填 http://地址:5244/dav/网盘名/），外网访问请填写公网可达的地址。": "; LAN services support http:// (e.g., for OpenList, enter http://host:5244/dav/drive/); for external access, enter a publicly reachable address."
+  "；局域网服务支持 http://（如 OpenList 填 http://地址:5244/dav/网盘名/），外网访问请填写公网可达的地址。": "; LAN services support http:// (e.g., for OpenList, enter http://host:5244/dav/drive/); for external access, enter a publicly reachable address.",
+  "翻页速度": "Page turn speed"
 }

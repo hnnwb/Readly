@@ -136,6 +136,10 @@ export function fitFontWeight(content: HTMLElement): void {
     clear();
     return;
   }
+  if (root.hasAttribute('data-yy-original-layout')) {
+    clear();
+    return;
+  }
   const fw = parseInt(root.style.getPropertyValue('--yy-fw').trim(), 10);
   if (!isFinite(fw) || (fw >= 350 && fw < 450)) {
     clear();

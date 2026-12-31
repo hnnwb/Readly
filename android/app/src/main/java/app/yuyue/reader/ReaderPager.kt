@@ -4,6 +4,7 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -11,6 +12,7 @@ import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
+import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
@@ -21,7 +23,11 @@ import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import app.yuyue.BuildConfig
+import app.yuyue.design.YYDuration
 import app.yuyue.t
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +38,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import uniffi.yuyue_core.LayoutMode
 import uniffi.yuyue_core.PageGeometry
 import uniffi.yuyue_core.Paging
@@ -157,6 +164,9 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
                 cancelCurl()
             }
         }
+    /** Milliseconds for the selected page-turn style; zero keeps the legacy animation timing. */
+    var pageTurnDurationMs: Int = 0
+
     /** Plays a light synthesized paper turn sound on manual turns when not reading aloud. */
     var soundEnabled: Boolean = false
     var hapticEnabled: Boolean = false
@@ -173,7 +183,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
             cancelInstantHold()
             setBackgroundColor(v)
             loadingCurtain.setBackgroundColor(v)
-            (slots + spare).forEach { it.setBackground(v) }
+            (slots + spare).forEach { it.setBackground(pageBackground) }
             invalidateCurlCache()
             updatePullCueColors()
         }
@@ -209,6 +219,15 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
 
     private var pendingOpen: PendingOpen? = null
     private var pendingOpenRunnable: Runnable? = null
+    @Volatile
+    internal var originalEpubLayout = false
+        private set
+    private var openedOriginalEpubLayout = false
+    private val sectionTextZoom: Int get() = SectionPage.resolveTextZoom(fontSize, originalEpubLayout)
+    /** Last settings payload handed to [apply]; replayed on pages that finish loading later. */
+    private var appliedSettings: org.json.JSONObject? = null
+    // Leave the HTML canvas free to paint the EPUB's body background on top of a light surface.
+    private val pageBackground: Int get() = if (originalEpubLayout) Color.WHITE else background
     private var pinnedPosition: Position? = null
     private var closed = false
     private var rendererCrashRetries = 0
@@ -268,18 +287,78 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
         translationZ = Z_COVER_SHADOW
     }
 
-    // Realistic page-curl overlay (recycled bitmaps + single-slot backward cache).
-    private data class CurlCacheKey(val section: Int, val page: Int, val width: Int, val height: Int, val version: Int)
-    private var curlBitmap: android.graphics.Bitmap? = null
+    // Realistic page-curl overlay (front and underside buffers plus one-page cache).
+    private data class CurlCacheKey(
+        val section: Int, val page: Int, val width: Int, val height: Int,
+        val generation: Int, val layoutGeneration: Int,
+    )
+
+    private data class CurlRelease(val commit: Boolean, val velocity: Float)
+
+    private class PendingCurl(
+        val origin: SectionPage,
+        val sourceKey: CurlCacheKey,
+        val destination: SectionPage,
+        val targetKey: CurlCacheKey,
+        val target: Int,
+        val forward: Boolean,
+        val corner: PageCurlCorner,
+        val twoPage: Boolean,
+        val isTap: Boolean,
+    ) {
+        var progress = 0f
+        var touch: CurlPt? = null
+        var release: CurlRelease? = null
+        var job: Job? = null
+        var heldOrigin: Bitmap? = null
+        var preparationFailed = false
+    }
+
+    private data class CurlFrames(val front: Bitmap, val under: Bitmap)
+    private data class CurlSettleMotion(val commit: Boolean, val durationMs: Long, val draw: (Float) -> Unit)
+    private data class WaitingCurlDrag(val forward: Boolean, val point: CurlPt)
+    private data class CurlLandingViewport(val page: SectionPage, val key: CurlCacheKey, val x: Int, val y: Int)
+    private class CurlLanding(val hideFooter: Boolean) { var job: Job? = null }
+
+    private var curlBitmap: Bitmap? = null
+    private var curlUnderBitmap: Bitmap? = null
     private var lastTapCurlMs = 0L
     private var rapidTapCurlStreak = 0
-    private var curlUnderBitmap: android.graphics.Bitmap? = null
-    private var curlBackBitmap: android.graphics.Bitmap? = null
-    private var curlCacheBitmap: android.graphics.Bitmap? = null
+    private var curlCacheBitmap: Bitmap? = null
     private var curlCacheKey: CurlCacheKey? = null
-    private var curlCacheVersion = 0
-    private var curlActive = false
+    private var curlDragTurnNotificationPending = false
+    private var curlFallbackForDrag = false
+    private var pendingCurl: PendingCurl? = null
+    private var activeCurlFrames: CurlFrames? = null
+    private var curlLanding by mutableStateOf<CurlLanding?>(null)
+    private var lastCurlLandingFrameReady: Boolean? = null
+    private var curlHardwareSnapshot: PageCurlHardwareSnapshot? = null
+    private var curlViewportRevision = 0L
+    private val curlOwnsViewport: Boolean get() = curlActive || pendingCurl != null
+    private val curlMotionInFlight: Boolean
+        get() = curlOwnsViewport || curlLanding != null || animator != null || replayedCurlTapPage != null
+    private val curlTurnInFlight: Boolean get() = curlMotionInFlight || curlInputs.size > 0 || waitingCurlDrag != null
+    private val curlInputs = CurlTurnQueue()
+    private var touchStreamActive = false
+    private var curlHandoffTouch = false
+    private var waitingCurlDrag: WaitingCurlDrag? = null
+    private var curlSettleMotion: CurlSettleMotion? = null
+    private var replayedCurlTapPage: SectionPage? = null
+    private var handlingReplayedCurlTap = false
+    private val curlTapWatchdog = Runnable {
+        replayedCurlTapPage = null
+        scheduleCurlInput()
+    }
+    private var curlInputPosted = false
+    private val resumeCurlInput = Runnable {
+        curlInputPosted = false
+        runNextCurlInput()
+    }
+    @Volatile private var lastCurlCaptureDiagnostics: org.json.JSONObject? = null
+    private var curlActive by mutableStateOf(false)
     private var curlForward = true
+    internal val hidesReadingFooter: Boolean
+        get() = curlLanding?.hideFooter == true || hideReadingFooterDuringCurl(curlActive, curlForward)
     private var curlIsTap = false
     private var curlTwoPage = false
     private var curlCorner = PageCurlCorner.BOTTOM_RIGHT
@@ -520,12 +599,12 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
     }
 
     private fun flushPendingOpenIfReady() {
-        if (closed || !OpenReadinessPolicy.canOpenNow(width, height, isAttachedToWindow)) return
-        val pending = pendingOpen ?: return
-        pendingOpen = null
-        cancelPendingOpenRunnable()
+        if (closed || pendingOpen == null || pendingOpenRunnable != null ||
+            !OpenReadinessPolicy.canOpenNow(width, height, isAttachedToWindow)
+        ) return
         val runnable = Runnable {
             pendingOpenRunnable = null
+            val pending = pendingOpen ?: return@Runnable
             if (!closed) {
                 open(
                     section = pending.section,
@@ -589,10 +668,11 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
             it.webView.isDraggingMark = false
             it.webView.actionModeInTouch = false
         }
-        if (!forceReload) {
+        if (!forceReload && openedOriginalEpubLayout == originalEpubLayout) {
             val existing = slots.firstOrNull { it.section == section && it.isReady }
             if (existing != null) {
                 hideLoadingCurtain()
+                existing.ensureTextZoom(sectionTextZoom)
                 val prevSection = current?.section
                 val prevPage = current?.page
                 val switchedSection = existing !== current
@@ -646,7 +726,8 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
         position = 0f
         showLoadingCurtain()
         render()
-        page.load(bookID, section, target, bypassAssetCache = bypassAssetCache)
+        openedOriginalEpubLayout = originalEpubLayout
+        page.load(bookID, section, target, textZoom = sectionTextZoom, bypassAssetCache = bypassAssetCache)
     }
 
     /** Moves to a section and place, e.g. from 目录 or a link. */
@@ -656,6 +737,27 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
     var mayHaveScrollableTables = false
     private val prevSectionCache = HashMap<Int, Int?>()
     private val nextSectionCache = HashMap<Int, Int?>()
+
+    internal fun applyOriginalEpubLayout(enabled: Boolean) {
+        if (closed || originalEpubLayout == enabled) return
+        originalEpubLayout = enabled
+        (slots + spare).forEach { it.setBackground(pageBackground) }
+        invalidateCurlCache()
+        pendingOpen?.let {
+            open(it.section, it.target, forceReload = true, bypassAssetCache = it.bypassAssetCache)
+            return
+        }
+        val page = current ?: return
+        val section = page.section ?: return
+        val target = if (page.isReady && mode == LayoutMode.PAGINATED &&
+            (page.layout?.pageFirstSentence?.getOrNull(page.page) ?: -1) >= 0
+        ) {
+            here()?.let { Target.Sentence(it.sentence.toInt()) } ?: Target.Page(page.page)
+        } else {
+            page.recoveryTarget(mode)
+        }
+        open(section, target, forceReload = true)
+    }
 
     /** The words changed underneath (替换规则): loads the sections again, at the same place. */
     fun reload() {
@@ -862,13 +964,13 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
         slots.firstOrNull { it.section == section }?.let { return it }
         val p = makePage()
         ensureWebViewBounds(p.webView)
-        p.load(bookID, section, target)
+        p.load(bookID, section, target, textZoom = sectionTextZoom)
         return p
     }
 
     private fun makePage(): SectionPage {
-        val p = spare.removeLastOrNull() ?: SectionPage(context, core, bookID, ::geometry, { mode }, ::received).also {
-            it.setBackground(background)
+        val p = spare.removeLastOrNull() ?: SectionPage(context, core, bookID, ::geometry, { mode }, { originalEpubLayout }, ::received).also {
+            it.setBackground(pageBackground)
             it.onLoadFailed = { failed, message ->
                 if (failed === current) {
                     hideLoadingCurtain()
@@ -914,6 +1016,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
 
     private fun handleRendererGone(dead: SectionPage) {
         if (closed) return
+        if (curlOwnsViewport || (dead === current && curlLanding != null)) cancelCurl()
         val wasCurrent = dead === current
         val sec = dead.section
         val target = dead.recoveryTarget(mode)
@@ -999,6 +1102,8 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
 
     /** Puts every slot where `position` says. */
     private fun render() {
+        // The curl overlay owns the underlying page's scroll and placement until it lands.
+        if (curlOwnsViewport) return
         val cur = current ?: return
         val stagedContinuous = continuousTarget
         val w = width.toFloat()
@@ -1050,9 +1155,102 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
 
     /** One page on or back, as a tap on the side or a volume key does. */
     fun turn(forward: Boolean) {
-        finishInFlightTurn()
-        val cur = current ?: return
-        val n = cur.layout?.pageCount ?: return
+        if (closed) return
+        if (useCurl) {
+            enqueueCurlInput(CurlInput.Turn(forward))
+        } else {
+            finishNonCurlTurn()
+            turnPage(forward)
+        }
+    }
+
+    private fun enqueueCurlInput(input: CurlInput) {
+        curlInputs.enqueue(input, resolvedTap = handlingReplayedCurlTap)
+        if (handlingReplayedCurlTap) return
+        if (curlMotionInFlight) shortenCurlSettle()
+        else if (!curlInputPosted) runNextCurlInput()
+    }
+
+    private fun scheduleCurlInput() {
+        if (closed || !useCurl || curlInputPosted || (curlInputs.size == 0 && waitingCurlDrag == null)) return
+        curlInputPosted = true
+        postOnAnimation(resumeCurlInput)
+    }
+
+    private fun runNextCurlInput() {
+        if (closed || !useCurl || curlMotionInFlight || dragging) return
+        if (!curlInputs.canResumeWaitingDrag()) {
+            val accepted = curlInputs.startNext(busy = touchStreamActive) { input ->
+                when (input) {
+                    is CurlInput.Turn -> turnPage(input.forward, input.swipe)
+                    is CurlInput.Tap -> {
+                        replayCurlTap(input)
+                        true
+                    }
+                }
+            }
+            if (accepted && !curlMotionInFlight) scheduleCurlInput()
+            return
+        }
+        waitingCurlDrag?.let { drag ->
+            waitingCurlDrag = null
+            startDrag()
+            updateHorizontalDrag(drag.point.x, drag.point.y, keepCurlAnchor = true)
+        }
+    }
+
+    private fun clearCurlInputs() {
+        curlInputs.clear()
+        removeCallbacks(resumeCurlInput)
+        removeCallbacks(curlTapWatchdog)
+        curlInputPosted = false
+        replayedCurlTapPage = null
+        waitingCurlDrag = null
+        curlHandoffTouch = false
+    }
+
+    private fun replayCurlTap(tap: CurlInput.Tap) {
+        val page = current?.takeIf { it.isReady } ?: return
+        val view = page.webView
+        if (!view.isAttachedToWindow) return
+        replayedCurlTapPage = page
+        postDelayed(curlTapWatchdog, CURL_TAP_REPLY_MS)
+        val x = tap.x + scrollX - view.x
+        val y = tap.y + scrollY - view.y
+        val downTime = android.os.SystemClock.uptimeMillis()
+        // The landed WebView resolves links, illustrations, and tap zones through its normal path.
+        for (action in intArrayOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(downTime, android.os.SystemClock.uptimeMillis(), action, x, y, 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            try {
+                view.dispatchTouchEvent(event)
+            } finally {
+                event.recycle()
+            }
+        }
+    }
+
+    private inline fun handleReaderTap(page: SectionPage, action: () -> Unit) {
+        if (page !== replayedCurlTapPage) {
+            action()
+            return
+        }
+        removeCallbacks(curlTapWatchdog)
+        replayedCurlTapPage = null
+        handlingReplayedCurlTap = true
+        try {
+            action()
+        } finally {
+            handlingReplayedCurlTap = false
+            scheduleCurlInput()
+        }
+    }
+
+    /** False leaves a queued curl request waiting for the neighbouring section. */
+    private fun turnPage(forward: Boolean, swipe: ReleasedCurlSwipe? = null): Boolean {
+        DiagCapture.onActivity(this)
+        val cur = current ?: return true
+        val n = cur.layout?.pageCount ?: return true
         val scrolled = mode == LayoutMode.SCROLLED
         if (scrolled && cur.webView.canScrollVertically(if (forward) 1 else -1)) {
             listener?.turnedByHand(this)
@@ -1061,11 +1259,11 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
             val to = (view.scrollY + if (forward) step else -step).coerceIn(0, view.maxScrollY)
             scrollAnimator?.cancel()
             if (calm) view.scrollTo(0, to)
-            else scrollAnimator = ObjectAnimator.ofInt(view, "scrollY", to).setDuration(240).apply {
+            else scrollAnimator = ObjectAnimator.ofInt(view, "scrollY", to).setDuration((pageTurnDurationMs.takeIf { it > 0 } ?: 240).toLong()).apply {
                 interpolator = DecelerateInterpolator(1.6f)
                 start()
             }
-            return
+            return true
         }
         if (scrolled) {
             val neighbour = if (forward) nextSlot else previousSlot
@@ -1075,43 +1273,40 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
                     if (neighbour == null) loadNeighbours()
                     pendingTurn = if (forward) 1 else -1
                 }
-                return
+                return true
             }
             pendingTurn = 0
             listener?.turnedByHand(this)
             crossVertically(forward = forward, initialOffset = 0f, animated = !calm)
-            return
+            return true
         }
         val target = cur.page + if (forward) 1 else -1
-        if (target >= n && nextSlot?.isReady != true) {
-            val nx = nextSlot
-            val hasNext = nx != null || cur.section?.let(::next) != null
-            if (hasNext) {
-                if (nx == null) loadNeighbours() else {
-                    nx.webView.alpha = 1f
-                    nx.webView.invalidate()
-                    nx.nudgeIfStalled()
-                }
-                pendingTurn = 1
+        if (target !in 0 until n) {
+            val neighbour = if (forward) nextSlot else previousSlot
+            if (neighbour?.isReady != true) {
+                val section = cur.section?.let { if (forward) next(it) else previous(it) }
+                if (neighbour == null && section == null) return true
+                nudgeUnreadyNeighbour(forward)
+                neighbour?.nudgeIfStalled()
+                if (!useCurl) pendingTurn = if (forward) 1 else -1
+                return false
             }
-            return
-        }
-        if (target < 0 && previousSlot?.isReady != true) {
-            val prev = previousSlot
-            val hasPrev = prev != null || cur.section?.let(::previous) != null
-            if (hasPrev) {
-                if (prev == null) loadNeighbours() else {
-                    prev.webView.alpha = 1f
-                    prev.webView.invalidate()
-                    prev.nudgeIfStalled()
-                }
-                pendingTurn = -1
-            }
-            return
         }
         pendingTurn = 0
+        pendingManualSound = true
+        if (useCoverOverlay && beginCover(forward)) {
+            listener?.turnedByHand(this)
+            settleCover(commit = true, initialVelocity = 0f, isTap = true)
+            return true
+        }
+        val release = swipe?.let { CurlRelease(commit = true, velocity = it.velocity) }
+        if (useCurl && beginCurl(forward, swipe?.corner ?: PageCurlCorner.BOTTOM_RIGHT, isTap = swipe == null, release = release)) {
+            return true
+        }
         listener?.turnedByHand(this)
-        turnPaginated(forward, target, manual = true)
+        val initialVelocity = (swipe?.velocity ?: 0f) * if (forward) 1f else -1f
+        settle(target.toFloat(), animated = !instantTurn && !isVertical, initialVelocity = initialVelocity, isTap = swipe == null)
+        return true
     }
 
     internal val autoScrollReady: Boolean get() = !closed && !continuousSwitching && !verticalTransitioning &&
@@ -1159,28 +1354,32 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
         turnPaginated(true, cur.page + 1, manual = false)
     }
 
+
+    /** Same turn as a tap, without the manual page-sound flag, for 自动翻页's silent advance. */
     private fun turnPaginated(forward: Boolean, target: Int, manual: Boolean) {
         pendingManualSound = manual
         if (useCoverOverlay && beginCover(forward)) {
-            settleCover(commit = true, initialVelocity = 0f)
+            listener?.turnedByHand(this)
+            settleCover(commit = true, initialVelocity = 0f, isTap = true)
             return
         }
         if (useCurl && beginCurl(forward, PageCurlCorner.BOTTOM_RIGHT, isTap = true)) {
-            settleCurl(commit = true, initialVelocity = 0f)
             return
         }
-        settle(target.toFloat(), animated = !instantTurn && !isVertical)
+        listener?.turnedByHand(this)
+        settle(target.toFloat(), animated = !instantTurn && !isVertical, isTap = true)
     }
 
     /** Goes to a page of the current section, as the voice moves on. */
     fun showPage(page: Int, animated: Boolean) {
+        if (curlOwnsViewport || curlLanding != null || replayedCurlTapPage != null) return
         val cur = current ?: return
         val n = cur.layout?.pageCount ?: return
         if (page !in 0 until n || page == cur.page) return
         pendingManualSound = false
         if (isVertical) {
             if (animated && !instantTurn && abs(page - cur.page) == 1 && beginCover(page > cur.page)) {
-                settleCover(commit = true, initialVelocity = 0f)
+                settleCover(commit = true, initialVelocity = 0f, isTap = true)
                 return
             }
             settle(page.toFloat(), animated = false)
@@ -1251,20 +1450,19 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
 
     /** Cancels any running page animator without firing its completion callback. */
     private fun cancelAnimator() {
+        curlSettleMotion = null
         val old = animator ?: return
         animator = null
         old.cancel()
     }
 
-    /** Commits an in-flight turn animation synchronously before starting the next turn or touch. */
-    private fun finishInFlightTurn() {
-        val active = animator ?: return
-        active.end()
-        animator = null
+    private fun finishNonCurlTurn() {
+        if (!curlOwnsViewport) animator?.end()
     }
 
     /** Goes to page `p` of the current section (`-1` and `pageCount` cross into the neighbours). */
-    private fun settle(to: Float, animated: Boolean, initialVelocity: Float = 0f) {
+    private fun settle(to: Float, animated: Boolean, initialVelocity: Float = 0f, isTap: Boolean = false) {
+        DiagCapture.onActivity(this)
         cancelAnimator()
         val d0 = position - to
         if (!animated || abs(d0) < 0.0005f) {
@@ -1279,6 +1477,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
             maxVelocity = 25f,
             minSec = 0.14f,
             maxSec = 0.28f,
+            durationMs = PagerSettleMath.durationMs(pageTurnDurationMs, d0, isTap),
         )
         val anim = ValueAnimator.ofFloat(0f, spring.totalSec).apply {
             duration = (spring.totalSec * 1000f).roundToInt().toLong()
@@ -1321,12 +1520,13 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
                 width = width,
                 height = height,
                 curtainVisible = loadingCurtain.visibility == View.VISIBLE,
-                overlayActive = coverActive || curlActive,
+                overlayActive = coverActive || curlActive || curlLanding != null,
             ) &&
             beginInstantHoldSnapshot()
         when (landing) {
             PagerSettleMath.Landing.NextSection -> nextSlot?.let { nx ->
                 current = nx
+                nx.ensureTextZoom(sectionTextZoom)
                 nx.page = 0
                 if (mode == LayoutMode.SCROLLED) nx.webView.scrollTo(0, 0)
                 position = 0f
@@ -1334,6 +1534,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
             }
             PagerSettleMath.Landing.PreviousSection -> previousSlot?.let { prev ->
                 current = prev
+                prev.ensureTextZoom(sectionTextZoom)
                 val last = maxOf(0, (prev.layout?.pageCount ?: 1) - 1)
                 prev.page = last
                 if (mode == LayoutMode.SCROLLED) prev.webView.scrollTo(0, prev.webView.maxScrollY)
@@ -1361,6 +1562,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
             if (holding) cancelInstantHold(flushMoved = false)
             listener?.moved(this)
         }
+        scheduleCurlInput()
     }
 
     // MARK: Atomic instant-turn hold (prevents Chromium tile checkerboarding on e-ink / instant flips)
@@ -1607,7 +1809,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
         coverShadow.alpha = if (p <= 0.002f || p >= 0.998f) 0f else (0.35f + 0.65f * bell)
     }
 
-    private fun settleCover(commit: Boolean, initialVelocity: Float) {
+    private fun settleCover(commit: Boolean, initialVelocity: Float, isTap: Boolean = false) {
         cancelAnimator()
         val target = if (commit) 1f else 0f
         val d0 = coverProgress - target
@@ -1622,6 +1824,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
             maxVelocity = 20f,
             minSec = 0.12f,
             maxSec = 0.26f,
+            durationMs = PagerSettleMath.durationMs(pageTurnDurationMs, d0, isTap),
         )
         val anim = ValueAnimator.ofFloat(0f, spring.totalSec).apply {
             duration = (spring.totalSec * 1000f).roundToInt().toLong()
@@ -1669,7 +1872,6 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
     // MARK: Realistic Page Curl (Bezier corner/horizontal curl with specular lighting & shadows)
 
     private fun invalidateCurlCache() {
-        curlCacheVersion++
         curlCacheKey = null
     }
 
@@ -1684,157 +1886,320 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
         }.getOrNull()
     }
 
-    private fun captureWebViewPage(view: View, scrollX: Int, scrollY: Int, into: android.graphics.Bitmap): Boolean {
-        return runCatching {
-            val canvas = android.graphics.Canvas(into)
-            canvas.drawColor(background)
-            canvas.save()
-            canvas.translate(-scrollX.toFloat(), -scrollY.toFloat())
-            view.draw(canvas)
-            canvas.restore()
-            true
-        }.getOrDefault(false)
+    private fun recordCurlCaptureDiagnostics(
+        view: View,
+        bitmap: Bitmap,
+        method: String,
+        succeeded: Boolean,
+        startedAt: Long,
+        pixelsCopied: Boolean,
+        attempt: Int,
+        missingTextCells: List<Int>?,
+    ) {
+        lastCurlCaptureDiagnostics = if (DiagCapture.enabled) {
+            val matrix = FloatArray(9)
+            view.matrix.getValues(matrix)
+            org.json.JSONObject()
+                .put("tUptimeMs", startedAt)
+                .put("captureMethod", method)
+                .put("captureSucceeded", succeeded)
+                .put("pixelReadbackSucceeded", pixelsCopied)
+                .put("captureAttempt", attempt)
+                .put("missingTextCells", missingTextCells?.let { org.json.JSONArray(it) } ?: org.json.JSONObject.NULL)
+                .put("captureDurationMs", android.os.SystemClock.uptimeMillis() - startedAt)
+                .put("bitmapWidth", bitmap.width)
+                .put("bitmapHeight", bitmap.height)
+                .put("viewWidth", view.width)
+                .put("viewHeight", view.height)
+                .put("measuredWidth", view.measuredWidth)
+                .put("measuredHeight", view.measuredHeight)
+                .put("scrollX", view.scrollX)
+                .put("scrollY", view.scrollY)
+                .put("viewMatrix", org.json.JSONArray().also { values -> matrix.forEach { values.put(it.toDouble()) } })
+        } else {
+            null
+        }
     }
 
-    private fun beginCurl(forward: Boolean, corner: PageCurlCorner, isTap: Boolean): Boolean {
+    private fun beginCurl(forward: Boolean, corner: PageCurlCorner, isTap: Boolean, release: CurlRelease? = null): Boolean {
         cancelInstantHold()
-        if (curlActive) cancelCurl()
-        val cur = current ?: return false
-        val fromSection = cur.section ?: return false
-        val n = cur.layout?.pageCount ?: 1
-        val target = cur.page + if (forward) 1 else -1
-        if (target >= n && nextSlot?.isReady != true) return false
-        if (target < 0 && previousSlot?.isReady != true) return false
+        if (curlOwnsViewport || curlLanding != null) return false
         if (width <= 1 || height <= 1) return false
-
-        val w = width.toFloat()
-        val h = height.toFloat()
-        val twoPage = (appliedGeometry?.columns?.toInt() ?: 1) >= 2
-
-        if (forward) {
-            val bmp = obtainReusableBitmap(curlBitmap) ?: return false
-            curlBitmap = bmp
-            if (!captureWebViewPage(cur.webView, cur.webView.scrollX, cur.webView.scrollY, bmp)) return false
-            // Keep the outgoing capture for a backward turn. Reuse the previous cache buffer
-            // for the next capture instead of copying a full screen at gesture start.
-            curlBitmap = curlCacheBitmap
-            curlCacheBitmap = bmp
-            curlCacheKey = CurlCacheKey(fromSection, cur.page, width, height, curlCacheVersion)
-
-            for (s in slots) {
-                s.webView.translationX = 10f * w
-                s.webView.translationY = 0f
-                s.webView.translationZ = Z_OFFSCREEN_PAGE
-            }
-            val destView: View
-            val destScrollX: Int
-            if (target < n) {
-                destScrollX = (target * pageWidthPx(cur)).roundToInt()
-                cur.webView.scrollTo(destScrollX, 0)
-                destView = cur.webView
-            } else {
-                val nx = nextSlot ?: return false
-                destScrollX = 0
-                nx.webView.scrollTo(0, 0)
-                destView = nx.webView
-            }
-            destView.translationX = 0f
-            destView.translationZ = Z_ACTIVE_PAGE
-            curlView.translationZ = Z_CURL_VIEW
-
-            val backBmp: android.graphics.Bitmap? = if (twoPage) {
-                val b = obtainReusableBitmap(curlBackBitmap)
-                if (b != null && captureWebViewPage(destView, destScrollX, destView.scrollY, b)) {
-                    curlBackBitmap = b
-                    b
-                } else {
-                    null
-                }
-            } else {
-                null
-            }
-
-            curlActive = true
-            curlForward = true
-            curlIsTap = isTap
-            curlTwoPage = twoPage
-            curlCorner = corner
-            curlFromPos = cur.page.toFloat()
-            curlTargetPos = target.toFloat()
-            curlProgress = 0f
-            curlTouchPoint = CurlPt(w, if (corner == PageCurlCorner.TOP_RIGHT) 0f else h)
-            curlView.configure(
-                curlBitmap = bmp,
-                underBitmap = null,
-                paperBackground = background,
-                backBitmap = backBmp,
-                twoPage = twoPage,
-            )
-            renderCurl(curlTouchPoint)
-            return true
-        } else {
-            val underBmp = obtainReusableBitmap(curlUnderBitmap) ?: return false
-            curlUnderBitmap = underBmp
-            if (!captureWebViewPage(cur.webView, cur.webView.scrollX, cur.webView.scrollY, underBmp)) return false
-
-            val targetSection: Int
-            val targetPage: Int
-            val destView: View
-            val targetScrollX: Int
-            if (target >= 0) {
-                targetSection = fromSection
-                targetPage = target
-                targetScrollX = (target * pageWidthPx(cur)).roundToInt()
-                cur.webView.scrollTo(targetScrollX, 0)
-                destView = cur.webView
-            } else {
-                val prev = previousSlot ?: return false
-                targetSection = prev.section ?: return false
-                val last = (prev.layout?.pageCount ?: 1) - 1
-                targetPage = last
-                targetScrollX = (last * pageWidthPx(prev)).roundToInt()
-                prev.webView.scrollTo(targetScrollX, 0)
-                destView = prev.webView
-            }
-
-            val wantedKey = CurlCacheKey(targetSection, targetPage, width, height, curlCacheVersion)
-            val frontBmp: android.graphics.Bitmap = if (curlCacheKey == wantedKey && curlCacheBitmap?.isRecycled == false) {
-                curlCacheBitmap!!
-            } else {
-                val bmp = obtainReusableBitmap(curlBitmap) ?: return false
-                curlBitmap = bmp
-                if (!captureWebViewPage(destView, targetScrollX, destView.scrollY, bmp)) return false
-                bmp
-            }
-
-            for (s in slots) {
-                s.webView.translationX = 10f * w
-                s.webView.translationY = 0f
-                s.webView.translationZ = Z_OFFSCREEN_PAGE
-            }
-            destView.translationX = 0f
-            destView.translationZ = Z_ACTIVE_PAGE
-            curlView.translationZ = Z_CURL_VIEW
-
-            curlActive = true
-            curlForward = false
-            curlIsTap = isTap
-            curlTwoPage = twoPage
-            curlCorner = corner
-            curlFromPos = cur.page.toFloat()
-            curlTargetPos = target.toFloat()
-            curlProgress = 0f
-            curlTouchPoint = CurlPt(w - w * PageCurlMath.travelFactor(twoPage), if (corner == PageCurlCorner.TOP_RIGHT) 0f else h)
-            curlView.configure(
-                curlBitmap = frontBmp,
-                underBitmap = underBmp,
-                paperBackground = background,
-                backBitmap = if (twoPage) underBmp else null,
-                twoPage = twoPage,
-            )
-            renderCurl(curlTouchPoint)
-            return true
+        val origin = current?.takeIf { it.isReady } ?: return false
+        if (!isTap && dragging && PagerTouchPolicy.shouldResetPositionBeforeCurlCapture(position, origin.page)) {
+            position = origin.page.toFloat()
+            render()
         }
+        val n = origin.layout?.pageCount ?: return false
+        val target = origin.page + if (forward) 1 else -1
+        val destination = when {
+            target >= n -> nextSlot?.takeIf { it.isReady } ?: return false
+            target < 0 -> previousSlot?.takeIf { it.isReady } ?: return false
+            else -> origin
+        }
+        val targetIndex = when {
+            target >= n -> 0
+            target < 0 -> (destination.layout?.pageCount ?: return false) - 1
+            else -> target
+        }
+        val sourceKey = curlKey(origin, origin.page) ?: return false
+        val targetKey = curlKey(destination, targetIndex) ?: return false
+        val twoPage = (appliedGeometry?.columns?.toInt() ?: 1) >= 2
+        val turn = PendingCurl(origin, sourceKey, destination, targetKey, target, forward, corner, twoPage, isTap)
+        turn.release = release
+        val under = obtainReusableBitmap(curlUnderBitmap)?.also { curlUnderBitmap = it } ?: return false
+        val cached = curlCacheBitmap?.takeIf { !forward && curlCacheKey == targetKey && !it.isRecycled }
+        val front = cached ?: obtainReusableBitmap(curlBitmap)?.also { curlBitmap = it } ?: return false
+        pendingCurl = turn
+        lastCurlLandingFrameReady = null
+        curlViewportRevision++
+        turn.job = scope.launch {
+            val frames = if (forward) prepareForwardCurl(turn, front, under)
+            else prepareBackwardCurl(turn, front, under, captureTarget = cached == null)
+            if (pendingCurl !== turn) return@launch
+            if (frames == null || !canStartPreparedCurl(turn)) {
+                releaseCurlHardwareSnapshot()
+                if (turn.heldOrigin != null && dragging && turn.release == null && !turn.isTap) {
+                    // Track the rest of the gesture over the frozen origin. On release the
+                    // pager can commit or restore it without exposing an unstaged live page.
+                    turn.preparationFailed = true
+                } else {
+                    finishCurlPreparation(turn)
+                }
+                return@launch
+            }
+            if (cached == null) {
+                curlBitmap = curlCacheBitmap
+                curlCacheBitmap = front
+                curlCacheKey = if (forward) turn.sourceKey else turn.targetKey
+            }
+            pendingCurl = null
+            startPreparedCurl(turn, frames)
+            curlDragTurnNotificationPending = false
+            listener?.turnedByHand(this@ReaderPager)
+            if (turn.isTap) {
+                settleCurl(commit = true, initialVelocity = 0f)
+            } else {
+                turn.release?.let { settleCurl(commit = it.commit, initialVelocity = it.velocity) }
+            }
+        }
+        return true
+    }
+
+    private fun curlKey(page: SectionPage, pageIndex: Int): CurlCacheKey? = page.section?.let { section ->
+        CurlCacheKey(section, pageIndex, width, height, page.generation, page.layoutGeneration)
+    }
+
+    private suspend fun prepareForwardCurl(turn: PendingCurl, front: Bitmap, under: Bitmap): CurlFrames? {
+        val held = withTimeoutOrNull(FORWARD_CURL_ORIGIN_MS) { holdCurlOrigin(turn, front) } == true
+        if (!held || !canStartPreparedCurl(turn)) return null
+
+        val destination = turn.destination.webView
+        val frozenUnder = prepareForwardCurlUnderPage(
+            timeoutMs = FORWARD_CURL_TARGET_MS,
+            awaitHoldFrame = { PageCurlSnapshot.awaitFrame(curlView) && canStartPreparedCurl(turn) },
+            stageDestination = { stageCurlDestination(turn) },
+            awaitDestinationFrame = { PageCurlSnapshot.awaitWebViewFrame(destination) && canStartPreparedCurl(turn) },
+            captureDestination = {
+                if (captureCurlPage(turn, turn.destination, turn.targetKey.page, under, "hardware-forward-target")) under else null
+            },
+        ) ?: return null
+        return CurlFrames(front, frozenUnder)
+    }
+
+    private suspend fun holdCurlOrigin(turn: PendingCurl, bitmap: Bitmap): Boolean {
+        val view = turn.origin.webView
+        val method = if (turn.forward) "hardware-forward-origin" else "hardware-backward-origin"
+        val scrollX = view.scrollX
+        val scrollY = view.scrollY
+        return prepareCurlOriginPage(
+            awaitOriginFrame = { PageCurlSnapshot.awaitFrame(view) && canStartPreparedCurl(turn) },
+            captureWebView = {
+                captureCurlPage(turn, turn.origin, turn.sourceKey.page, bitmap, method, scrollX, scrollY)
+            },
+            holdOrigin = {
+                turn.heldOrigin = bitmap
+                curlView.hold(bitmap)
+            },
+        )
+    }
+
+    private suspend fun prepareBackwardCurl(
+        turn: PendingCurl, front: Bitmap, under: Bitmap, captureTarget: Boolean,
+    ): CurlFrames? = withTimeoutOrNull(BACKWARD_CURL_CAPTURE_MS) {
+        // Keep the original page in the window while Chromium replaces the destination tiles.
+        if (!holdCurlOrigin(turn, under)) return@withTimeoutOrNull null
+        if (!PageCurlSnapshot.awaitFrame(curlView) || !canStartPreparedCurl(turn)) return@withTimeoutOrNull null
+        stageCurlDestination(turn)
+        val destination = turn.destination.webView
+        if (!PageCurlSnapshot.awaitWebViewFrame(destination) || !canStartPreparedCurl(turn)) return@withTimeoutOrNull null
+        if (captureTarget && !captureCurlPage(turn, turn.destination, turn.targetKey.page, front, "hardware-backward-target")) {
+            return@withTimeoutOrNull null
+        }
+        CurlFrames(front, under)
+    }
+
+    private suspend fun captureCurlPage(
+        turn: PendingCurl,
+        page: SectionPage,
+        pageIndex: Int,
+        bitmap: Bitmap,
+        method: String,
+        expectedScrollX: Int = page.webView.scrollX,
+        expectedScrollY: Int = page.webView.scrollY,
+    ): Boolean {
+        val view = page.webView
+        val scrollCssX = expectedScrollX / resources.displayMetrics.density.toDouble()
+        val attempts = org.json.JSONArray()
+        fun viewportMatches(): Boolean = canStartPreparedCurl(turn) &&
+            view.scrollX == expectedScrollX && view.scrollY == expectedScrollY
+
+        val ready = retryCurlSnapshot(
+            awaitFreshFrame = { viewportMatches() && PageCurlSnapshot.awaitWebViewFrame(view) },
+            capture = { attempt ->
+                if (!viewportMatches()) return@retryCurlSnapshot false
+                val accepted = captureCurlWebView(view, bitmap, method, attempt) {
+                    val flatCells = CurlSnapshotValidation.flatCells(bitmap.width, bitmap.height) { y, row ->
+                        bitmap.getPixels(row, 0, bitmap.width, 0, y, bitmap.width, 1)
+                    }
+                    val missingCells = if (flatCells.isEmpty()) {
+                        emptyList()
+                    } else {
+                        val probe = CurlSnapshotValidation.missingTextProbe(pageIndex, scrollCssX, flatCells)
+                        val result = page.ask(probe) as? org.json.JSONArray
+                        result?.let { List(it.length()) { index -> it.optInt(index) } }
+                    }
+                    missingCells?.takeIf { viewportMatches() }
+                }
+                lastCurlCaptureDiagnostics?.let { attempts.put(org.json.JSONObject(it.toString())) }
+                accepted
+            },
+        )
+        lastCurlCaptureDiagnostics?.put("captureAttempts", attempts)
+        return ready
+    }
+
+    private suspend fun captureCurlWebView(
+        view: ReaderWebView,
+        bitmap: Bitmap,
+        method: String,
+        attempt: Int = 1,
+        checkText: (suspend () -> List<Int>?)? = null,
+    ): Boolean {
+        val started = android.os.SystemClock.uptimeMillis()
+        val snapshot = curlHardwareSnapshot ?: try {
+            PageCurlHardwareSnapshot(width, height).also { curlHardwareSnapshot = it }
+        } catch (_: RuntimeException) {
+            null
+        }
+        val copied = snapshot?.capture(view, bitmap, pageBackground) == true
+        if (!copied) releaseCurlHardwareSnapshot()
+        val missing = if (copied) checkText?.invoke() else null
+        val accepted = copied && (checkText == null || missing?.isEmpty() == true)
+        recordCurlCaptureDiagnostics(view, bitmap, method, accepted, started, copied, attempt, missing)
+        return accepted
+    }
+
+    private fun releaseCurlHardwareSnapshot() {
+        curlHardwareSnapshot?.close()
+        curlHardwareSnapshot = null
+    }
+
+    private fun canTurnTo(turn: PendingCurl): Boolean {
+        if (closed || !useCurl || current !== turn.origin || !turn.origin.isReady ||
+            turn.origin.generation != turn.sourceKey.generation || turn.origin.page != turn.sourceKey.page
+        ) return false
+        val dest = turn.destination
+        if (!dest.isReady || dest.generation != turn.targetKey.generation) return false
+        val count = turn.origin.layout?.pageCount ?: return false
+        val expectedDestination = when {
+            turn.target < 0 -> previousSlot
+            turn.target >= count -> nextSlot
+            else -> turn.origin
+        }
+        return dest === expectedDestination && turn.targetKey.page in 0 until (dest.layout?.pageCount ?: 0)
+    }
+
+    private fun canStartPreparedCurl(turn: PendingCurl): Boolean =
+        pendingCurl === turn && canTurnTo(turn) && isAttachedToWindow &&
+            curlKey(turn.origin, turn.origin.page) == turn.sourceKey &&
+            curlKey(turn.destination, turn.targetKey.page) == turn.targetKey
+
+    private fun stageCurlDestination(turn: PendingCurl) {
+        scrollToPageOffset(turn.destination, turn.targetKey.page.toFloat())
+        for (slot in slots) {
+            slot.webView.translationX = 10f * width
+            slot.webView.translationY = 0f
+            slot.webView.translationZ = Z_OFFSCREEN_PAGE
+        }
+        turn.destination.webView.translationX = 0f
+        turn.destination.webView.translationZ = Z_ACTIVE_PAGE
+    }
+
+    private fun startPreparedCurl(turn: PendingCurl, frames: CurlFrames) {
+        curlViewportRevision++
+        curlForward = turn.forward
+        activeCurlFrames = frames
+        curlActive = true
+        curlIsTap = turn.isTap
+        curlTwoPage = turn.twoPage
+        curlCorner = turn.corner
+        curlFromPos = turn.sourceKey.page.toFloat()
+        curlTargetPos = turn.target.toFloat()
+        curlProgress = turn.progress
+        val w = width.toFloat()
+        curlTouchPoint = turn.touch ?: CurlPt(
+            if (turn.forward) w else w - w * PageCurlMath.travelFactor(turn.twoPage),
+            if (turn.corner == PageCurlCorner.TOP_RIGHT) 0f else height.toFloat(),
+        )
+        curlView.configure(frames.front, frames.under, background, frames.under.takeIf { turn.twoPage }, turn.twoPage)
+        renderCurl(curlTouchPoint)
+    }
+
+    private fun finishCurlPreparation(turn: PendingCurl, cancel: Boolean = false) {
+        if (pendingCurl !== turn) return
+        pendingCurl = null
+        if (cancel) turn.job?.cancel()
+        releaseCurlHardwareSnapshot()
+        val stillOnOrigin = !closed && current === turn.origin
+        val commit = stillOnOrigin && !cancel && canTurnTo(turn) && (turn.isTap || turn.release?.commit == true)
+        val originFrame = turn.heldOrigin
+        if (stillOnOrigin && !cancel && originFrame != null) {
+            if (commit) {
+                curlDragTurnNotificationPending = false
+                listener?.turnedByHand(this)
+            }
+            landCurlOverFrame(
+                originFrame,
+                if (commit) turn.target.toFloat() else turn.origin.page.toFloat(),
+                commit,
+                hideFooter = commit || !turn.forward,
+            )
+            return
+        }
+        curlView.reset()
+        if (stillOnOrigin) {
+            position = turn.origin.page.toFloat()
+            render()
+            if (commit) {
+                curlDragTurnNotificationPending = false
+                listener?.turnedByHand(this)
+                settle(
+                    turn.target.toFloat(),
+                    animated = !instantTurn,
+                    initialVelocity = (turn.release?.velocity ?: 0f) * if (turn.forward) 1f else -1f,
+                    isTap = turn.isTap,
+                )
+            } else {
+                pendingManualSound = false
+                if (dragging) {
+                    curlFallbackForDrag = true
+                    if (curlDragTurnNotificationPending) listener?.turnedByHand(this)
+                    curlDragTurnNotificationPending = false
+                }
+            }
+        }
+        scheduleCurlInput()
     }
 
     private fun renderCurl(touch: CurlPt) {
@@ -1856,9 +2221,6 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
             val nowMs = android.os.SystemClock.uptimeMillis()
             rapidTapCurlStreak = if (nowMs - lastTapCurlMs < 450L) minOf(4, rapidTapCurlStreak + 1) else 0
             lastTapCurlMs = nowMs
-            if (rapidTapCurlStreak > 0 && curlProgress < 0.05f) {
-                curlProgress = 0.05f
-            }
         }
         val startProgress = curlProgress
         val remaining = abs(target - startProgress)
@@ -1875,17 +2237,17 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
             else -> 0.36f
         }
         val baseSec = if (curlIsTap) tapBaseSec else 0.32f
-        val durationSec = (remaining * baseSec / (1f + speedBoost)).coerceIn(0.13f, 0.38f)
+        val configuredMs = PagerSettleMath.durationMs(
+            pageTurnDurationMs, remaining, curlIsTap, if (commit) rapidTapCurlStreak else 0,
+        )
+        val durationSec = if (configuredMs > 0) configuredMs / 1000f
+            else (remaining * baseSec / (1f + speedBoost)).coerceIn(0.13f, 0.38f)
         val startY = curlTouchPoint.y
         val restY = if (curlCorner == PageCurlCorner.TOP_RIGHT) 0f else height.toFloat()
         val dist = target - startProgress
         val m0 = if (abs(dist) > 0.01f) ((initialVelocity * durationSec) / dist).coerceIn(-0.5f, 2.8f) else 0f
 
-        val anim = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = (durationSec * 1000f).roundToInt().toLong()
-            interpolator = LinearInterpolator()
-            addUpdateListener {
-                val t = it.animatedValue as Float
+        val motion = CurlSettleMotion(commit, (durationSec * 1000f).roundToInt().toLong()) { t ->
                 val oneMinus = 1f - t
                 val eased = if (curlIsTap) {
                     1f - Math.pow(oneMinus.toDouble(), 2.3).toFloat()
@@ -1907,37 +2269,96 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
                 }
                 curlTouchPoint = pt
                 renderCurl(pt)
+        }
+        runCurlSettle(motion)
+        if (curlInputs.size > 0 || waitingCurlDrag != null) shortenCurlSettle()
+    }
+
+    private fun shortenCurlSettle() {
+        val motion = curlSettleMotion ?: return
+        val active = animator ?: return
+        val tail = CurlSettleTail.shorten(active.animatedFraction, motion.durationMs, YYDuration.Exit.toLong()) ?: return
+        cancelAnimator()
+        runCurlSettle(motion, tail)
+    }
+
+    private fun runCurlSettle(motion: CurlSettleMotion, tail: CurlSettleTail? = null) {
+        val anim = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = tail?.durationMs ?: motion.durationMs
+            interpolator = LinearInterpolator()
+            addUpdateListener {
+                val fraction = it.animatedValue as Float
+                motion.draw(tail?.fractionAt(fraction) ?: fraction)
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: android.animation.Animator) {
-                    if (animator === animation) finishCurl(commit)
+                    if (animator === animation) finishCurl(motion.commit)
                 }
             })
         }
+        curlSettleMotion = motion.takeIf { tail == null }
         animator = anim
         anim.start()
     }
 
     private fun finishCurl(commit: Boolean) {
         animator = null
-        curlView.reset()
-        val wasActive = curlActive
+        curlSettleMotion = null
+        val frames = activeCurlFrames ?: return
+        val frame = curlLandingPage(frames.front, frames.under, curlForward, commit)
+        landCurlOverFrame(frame, if (commit) curlTargetPos else curlFromPos, commit, hideFooter = !curlForward)
+    }
+
+    /** Keep the flat end of the turn visible while render() places the live WebView beneath it. */
+    private fun landCurlOverFrame(frame: Bitmap, pagePosition: Float, commit: Boolean, hideFooter: Boolean) {
+        val landing = CurlLanding(hideFooter)
+        curlLanding = landing
+        curlView.hold(frame)
+        activeCurlFrames = null
         curlActive = false
-        if (!wasActive) return
+        curlViewportRevision++
+        position = pagePosition
         if (commit) {
-            position = curlTargetPos
             landed()
         } else {
             pendingManualSound = false
-            position = curlFromPos
             render()
+        }
+        if (curlLanding !== landing) return
+        landing.job = scope.launch {
+            val ready = awaitStableCurlLandingFrame(CURL_LANDING_TIMEOUT_MS, ::curlLandingViewport) { viewport ->
+                PageCurlSnapshot.awaitWebViewFrame(viewport.page.webView)
+            }
+            if (curlLanding !== landing) return@launch
+            lastCurlLandingFrameReady = ready
+            curlLanding = null
+            curlView.reset()
+            scheduleCurlInput()
         }
     }
 
+    private fun curlLandingViewport(): CurlLandingViewport? {
+        val page = current?.takeIf { it.isReady } ?: return null
+        val key = curlKey(page, page.page) ?: return null
+        val view = page.webView
+        return CurlLandingViewport(page, key, view.scrollX, view.scrollY)
+    }
+
     private fun cancelCurl() {
+        clearCurlInputs()
+        curlLanding?.let { landing ->
+            curlLanding = null
+            landing.job?.cancel()
+            curlView.reset()
+        }
+        pendingCurl?.let { turn ->
+            finishCurlPreparation(turn, cancel = true)
+            return
+        }
         if (!curlActive) return
         cancelAnimator()
         curlView.reset()
+        activeCurlFrames = null
         curlActive = false
         position = curlFromPos
         render()
@@ -1986,6 +2407,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
             activePointerId = e.getPointerId(nextIndex)
             downX += nextX - prevX
             downY += nextY - prevY
+            waitingCurlDrag = waitingCurlDrag?.copy(point = CurlPt(nextX, nextY))
             velocity?.clear()
         } else {
             activePointerId = MotionEvent.INVALID_POINTER_ID
@@ -1994,6 +2416,9 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
 
     private fun endTouchTracking() {
         dragging = false
+        curlHandoffTouch = false
+        waitingCurlDrag = null
+        curlDragTurnNotificationPending = false
         touchOverScrollableTable = false
         touchSeq++
         activePointerId = MotionEvent.INVALID_POINTER_ID
@@ -2027,14 +2452,16 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        when (ev.actionMasked) {
+        val action = ev.actionMasked
+        when (action) {
             MotionEvent.ACTION_DOWN -> listener?.pageTouch(true)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> listener?.pageTouch(false)
         }
-        when (ev.actionMasked) {
+        when (action) {
             MotionEvent.ACTION_DOWN -> {
+                touchStreamActive = true
                 cancelFallbackTap()
-                tapDownTimeMs = android.os.SystemClock.uptimeMillis()
+                tapDownTimeMs = ev.eventTime
                 tapDownX = ev.x
                 tapDownY = ev.y
                 tapMoved = false
@@ -2050,10 +2477,11 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
             }
             MotionEvent.ACTION_UP -> {
                 val quickTap = !tapMoved &&
+                    !curlHandoffTouch &&
                     !dragging &&
                     !pulling &&
                     !verticalTransitioning &&
-                    (android.os.SystemClock.uptimeMillis() - tapDownTimeMs) < 450L
+                    ev.eventTime - tapDownTimeMs < 450L
                 val selecting = current?.webView?.let { it.hasTextSelection || it.isDraggingMark || it.actionModeInTouch } == true
                 if (quickTap && !selecting && !closed) {
                     val curReady = current?.isReady == true && loadingCurtain.visibility != View.VISIBLE
@@ -2077,7 +2505,12 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
                 }
             }
         }
-        return super.dispatchTouchEvent(ev)
+        val handled = super.dispatchTouchEvent(ev)
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            touchStreamActive = false
+            scheduleCurlInput()
+        }
+        return handled
     }
 
     override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
@@ -2093,7 +2526,14 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
                 touchOverScrollableTable = false
                 val seq = ++touchSeq
                 parent?.requestDisallowInterceptTouchEvent(false)
-                if (mayHaveScrollableTables) {
+                // While the curl owns the viewport, the WebView can already be on the next page.
+                curlHandoffTouch = useCurl && curlTurnInFlight
+                if (!curlHandoffTouch) {
+                    finishNonCurlTurn()
+                    if (coverActive) cancelCover()
+                }
+                if (!position.isFinite()) position = (current?.page ?: 0).toFloat()
+                if (mayHaveScrollableTables && !curlHandoffTouch) {
                     current?.webView?.let { wv ->
                         val density = resources.displayMetrics.density.coerceAtLeast(1f)
                         val cx = e.x / density
@@ -2104,13 +2544,9 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
                     }
                 }
                 velocity?.recycle()
-                velocity = VelocityTracker.obtain().apply { addMovement(e) }
-                // Finish an in-flight turn immediately so rapid taps register as the next page turn
-                // instead of being intercepted and swallowed as a zero-distance drag.
-                finishInFlightTurn()
-                if (coverActive) cancelCover()
-                if (curlActive) cancelCurl()
-                if (!position.isFinite()) position = (current?.page ?: 0).toFloat()
+                velocity = VelocityTracker.obtain()
+                if (curlHandoffTouch) return true
+                velocity?.addMovement(e)
             }
             MotionEvent.ACTION_MOVE -> {
                 velocity?.addMovement(e)
@@ -2188,18 +2624,146 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
     private fun startDrag() {
         pendingTurn = 0
         dragging = true
+        // A WebView may have received DOWN before the pager intercepted MOVE.
+        DiagCapture.onActivity(this)
+        curlFallbackForDrag = false
         val safePos = if (position.isFinite()) position else (current?.page ?: 0).toFloat()
         position = safePos
         startPosition = safePos
         dragStartY = downY
         parent?.requestDisallowInterceptTouchEvent(true)
-        listener?.turnedByHand(this)
+        curlDragTurnNotificationPending = useCurl
+        if (!curlDragTurnNotificationPending) listener?.turnedByHand(this)
+    }
+
+    private fun trackCurlDrag(x: Float, y: Float) {
+        if (width <= 0) return
+        val turn = pendingCurl
+        val forward = turn?.forward ?: curlForward
+        val distance = if (forward) downX - x else x - downX
+        val progress = (distance / width).coerceIn(0f, 1f)
+        val point = PageCurlMath.dragTouchPoint(
+            startX = downX,
+            currentX = x,
+            currentY = y,
+            width = width.toFloat(),
+            height = height.toFloat(),
+            forward = forward,
+            corner = turn?.corner ?: curlCorner,
+            twoPage = turn?.twoPage ?: curlTwoPage,
+        )
+        if (turn != null) {
+            turn.progress = progress
+            turn.touch = point
+            return
+        }
+        if (curlActive) {
+            curlProgress = progress
+            curlTouchPoint = point
+            renderCurl(point)
+        }
+    }
+
+    private fun curlRelease(forward: Boolean, progress: Float, velocityX: Float): CurlRelease {
+        val signedVelocity = if (forward) -velocityX else velocityX
+        val commit = PagerTouchPolicy.shouldCommitCurl(progress, signedVelocity, minFling * 2f)
+        return CurlRelease(commit, if (width > 0) signedVelocity / width else 0f)
     }
 
     private fun rubberBand(d: Float): Float = (1f - 1f / (d * 1.6f + 1f)) * 0.28f
 
+    private fun finishCurlHandoffTouch(e: MotionEvent, index: Int) {
+        val waiting = waitingCurlDrag
+        val released = e.actionMasked == MotionEvent.ACTION_UP && index >= 0
+        val x = if (released) e.getX(index) else downX
+        val y = if (released) e.getY(index) else downY
+        val isTap = released && waiting == null && !tapMoved &&
+            abs(x - downX) <= touchSlop && abs(y - downY) <= touchSlop && e.eventTime - tapDownTimeMs < 450L
+        val swipe = if (released && waiting != null && width > 0) {
+            val distance = if (waiting.forward) downX - x else x - downX
+            velocity?.computeCurrentVelocity(1000)
+            val release = curlRelease(waiting.forward, distance / width, velocity?.getXVelocity(activePointerId) ?: 0f)
+            if (distance > 0f && release.commit) {
+                val corner = PageCurlMath.cornerForStartY(downY, height.toFloat())
+                CurlInput.Turn(waiting.forward, ReleasedCurlSwipe(corner, release.velocity))
+            } else null
+        } else null
+        endTouchTracking()
+        if (swipe != null) enqueueCurlInput(swipe)
+        if (isTap && width > 0 && height > 0) {
+            enqueueCurlInput(CurlInput.Tap(x, y))
+        }
+    }
+
+    private fun updateHorizontalDrag(x: Float, y: Float, keepCurlAnchor: Boolean = false) {
+        val cur = current ?: return
+        if (width <= 0) return
+        val n = maxOf(1, cur.layout?.pageCount ?: 1)
+        val dx = x - downX
+        val forwardSign = if (isVertical) 1f else -1f
+        if (useCoverOverlay) {
+            if (!coverActive && abs(dx) > 2f) {
+                val forward = dx * forwardSign > 0f
+                if (beginCover(forward)) {
+                    pendingManualSound = true
+                } else {
+                    val targetPage = cur.page + if (forward) 1 else -1
+                    if (targetPage >= n || targetPage < 0) nudgeUnreadyNeighbour(forward)
+                }
+            }
+            if (coverActive) {
+                val raw = (if (coverForward) 1f else -1f) * forwardSign * dx / width
+                renderCover(raw)
+                return
+            }
+            if (isVertical) {
+                // Book edge in vertical RTL: horizontal rubber-band without touching scrollY.
+                val sign = if (dx >= 0f) 1f else -1f
+                cur.webView.translationX = sign * rubberBand(abs(dx) / width) * width
+                return
+            }
+        }
+        if (instantTurn) {
+            return
+        }
+        if (useCurl) {
+            if (PagerTouchPolicy.shouldAttemptCurlForDrag(curlOwnsViewport, curlFallbackForDrag, dx)) {
+                val forward = dx < 0f
+                val corner = PageCurlMath.cornerForStartY(dragStartY, height.toFloat())
+                val started = beginCurl(forward, corner, isTap = false)
+                if (pendingCurl == null && curlDragTurnNotificationPending) {
+                    curlDragTurnNotificationPending = false
+                    listener?.turnedByHand(this)
+                }
+                if (started) {
+                    pendingManualSound = true
+                    if (!keepCurlAnchor) downX = x
+                } else {
+                    curlFallbackForDrag = true
+                    val targetPage = cur.page + if (forward) 1 else -1
+                    if (targetPage >= n || targetPage < 0) nudgeUnreadyNeighbour(forward)
+                }
+            }
+            if (curlOwnsViewport) {
+                trackCurlDrag(x, y)
+                return
+            }
+        }
+        var p = startPosition - dx / width
+        // Past the book's first or last page the strip gives asymptotically.
+        val low = if (previousSlot?.isReady == true) -1f else 0f
+        val high = if (nextSlot?.isReady == true) n.toFloat() else (n - 1).toFloat()
+        if (p < 0f && previousSlot?.isReady != true) nudgeUnreadyNeighbour(forward = false)
+        if (p > (n - 1).toFloat() && nextSlot?.isReady != true) nudgeUnreadyNeighbour(forward = true)
+        if (p < low) p = low - rubberBand(low - p)
+        if (p > high) p = high + rubberBand(p - high)
+        position = p
+        render()
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) DiagCapture.onActivity(this)
         if (mode == LayoutMode.SCROLLED) return handleVerticalPullTouch(e)
         velocity?.addMovement(e)
         when (e.actionMasked) {
@@ -2218,98 +2782,40 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
                 val x = e.getX(idx)
                 val y = e.getY(idx)
                 if (!dragging) {
-                    val dx0 = x - downX
-                    val dy0 = y - downY
-                    if (!shouldYieldHorizontalTouchToWebView() && abs(dx0) > touchSlop && abs(dx0) > abs(dy0) * 1.2f) {
-                        startDrag()
-                        downX = x
-                    } else {
-                        return true
-                    }
-                }
-                if (dragging) {
-                    val cur = current ?: return true
-                    if (width <= 0) return true
-                    val n = maxOf(1, cur.layout?.pageCount ?: 1)
                     val dx = x - downX
-                    val forwardSign = if (isVertical) 1f else -1f
-                    if (useCoverOverlay) {
-                        if (!coverActive && abs(dx) > 2f) {
-                            val forward = dx * forwardSign > 0f
-                            if (beginCover(forward)) {
-                                pendingManualSound = true
-                            } else {
-                                val targetPage = cur.page + if (forward) 1 else -1
-                                if (targetPage >= n || targetPage < 0) nudgeUnreadyNeighbour(forward)
-                            }
-                        }
-                        if (coverActive) {
-                            val raw = (if (coverForward) 1f else -1f) * forwardSign * dx / width
-                            renderCover(raw)
-                            return true
-                        }
-                        if (isVertical) {
-                            // Book edge in vertical RTL: horizontal rubber-band without touching scrollY.
-                            val sign = if (dx >= 0f) 1f else -1f
-                            cur.webView.translationX = sign * rubberBand(abs(dx) / width) * width
-                            return true
-                        }
-                    }
-                    if (instantTurn) {
+                    val dy = y - downY
+                    val waiting = waitingCurlDrag
+                    val horizontal = abs(dx) > touchSlop && abs(dx) > abs(dy) * 1.2f
+                    if (waiting == null && (!horizontal || shouldYieldHorizontalTouchToWebView())) return true
+                    if (curlHandoffTouch && curlTurnInFlight) {
+                        waitingCurlDrag = WaitingCurlDrag(waiting?.forward ?: (dx < 0f), CurlPt(x, y))
+                        parent?.requestDisallowInterceptTouchEvent(true)
+                        shortenCurlSettle()
                         return true
                     }
-                    if (useCurl) {
-                        if (!curlActive && abs(dx) > 2f) {
-                            val forward = dx < 0f
-                            val corner = PageCurlMath.cornerForStartY(dragStartY, height.toFloat())
-                            if (beginCurl(forward, corner, isTap = false)) {
-                                pendingManualSound = true
-                                downX = x
-                            } else {
-                                val targetPage = cur.page + if (forward) 1 else -1
-                                if (targetPage >= n || targetPage < 0) nudgeUnreadyNeighbour(forward)
-                            }
-                        }
-                        if (curlActive) {
-                            val rawDelta = if (curlForward) (downX - x) else (x - downX)
-                            curlProgress = (rawDelta / width).coerceIn(0f, 1f)
-                            val pt = PageCurlMath.dragTouchPoint(
-                                startX = downX,
-                                currentX = x,
-                                currentY = y,
-                                width = width.toFloat(),
-                                height = height.toFloat(),
-                                forward = curlForward,
-                                corner = curlCorner,
-                                twoPage = curlTwoPage,
-                            )
-                            curlTouchPoint = pt
-                            renderCurl(pt)
-                            return true
-                        }
-                    }
-                    var p = startPosition - dx / width
-                    // Past the book's first or last page the strip gives asymptotically.
-                    val low = if (previousSlot?.isReady == true) -1f else 0f
-                    val high = if (nextSlot?.isReady == true) n.toFloat() else (n - 1).toFloat()
-                    if (p < 0f && previousSlot?.isReady != true) nudgeUnreadyNeighbour(forward = false)
-                    if (p > (n - 1).toFloat() && nextSlot?.isReady != true) nudgeUnreadyNeighbour(forward = true)
-                    if (p < low) p = low - rubberBand(low - p)
-                    if (p > high) p = high + rubberBand(p - high)
-                    position = p
-                    render()
+                    waitingCurlDrag = null
+                    startDrag()
+                    if (waiting == null) downX = x
                 }
+                updateHorizontalDrag(x, y, keepCurlAnchor = curlHandoffTouch)
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 val cancelled = e.actionMasked == MotionEvent.ACTION_CANCEL
                 val wasDragging = dragging
                 val trackedVelocity = velocity
                 val idx = activePointerIndex(e)
+                if (!wasDragging && curlHandoffTouch) {
+                    finishCurlHandoffTouch(e, idx)
+                    return true
+                }
                 val upX = if (idx >= 0) e.getX(idx) else downX
                 if (wasDragging && !cancelled) {
                     trackedVelocity?.computeCurrentVelocity(1000)
                 }
                 val v = if (wasDragging && !cancelled) (trackedVelocity?.xVelocity ?: 0f) else 0f
+                if (wasDragging && !cancelled && pendingCurl != null && idx >= 0) {
+                    trackCurlDrag(upX, e.getY(idx))
+                }
                 endTouchTracking()
                 if (wasDragging) {
                     if (cancelled) {
@@ -2317,7 +2823,11 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
                         if (coverActive) {
                             cancelCover()
                         } else if (curlActive) {
-                            cancelCurl()
+                            settleCurl(commit = false, initialVelocity = 0f)
+                        } else if (pendingCurl != null) {
+                            val preparing = checkNotNull(pendingCurl)
+                            preparing.job?.cancel()
+                            finishCurlPreparation(preparing)
                         } else if (isVertical) {
                             current?.webView?.animate()?.cancel()
                             current?.webView?.translationX = 0f
@@ -2380,16 +2890,15 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
                         }
                         return true
                     }
+                    val preparing = pendingCurl
+                    if (preparing != null) {
+                        preparing.release = curlRelease(preparing.forward, preparing.progress, v)
+                        if (preparing.preparationFailed) finishCurlPreparation(preparing)
+                        return true
+                    }
                     if (curlActive) {
-                        val flingCommit = if (curlForward) v < -minFling * 2.0f else v > minFling * 2.0f
-                        val flingCancel = if (curlForward) v > minFling * 2.0f else v < -minFling * 2.0f
-                        val commit = when {
-                            flingCommit -> true
-                            flingCancel -> false
-                            else -> curlProgress >= 0.32f
-                        }
-                        val v0 = if (width > 0) (if (curlForward) -v else v) / width else 0f
-                        settleCurl(commit = commit, initialVelocity = v0)
+                        val release = curlRelease(curlForward, curlProgress, v)
+                        settleCurl(commit = release.commit, initialVelocity = release.velocity)
                         return true
                     }
                     val cur = current
@@ -2604,7 +3113,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
         cur.webView.translationZ = Z_ACTIVE_UNDER
         verticalAnimator?.let { verticalAnimator = null; it.cancel() }
         val anim = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 260
+            duration = (pageTurnDurationMs.takeIf { it > 0 } ?: 260).toLong()
             interpolator = DecelerateInterpolator(1.8f)
             addUpdateListener {
                 val f = it.animatedValue as Float
@@ -2655,6 +3164,9 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
                         app.yuyue.L10n.Kind.Hans -> "'zh'"
                     }
                     page.call("yy.setUi($uiTag)")
+                    // A settings change sent while this page was still loading was dropped by
+                    // `call()`; replay the latest payload now that the reader exists.
+                    appliedSettings?.let { page.applySettings(it, sectionTextZoom) }
                     // First: it rebuilds the section's boxes; the rest are drawn on them.
                     if (bubbles) sendBubbles(page)
                     sendChapterSummary(page)
@@ -2669,8 +3181,13 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
                 }
                 page.take(m)
                 val expectedGen = page.generation
+                val viewportRevision = curlViewportRevision
+                val readPagerPosition = !curlOwnsViewport
                 scope.launch {
-                    val shown = page.settle()
+                    val shown = page.settle {
+                        // During staging the current WebView may be displaying the destination page.
+                        readPagerPosition && !curlOwnsViewport && viewportRevision == curlViewportRevision
+                    }
                     if (closed || page.generation != expectedGen) return@launch
                     if (page === current) {
                         if (shown || page.isReady) {
@@ -2678,11 +3195,11 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
                             rendererCrashRetries = 0
                             stalledLoadRetries = 0
                             if (shown || m.type == "layout") cancelInstantHold(flushMoved = false)
-                            if (shown || (!dragging && animator == null && !coverActive && !curlActive)) {
+                            if (!curlOwnsViewport && (shown || (!dragging && animator == null && !coverActive))) {
                                 position = page.page.toFloat()
                                 render()
                             }
-                            if (shown || m.type == "layout") listener?.moved(this@ReaderPager)
+                            if (!curlOwnsViewport && (shown || m.type == "layout")) listener?.moved(this@ReaderPager)
                             if (loadingCurtain.visibility == View.VISIBLE) {
                                 revealCurrentPageAfterPaint(page, expectedGen)
                             } else if (slots.size == 1) {
@@ -2713,22 +3230,29 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
                         pendingTurn = 0
                         turn(false)
                     }
+                    if (page.isReady) scheduleCurlInput()
                 }
             }
             "tap" -> {
                 cancelFallbackTap()
-                if (page === current && !dragging && !pulling && !verticalTransitioning) listener?.tapped(m)
+                handleReaderTap(page) {
+                    if (page === current && !dragging && !pulling && !verticalTransitioning) listener?.tapped(m)
+                }
             }
             "doubleTap" -> {
                 cancelFallbackTap()
-                if (page === current) listener?.doubleTapped(m)
+                handleReaderTap(page) {
+                    if (page === current) listener?.doubleTapped(m)
+                }
             }
             "bubble" -> {
                 cancelFallbackTap()
-                if (page === current) {
-                    val section = page.section
-                    val l = section?.let { bubbleLines[it] }?.getOrNull(m.line ?: -1)
-                    if (section != null && l != null) listener?.bubble(l, section, m.choice, m.x ?: 0.0, m.y ?: 0.0)
+                handleReaderTap(page) {
+                    if (page === current) {
+                        val section = page.section
+                        val l = section?.let { bubbleLines[it] }?.getOrNull(m.line ?: -1)
+                        if (section != null && l != null) listener?.bubble(l, section, m.choice, m.x ?: 0.0, m.y ?: 0.0)
+                    }
                 }
             }
             "selection" -> {
@@ -2796,7 +3320,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
             "chapterSummary" -> {
                 val act = m.action ?: return
                 val sec = m.section ?: page.section ?: return
-                listener?.chapterSummaryAction(act, sec)
+                handleReaderTap(page) { listener?.chapterSummaryAction(act, sec) }
             }
         }
     }
@@ -2853,13 +3377,14 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
     private val bubbleLines = HashMap<Int, List<uniffi.yuyue_core.BubbleLine>>()
 
     private fun sendBubbles(page: SectionPage) {
+        if (originalEpubLayout) return
         val section = page.section ?: return
         if (!bubbles) return page.call("yy.setBubbles(null)")
         scope.launch {
             val got = withContext(Dispatchers.IO) {
                 runCatching { core.sectionBubbles(bookID, section.toUInt()) }.getOrDefault(emptyList())
             }
-            if (page.section != section || !bubbles) return@launch
+            if (page.section != section || !bubbles || originalEpubLayout) return@launch
             bubbleLines[section] = got
             val list = org.json.JSONArray()
             for (l in got) {
@@ -3288,11 +3813,67 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
     /** Hands JavaScript to every loaded section (settings, marks hidden). */
     fun callAll(expression: String) = slots.forEach { it.call(expression) }
 
+    /** epub-test diagnostics: the loaded section pages and the pager's own state (see DiagCapture). */
+    internal fun diagSlots(): List<SectionPage> = slots.toList()
+
+    internal val diagTurnBusy: Boolean
+        get() = curlTurnInFlight || curlInputPosted || curlView.visibility == View.VISIBLE ||
+            coverActive || instantHoldActive || pendingTurn != 0 || dragging || pulling ||
+            verticalTransitioning || scrollAnimator?.isRunning == true
+
+    internal fun diagCurlView(): PageCurlView = curlView
+
+    internal fun diagCurlCaptureInfo(): org.json.JSONObject? = lastCurlCaptureDiagnostics
+
+    internal fun diagInfo(): org.json.JSONObject = org.json.JSONObject()
+        .put("turnBusy", diagTurnBusy)
+        .put("currentSection", current?.section ?: org.json.JSONObject.NULL)
+        .put("currentPage", current?.page ?: org.json.JSONObject.NULL)
+        .put("position", position.toDouble())
+        .put("mode", mode.name)
+        .put("vertical", isVertical)
+        .put("pageTurn", pageTurn.name)
+        .put("calm", calm)
+        .put("originalEpubLayout", originalEpubLayout)
+        .put("sectionTextZoom", sectionTextZoom)
+        .put("fontSize", fontSize)
+        .put("animating", animator != null)
+        .put("coverActive", coverActive)
+        .put("coverProgress", coverProgress.toDouble())
+        .put("curlActive", curlActive)
+        .put("curlLanding", curlLanding != null)
+        .put("curlLandingFrameReady", lastCurlLandingFrameReady ?: org.json.JSONObject.NULL)
+        .put("curlHidesReadingFooter", hidesReadingFooter)
+        .put("curlPreparingBackward", pendingCurl?.forward == false)
+        .put("curlPreparingForward", pendingCurl?.forward == true)
+        .put("curlQueuedTurns", curlInputs.size)
+        .put("curlWaitingDrag", waitingCurlDrag != null)
+        .put("curlReplayingTap", replayedCurlTapPage != null)
+        .put("curlProgress", curlProgress.toDouble())
+        .put("curlForward", curlForward)
+        .put("curlIsTap", curlIsTap)
+        .put("curlTwoPage", curlTwoPage)
+        .put("curlCorner", curlCorner.name)
+        .put("curlX", curlTouchPoint.x.toDouble())
+        .put("curlY", curlTouchPoint.y.toDouble())
+        .put("instantTurn", instantTurn)
+        .put("rapidTapCurlStreak", rapidTapCurlStreak)
+        .put("instantHoldActive", instantHoldActive)
+        .put("pendingTurn", pendingTurn)
+        .put("dragging", dragging)
+        .put("width", width)
+        .put("height", height)
+        .put("settings", appliedSettings ?: org.json.JSONObject.NULL)
+
     /** Reader settings changed: every loaded section lays out again. */
     fun apply(settings: org.json.JSONObject) {
+        if (pendingCurl != null || (curlLanding != null && !useCurl)) cancelCurl()
+        if (!useCurl) clearCurlInputs()
         cancelInstantHold()
         invalidateCurlCache()
-        callAll("yy.applySettings(${settings})")
+        appliedSettings = org.json.JSONObject(settings.toString()).also { it.remove("spacingGuide") }
+        val textZoom = sectionTextZoom
+        slots.forEach { it.applySettings(settings, textZoom) }
         if (mode == LayoutMode.SCROLLED) slots.forEach(::syncContinuousNeighbors)
     }
 
@@ -3302,16 +3883,18 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
         if (closed) return
         listener?.pageTouch(false)
         val hadActiveDrag = dragging || pulling
+        touchStreamActive = false
+        clearCurlInputs()
         endTouchTracking()
         pendingManualSound = false
         pendingTurn = 0
         cancelInstantHold()
         if (coverActive) cancelCover()
-        if (curlActive) cancelCurl()
+        if (curlOwnsViewport || curlLanding != null) cancelCurl()
         if (hadActiveDrag) {
             cancelAnimator()
         } else {
-            finishInFlightTurn()
+            finishNonCurlTurn()
         }
         scrollAnimator?.cancel()
         scrollAnimator = null
@@ -3343,7 +3926,9 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
      *  flags with ReaderModel and wakes any WebView slot that stalled while off-screen. */
     fun onHostResume(hasActiveSelection: Boolean, isDraggingMark: Boolean) {
         if (closed) return
-        if (dragging || coverActive || curlActive || pulling || verticalTransitioning || animator != null || !position.isFinite()) {
+        if (dragging || coverActive || curlOwnsViewport || curlLanding != null || pulling ||
+            verticalTransitioning || animator != null || !position.isFinite()
+        ) {
             resetTransientInteraction()
         } else {
             parent?.requestDisallowInterceptTouchEvent(false)
@@ -3397,7 +3982,9 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
         if (!hasWindowFocus) {
             resetTransientInteraction()
         } else {
-            if (dragging || coverActive || curlActive || pulling || verticalTransitioning || !position.isFinite()) {
+            if (dragging || coverActive || curlOwnsViewport || curlLanding != null || pulling ||
+                verticalTransitioning || !position.isFinite()
+            ) {
                 resetTransientInteraction()
             }
             wakeUnreadySlots()
@@ -3416,6 +4003,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
 
     override fun onDetachedFromWindow() {
         resetTransientInteraction()
+        releaseCurlHardwareSnapshot()
         super.onDetachedFromWindow()
     }
 
@@ -3426,6 +4014,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
         cancelInstantHold()
         cancelCover()
         cancelCurl()
+        releaseCurlHardwareSnapshot()
         invalidateCurlCache()
         for (s in slots) ensureWebViewBounds(s.webView)
         flushPendingOpenIfReady()
@@ -3449,6 +4038,7 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
         verticalAnimator?.cancel()
         cancelCover()
         cancelCurl()
+        releaseCurlHardwareSnapshot()
         coverOverlay.setImageDrawable(null)
         coverDrawable = null
         coverBitmap?.recycle()
@@ -3457,8 +4047,6 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
         curlBitmap = null
         curlUnderBitmap?.recycle()
         curlUnderBitmap = null
-        curlBackBitmap?.recycle()
-        curlBackBitmap = null
         curlCacheBitmap?.recycle()
         curlCacheBitmap = null
         curlCacheKey = null
@@ -3480,6 +4068,11 @@ class ReaderPager(context: Context, private val core: YuyueCore, private val boo
         const val Z_LOADING_CURTAIN = 7f
         const val Z_PULL_CUE = 8f
         const val CONTINUOUS_PAINT_FALLBACK_MS = 180L
+        const val FORWARD_CURL_ORIGIN_MS = 120L
+        const val FORWARD_CURL_TARGET_MS = 280L
+        const val CURL_TAP_REPLY_MS = 500L
+        const val BACKWARD_CURL_CAPTURE_MS = 450L
+        const val CURL_LANDING_TIMEOUT_MS = 300L
     }
 }
 
@@ -3616,6 +4209,18 @@ internal object PagerSettleMath {
         }
     }
 
+    /** Tap turns use the full duration; releases scale by remaining travel with a short lower bound. */
+    fun durationMs(configuredMs: Int, remaining: Float, isTap: Boolean, rapidTapStreak: Int = 0): Int {
+        if (configuredMs <= 0) return 0
+        val fraction = when {
+            !isTap -> abs(remaining).coerceIn(0f, 1f)
+            rapidTapStreak >= 2 -> 0.5f
+            rapidTapStreak == 1 -> 0.72f
+            else -> 1f
+        }
+        return (configuredMs * fraction).roundToInt().coerceIn(minOf(110, configuredMs), configuredMs)
+    }
+
     fun createSpring(
         start: Float,
         target: Float,
@@ -3624,10 +4229,16 @@ internal object PagerSettleMath {
         minSec: Float = 0.14f,
         maxSec: Float = 0.28f,
         minOmega: Float = 22f,
+        durationMs: Int = 0,
     ): SettleSpring {
         val d0 = start - target
         val v0 = if (d0 < 0f) initialVelocity.coerceIn(0f, maxVelocity) else initialVelocity.coerceIn(-maxVelocity, 0f)
-        val omega = maxOf(minOmega, if (v0 * d0 < 0f) -v0 / d0 else minOmega)
+        // A fixed duration needs a matching spring response, otherwise long settings finish visually early.
+        val responseOmega = if (durationMs > 0) 6f / (durationMs / 1000f) else minOmega
+        val omega = maxOf(responseOmega, if (v0 * d0 < 0f) -v0 / d0 else responseOmega)
+        if (durationMs > 0) {
+            return SettleSpring(target, d0, v0, omega, durationMs / 1000f)
+        }
         val c2 = v0 + omega * d0
         val minMs = (minSec * 1000f).roundToInt()
         val maxMs = maxOf(minMs, (maxSec * 1000f).roundToInt())
@@ -3655,6 +4266,18 @@ internal object PagerSettleMath {
 
 /** Pure touch-interception & lock/unlock recovery policy for [ReaderPager] (unit-tested on JVM). */
 internal object PagerTouchPolicy {
+    fun shouldAttemptCurlForDrag(curlOwnsViewport: Boolean, fallbackForDrag: Boolean, distancePx: Float): Boolean =
+        !curlOwnsViewport && !fallbackForDrag && abs(distancePx) > 2f
+
+    fun shouldResetPositionBeforeCurlCapture(position: Float, currentPage: Int): Boolean =
+        !position.isFinite() || abs(position - currentPage.toFloat()) > 0.001f
+
+    fun shouldCommitCurl(progress: Float, velocityTowardTarget: Float, flingThreshold: Float): Boolean = when {
+        velocityTowardTarget > flingThreshold -> true
+        velocityTowardTarget < -flingThreshold -> false
+        else -> progress >= 0.32f
+    }
+
     data class ReconciledFlags(
         val keepTextSelection: Boolean,
         val keepMarkDrag: Boolean,

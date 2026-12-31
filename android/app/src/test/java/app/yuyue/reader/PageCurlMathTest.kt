@@ -10,6 +10,14 @@ import kotlin.math.hypot
 class PageCurlMathTest {
 
     @Test
+    fun footerIsHiddenOnlyWhileABackwardCurlIsActive() {
+        assertFalse(hideReadingFooterDuringCurl(active = false, forward = true))
+        assertFalse(hideReadingFooterDuringCurl(active = true, forward = true))
+        assertTrue(hideReadingFooterDuringCurl(active = true, forward = false))
+        assertFalse(hideReadingFooterDuringCurl(active = false, forward = false))
+    }
+
+    @Test
     fun pageTurnEnumIncludesCurlAndRoundTrips() {
         assertEquals(listOf(PageTurn.SLIDE, PageTurn.COVER, PageTurn.CURL, PageTurn.NONE), PageTurn.entries)
         assertEquals(PageTurn.CURL, PageTurn.of("curl"))

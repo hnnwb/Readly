@@ -221,6 +221,7 @@ function contentEl(): HTMLElement {
 }
 
 function canMount(content: HTMLElement): boolean {
+  if (document.documentElement.hasAttribute('data-yy-original-layout')) return false;
   if (content.getAttribute('data-kind') === 'image') return false;
   return !!content.querySelector('.s');
 }

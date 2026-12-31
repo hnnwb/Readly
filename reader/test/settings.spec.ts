@@ -1,6 +1,6 @@
 // yy.applySettings (contract §4): attributes and defaults, and keeping the reading position
 // through relayouts (settings, resize, mode switches).
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { test, expect, open, checkPaginated, clearMessages, waitMessages, messages } from './util';
 
 /** The reading position of the current page, as native saves it: the first sentence that starts on
@@ -346,6 +346,199 @@ test('墨水屏模式 overrides presets and 我的纸 to pure white/black, decou
   const restored = await look();
   expect(restored.bg).toBe('rgb(24, 32, 43)');
   expect(restored.texture).toContain('repeating-linear-gradient');
+});
+
+test('original EPUB layout keeps publisher artwork and typography across paper and mode changes', async ({ page }) => {
+  const doc = 'epub-layout/s/0.html';
+  let original = false;
+  await page.route('**/book/' + doc, (route) => route.fulfill({
+    contentType: 'text/html; charset=utf-8',
+    body: `<!DOCTYPE html>
+<html lang="zh-CN" data-yy-paper="dark" data-yy-mode="paginated" data-yy-paging="native"
+      data-yy-android="1" ${original ? 'data-yy-original-layout="1"' : ''}
+      style="--yy-fs:18px;--yy-margin:24px;--yy-top:56px;--yy-bottom:88px;--yy-cols:1">
+<head><style>
+  body.art { background: url(/book/image/r/images/wide.png) fixed bottom center / cover; }
+  .panel { margin-left: 7em; background: rgba(255, 255, 255, .6); }
+  .panel h2 { font: 17px/24px PublisherTitle, serif; color: #903e55; }
+</style><link rel="stylesheet" href="/app/reader.css"></head>
+<body class="art"><main id="yy-content" class="yy-section" data-section="0">
+  <div class="panel"><h2><span class="s" data-s="0">制作说明</span></h2>
+    <div class="yy-meta">读 1 分钟</div><p><span class="s" data-s="1">正文</span></p>
+    <img src="/book/image/r/images/wide.png" width="40" height="20">
+  </div>
+</main><script src="/app/reader.js"></script></body></html>`,
+  }));
+  const styles = () => page.evaluate(() => {
+    const style = (selector: string) => getComputedStyle(document.querySelector(selector)!);
+    const title = style('h2 .s');
+    // In original layout the publisher backdrop lives on the fixed <yy-bg> layer, not on body.
+    const layer = document.querySelector('yy-bg[data-yy-publisher-bg="1"]');
+    return {
+      image: layer ? getComputedStyle(layer).backgroundImage : style('body').backgroundImage,
+      panel: style('.panel').backgroundColor,
+      margin: style('.panel').marginLeft,
+      font: title.fontFamily, size: title.fontSize, color: title.color, line: title.lineHeight,
+      height: style('img').height, meta: style('.yy-meta').display,
+      scheme: style('html').colorScheme,
+    };
+  });
+
+  await open(page, doc);
+  const regular = await styles();
+  expect(regular.image).toBe('none');
+  expect(regular.meta).not.toBe('none');
+  original = true;
+  await open(page, doc);
+  const publisher = await styles();
+  expect(publisher).toMatchObject({
+    image: expect.stringContaining('wide.png'), panel: 'rgba(255, 255, 255, 0.6)', margin: '112px',
+    font: expect.stringContaining('PublisherTitle'), size: '17px', color: 'rgb(144, 62, 85)', line: '24px',
+    height: '20px', meta: 'none', scheme: 'normal',
+  });
+  await apply(page, { mode: 'scrolled', paper: 'kaminight', paperStyle: 'color-scheme:dark', fontSize: 28, font: 'sans-serif' });
+  expect(await styles()).toEqual(publisher);
+  await apply(page, { mode: 'paginated', paper: 'plain', paperStyle: null });
+  expect(await styles()).toEqual(publisher);
+});
+
+test('original EPUB layout fits oversized bordered panels and restores publisher sizing on wider viewports', async ({ page }) => {
+  const doc = 'epub-layout-overflow/s/0.html';
+  let original = true;
+  await page.route((url) => url.pathname === '/book/' + doc, (route) => route.fulfill({
+    contentType: 'text/html; charset=utf-8',
+    body: `<!DOCTYPE html>
+<html data-yy-paper="plain" data-yy-mode="paginated" data-yy-paging="native"
+      ${original ? 'data-yy-original-layout="1"' : ''}
+      style="--yy-margin:24px;--yy-top:56px;--yy-bottom:88px;--yy-cols:1">
+<head><style>
+  body { background: url(/book/image/r/images/wide.png) fixed center / cover; }
+  .publisher-panel { width: 300px; margin: 1em auto; border: 60px solid transparent;
+    border-image: url(/book/image/r/images/wide.png) 225 stretch; background: #e8dbc4; }
+  .publisher-panel p { font: 12px/18px serif; color: #642329; }
+</style><link rel="stylesheet" href="/app/reader.css"></head>
+<body><main id="yy-content" data-section="0">
+  <div class="publisher-panel" style="opacity:.8"><p>${'EPUB'.repeat(20)}</p></div>
+</main><script src="/app/reader.js"></script></body></html>`,
+  }));
+  await open(page, doc);
+  const panel = page.locator('.publisher-panel');
+  await expect(panel).toHaveCSS('box-sizing', 'border-box');
+  await expect(panel).toHaveCSS('border-left-width', '60px');
+  await expect(panel).toHaveCSS('border-image-source', /wide.png/);
+  await expect(panel).toHaveCSS('background-color', 'rgb(232, 219, 196)');
+  await expect(panel).toHaveCSS('opacity', '0.8');
+  const check = async () => {
+    const box = (await panel.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(24);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width - 24);
+    expect(await page.evaluate(() => window.yy.geometry().pageCount)).toBe(1);
+    expect(await panel.locator('p').evaluate((p) => {
+      const range = document.createRange();
+      range.selectNodeContents(p);
+      const bounds = p.getBoundingClientRect();
+      return Array.from(range.getClientRects()).every((r) => r.left >= bounds.left - 1 && r.right <= bounds.right + 1);
+    })).toBe(true);
+  };
+  await check();
+  await apply(page, { mode: 'scrolled' });
+  await check();
+  await apply(page, { mode: 'paginated' });
+  await page.setViewportSize({ width: 520, height: 852 });
+  await expect(panel).toHaveCSS('box-sizing', 'content-box');
+  expect((await panel.boundingBox())!.width).toBe(420);
+  await check();
+  await page.setViewportSize({ width: 393, height: 852 });
+  await expect(panel).toHaveCSS('box-sizing', 'border-box');
+  await check();
+  original = false;
+  await open(page, doc);
+  expect(await panel.evaluate((p) => p.style.getPropertyValue('box-sizing'))).toBe('');
+});
+
+const imageLayoutDoc = 'epub-layout-image/s/0.html';
+const imageLayoutAsset = '/book/image/r/images/tall.png'; // 500 × 1400
+
+function serveImageLayout(page: Page, { original = true, svg = false } = {}): Promise<void> {
+  const media = svg
+    ? `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="1400" viewBox="0 0 500 1400">
+        <image href="${imageLayoutAsset}" width="500" height="1400"/>
+      </svg>`
+    : `<img src="${imageLayoutAsset}" width="500" height="1400" alt="">`;
+  return page.route((url) => url.pathname === '/book/' + imageLayoutDoc, (route) => route.fulfill({
+    contentType: 'text/html; charset=utf-8',
+    body: `<!DOCTYPE html>
+<html lang="zh-CN" data-yy-paper="plain" data-yy-mode="paginated" data-yy-paging="native"
+      ${original ? 'data-yy-original-layout="1"' : ''}
+      style="--yy-margin:24px;--yy-top:56px;--yy-bottom:88px;--yy-cols:2">
+<head><link rel="stylesheet" href="/app/reader.css"></head>
+<body><main id="yy-content" class="yy-section" data-section="0" data-kind="image">
+  <div style="position:relative;width:90%;margin-left:6px;overflow:hidden;transform:translateX(4px)">${media}</div>
+</main><script src="/app/reader.js"></script></body></html>`,
+  }));
+}
+
+for (const media of ['img', 'svg']) {
+  test(`original EPUB layout fits a single ${media} in the paginated viewport`, async ({ page }) => {
+    await serveImageLayout(page, { svg: media === 'svg' });
+    await open(page, imageLayoutDoc);
+    const artwork = page.locator('#yy-content ' + media);
+    await expect(page.locator('html')).toHaveAttribute('data-yy-image-page', '1');
+    await expect(artwork).toHaveAttribute('data-yy-page-media', '1');
+    const { width, height } = page.viewportSize()!;
+    expect(await artwork.boundingBox()).toEqual({ x: 0, y: 0, width, height });
+    await expect(page.locator('body')).toHaveCSS('padding', '0px');
+    await expect(artwork).toHaveCSS('object-fit', 'contain');
+    expect(await page.evaluate(() => window.yy.geometry().pageCount)).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--yy-imgh'))).toBe('');
+  });
+}
+
+test('default EPUB layout keeps a single image within the padded column', async ({ page }) => {
+  await serveImageLayout(page, { original: false });
+  await open(page, imageLayoutDoc);
+  const { height } = page.viewportSize()!;
+  const columnHeight = height - 56 - 88;
+  const artwork = page.locator('#yy-content img');
+  await expect(page.locator('html')).not.toHaveAttribute('data-yy-image-page');
+  await expect(artwork).not.toHaveAttribute('data-yy-page-media');
+  await expect(page.locator('body')).toHaveCSS('padding', '56px 24px 88px');
+  await expect(page.locator('body')).toHaveCSS('column-count', '1');
+  await expect(artwork).toHaveCSS('max-height', columnHeight + 'px');
+  expect((await artwork.boundingBox())!.height).toBe(columnHeight);
+  expect(await page.evaluate(() => window.yy.geometry().pageCount)).toBe(1);
+});
+
+test('original EPUB layout gives a scrolled image preview the same height as its active section', async ({ page }) => {
+  await serveImageLayout(page);
+  await open(page, 'pride/s/3.html', { mode: 'scrolled' });
+  await page.evaluate((doc) => window.yy.setContinuousNeighbors(null, '/book/' + doc + '?yy-preview=1'), imageLayoutDoc);
+  const frame = page.locator('.yy-continuous-preview iframe');
+  await expect(frame).toHaveAttribute('data-yy-shown', '1');
+  const preview = frame.contentFrame();
+  await expect(preview.locator('html')).toHaveAttribute('data-yy-image-page', '1');
+  const previewArt = preview.locator('#yy-content img');
+  await expect(previewArt).toHaveAttribute('data-yy-page-media', '1');
+
+  const size = (artwork: Locator) => artwork.evaluate((el) => {
+    const { width, height } = el.getBoundingClientRect();
+    return { width, height, sectionHeight: el.closest('#yy-continuous-chapter, body')!.getBoundingClientRect().height };
+  });
+  const previewSize = await size(previewArt);
+
+  await open(page, imageLayoutDoc);
+  await apply(page, { mode: 'scrolled' });
+  await page.evaluate(() => window.yy.setContinuousNeighbors(null, '/book/pride/s/3.html?yy-preview=1'));
+  await expect(page.locator('#yy-continuous-chapter')).toHaveCount(1);
+  const activeSize = await size(page.locator('#yy-content img'));
+  const { width } = page.viewportSize()!;
+  expect(activeSize.width).toBe(width);
+  expect(activeSize.height).toBeCloseTo(width * 1400 / 500, 1);
+  expect(activeSize.sectionHeight).toBeCloseTo(activeSize.height, 1);
+  expect(previewSize).toEqual(activeSize);
+  const nextFrame = page.locator('.yy-continuous-preview iframe');
+  await expect(nextFrame).toHaveAttribute('data-yy-shown', '1');
+  expect(await nextFrame.boundingBox()).toMatchObject({ x: 0, width });
 });
 
 test('EPUB publisher CSS on spans, wildcards, and secondary classes honors reader font settings', async ({ page }) => {

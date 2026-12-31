@@ -293,8 +293,7 @@ object ReaderProgressNav {
                 if (page < 1 || page > maxP) {
                     return ProgressJumpResolution.Invalid(ProgressJumpError.PageOutOfRange(maxP))
                 }
-                val frac = if (maxP <= 1) 0.0 else ((page - 1).toDouble() / (maxP - 1).toDouble()).coerceIn(0.0, 1.0)
-                return ProgressJumpResolution.Page(page, frac)
+                return ProgressJumpResolution.Page(page, fractionForPage(page, maxP))
             }
         }
 
@@ -306,6 +305,12 @@ object ReaderProgressNav {
         if (totalUnits <= 0.0) return 1
         val perPage = if (unitsPerPage != null && unitsPerPage > 0.0) unitsPerPage else FALLBACK_UNITS_PER_PAGE
         return maxOf(1, ceil(totalUnits / perPage).toInt())
+    }
+
+    /** First and last numbered screens anchor the ends of the track. */
+    fun fractionForPage(page: Int, totalPages: Int): Double {
+        if (totalPages <= 1) return 0.0
+        return (page.coerceIn(1, totalPages) - 1).toDouble() / (totalPages - 1)
     }
 
     /** Estimated page number (1-based) at a given 0–1 fraction. */
@@ -337,15 +342,12 @@ val ReaderModel.totalEstimatedPages: Int
 val ReaderModel.navigableChapters: List<TocChapter>
     get() = progressCache()?.navigableChapters ?: emptyList()
 
-val ReaderModel.progressSegments: List<ProgressSegment>
-    get() = progressCache()?.progressSegments ?: emptyList()
-
 fun ReaderModel.chapterAtFraction(rawFraction: Double): TocChapter? {
     val cache = progressCache() ?: return null
     val chapters = cache.navigableChapters
     if (chapters.isEmpty()) return null
-    val starts = cache.navigableStarts
-    val limit = rawFraction.coerceIn(0.0, 1.0) + 0.0005
+    val starts = navigableStarts
+    val limit = previewFraction(rawFraction)
     var lo = 0
     var hi = chapters.lastIndex
     var bestIdx = 0
@@ -363,14 +365,14 @@ fun ReaderModel.chapterAtFraction(rawFraction: Double): TocChapter? {
 
 val ReaderModel.returnOriginFraction: Double?
     get() {
-        val back = returnTo?.first ?: return null
-        return fraction(back.section.toInt(), back.sentence.toInt())
+        val (back, number) = returnTo ?: return null
+        return progressAt(back.section.toInt(), back.sentence.toInt(), number)
     }
 
 val ReaderModel.returnDirection: ProgressReturnDirection
     get() {
         val origin = returnOriginFraction ?: return ProgressReturnDirection.Up
-        return ReaderProgressNav.returnDirection(origin, bookFraction)
+        return ReaderProgressNav.returnDirection(origin, progressFraction)
     }
 
 fun ReaderModel.stepNavigableChapter(forward: Boolean) {
@@ -389,7 +391,7 @@ fun ReaderModel.stepNavigableChapter(forward: Boolean) {
 
 fun ReaderModel.applyJump(resolution: ProgressJumpResolution) {
     when (resolution) {
-        is ProgressJumpResolution.Page -> seekToFraction(resolution.fraction)
+        is ProgressJumpResolution.Page -> seekToPage(resolution.page, resolution.fraction)
         is ProgressJumpResolution.Percent -> seekToFraction(resolution.fraction)
         is ProgressJumpResolution.Chapter -> {
             val chapters = navigableChapters
@@ -652,13 +654,13 @@ fun ProgressJumpCard(
     val focusRequester = remember { FocusRequester() }
 
     val chapters = remember(model.detail) { model.navigableChapters }
-    val segments = remember(model.detail) { model.progressSegments }
+    val segments = model.progressSegments
     val totalPages = model.totalEstimatedPages
-    val displayFraction = scrubbingFraction ?: model.bookFraction
+    val displayFraction = scrubbingFraction?.let(model::previewFraction) ?: model.progressFraction
     val displayPage = if (scrubbingFraction == null && model.bookPage != null) {
         model.bookPage!!.coerceIn(1, totalPages)
     } else {
-        ReaderProgressNav.estimatedPage(displayFraction, totalPages)
+        model.pageAtFraction(displayFraction)
     }
     val displayPercent = (displayFraction * 100.0).roundToInt()
 
@@ -670,6 +672,7 @@ fun ProgressJumpCard(
     val parsed = remember(inputText, unit, totalPages, chapters.size) {
         ReaderProgressNav.parseJump(inputText, unit, totalPages, chapters.size)
     }
+    val pageLocation = (parsed as? ProgressJumpResolution.Page)?.let { model.pageLocation(it.page) }
     val canSubmit = parsed is ProgressJumpResolution.Page ||
         parsed is ProgressJumpResolution.Percent ||
         parsed is ProgressJumpResolution.Chapter
@@ -678,7 +681,9 @@ fun ProgressJumpCard(
         displayChapterTitle
     } else {
         when (parsed) {
-            is ProgressJumpResolution.Page -> model.chapterAtFraction(parsed.fraction)?.title ?: displayChapterTitle
+            is ProgressJumpResolution.Page -> pageLocation?.let { location ->
+                model.detail?.let { ReaderModel.chapterTitle(it, location.section) }
+            } ?: model.chapterAtFraction(parsed.fraction)?.title ?: displayChapterTitle
             is ProgressJumpResolution.Percent -> model.chapterAtFraction(parsed.fraction)?.title ?: displayChapterTitle
             is ProgressJumpResolution.Chapter -> chapters.getOrNull(parsed.index)?.title ?: displayChapterTitle
             else -> displayChapterTitle
@@ -689,16 +694,19 @@ fun ProgressJumpCard(
         t("第 %lld / %lld 页 · %lld%%", displayPage, totalPages, displayPercent)
     } else {
         when (parsed) {
-            is ProgressJumpResolution.Page -> t("→ 第 %lld 页 · %lld%%", parsed.page, (parsed.fraction * 100.0).roundToInt())
+            is ProgressJumpResolution.Page -> {
+                val f = parsed.fraction
+                t("→ 第 %lld 页 · %lld%%", parsed.page, (f * 100.0).roundToInt())
+            }
             is ProgressJumpResolution.Percent -> {
-                val p = ReaderProgressNav.estimatedPage(parsed.fraction, totalPages)
+                val p = model.pageAtFraction(parsed.fraction)
                 t("→ %lld%% · 约 %lld 页", parsed.percent, p)
             }
             is ProgressJumpResolution.Chapter -> {
                 val ch = chapters.getOrNull(parsed.index)
-                val f = ch?.let { model.fraction(it.item.section.toInt(), it.item.sentence?.toInt() ?: 0) } ?: 0.0
-                val p = ReaderProgressNav.estimatedPage(f, totalPages)
-                t("→ 第 %lld 页 · %lld%%", p, (f * 100.0).roundToInt())
+                val f = ch?.let(model::chapterFraction) ?: 0.0
+                val p = model.pageAtFraction(f)
+                t("→ 第 %lld 页 · %lld%%", p, (model.previewFraction(f) * 100.0).roundToInt())
             }
             ProgressJumpResolution.Empty -> t("第 %lld / %lld 页 · %lld%%", displayPage, totalPages, displayPercent)
             is ProgressJumpResolution.Invalid -> when (val err = parsed.error) {
@@ -765,15 +773,15 @@ fun ProgressJumpCard(
         // Row 2: Segmented chapter progress bar
         SegmentedBookProgressBar(
             segments = segments,
-            fraction = model.bookFraction,
+            fraction = model.progressFraction,
             originFraction = model.returnOriginFraction,
             accent = accent,
             trackColor = paper.ink.copy(alpha = if (paper.isDark) 0.14f else 0.11f),
             surfaceColor = paper.bg,
             previewText = { f ->
                 val title = model.chapterAtFraction(f)?.title ?: ""
-                val p = ReaderProgressNav.estimatedPage(f, totalPages)
-                title to "${(f * 100.0).roundToInt()}% · $p"
+                val p = model.pageAtFraction(f)
+                title to "${(model.previewFraction(f) * 100.0).roundToInt()}% · $p"
             },
             showPreviewPill = false,
             onScrubbingChanged = { f ->
@@ -991,10 +999,10 @@ fun ScrolledEdgeScrubber(
 
     val latestModel by rememberUpdatedState(model)
     val isDragging = draggingFraction != null
-    val visibleFraction = draggingFraction ?: model.bookFraction
+    val visibleFraction = draggingFraction ?: model.progressFraction
 
     // Wake transiently whenever reading progress advances via scrolling
-    val currentFraction = model.bookFraction
+    val currentFraction = model.progressFraction
     var lastObservedFraction by remember { mutableStateOf(currentFraction) }
     LaunchedEffect(currentFraction) {
         if (!isDragging && abs(currentFraction - lastObservedFraction) > 0.0002) {
@@ -1057,9 +1065,8 @@ fun ScrolledEdgeScrubber(
         ) {
             val d = draggingFraction ?: visibleFraction
             val chTitle = model.chapterAtFraction(d)?.title ?: model.detail?.summary?.title ?: ""
-            val totalP = model.totalEstimatedPages
-            val pageNum = ReaderProgressNav.estimatedPage(d, totalP)
-            val pct = (d * 100.0).roundToInt()
+            val pageNum = model.pageAtFraction(d)
+            val pct = (model.previewFraction(d) * 100.0).roundToInt()
 
             Column(
                 modifier = Modifier
@@ -1129,8 +1136,8 @@ fun ScrolledEdgeScrubber(
                         val anchorTop = startThumbY - hitHeightPx / 2f
                         dragAnchorTopPx = anchorTop
                         val grabOffsetY = (anchorTop + down.position.y) - startThumbY
-                        var lastChapterId = latestModel.chapterAtFraction(latestModel.bookFraction)?.id
-                        var finalFraction = latestModel.bookFraction
+                        var lastChapterId = latestModel.chapterAtFraction(latestModel.progressFraction)?.id
+                        var finalFraction = latestModel.progressFraction
                         draggingFraction = finalFraction
 
                         val completed = drag(down.id) { change ->

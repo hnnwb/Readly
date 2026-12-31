@@ -246,6 +246,11 @@
     }
   },
   "core_functions": {
+    "book_page_offsets": {
+      "category": "tracked_gap",
+      "missing": ["mac", "ios", "windows"],
+      "reason": "Android paginated reader uses measured section offsets for book page numbers and jumps. Apple and Windows still use book_page_estimate pending native reader integration."
+    },
     "capsule_is_drag": {
       "category": "platform_only",
       "missing": ["mac", "windows"],
@@ -341,6 +346,11 @@
     }
   },
   "reader_api": {
+    "yy.textPages": {
+      "category": "tracked_gap",
+      "missing": ["mac", "ios", "windows"],
+      "reason": "Android resolves search and highlight positions inside multi-page sentences for book_page_offsets. Apple and Windows still navigate by sentence."
+    },
     "yy.canScrollTableAt": {
       "category": "platform_only",
       "missing": ["mac", "ios", "windows"],

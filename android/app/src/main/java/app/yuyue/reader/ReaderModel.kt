@@ -3,6 +3,7 @@ package app.yuyue.reader
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +39,11 @@ import uniffi.yuyue_core.bookPageEstimate
 import java.time.LocalDate
 import kotlin.math.roundToInt
 import uniffi.yuyue_core.TextPoint as CoreTextPoint
+
+internal object EpubLayoutPrefs {
+    const val KEY = "yy.reader.originalEpubLayout"
+    const val DEFAULT = false
+}
 
 /** Text selected on the page, for the card over it. */
 data class TextSelection(val section: Int, val start: TextPoint, val end: TextPoint, val text: String, val rect: TextRect?)
@@ -131,10 +137,25 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         private set
     var activePageHeight by mutableStateOf(0.0)
         private set
-    /** Measured section layouts under the current typography/viewport signature for stable book-page calibration. */
-    var sectionPageSamples by mutableStateOf<Map<Int, SectionPageSample>>(emptyMap())
-        private set
-    private var sectionPageSampleSignature = ""
+    private var measuredLayouts by mutableStateOf<Map<Int, SectionLayout>>(emptyMap())
+    private var markPages by mutableStateOf<Map<Int, Map<CoreTextPoint, Int>>>(emptyMap())
+    private var hitPage by mutableStateOf<Pair<SearchHit, Int>?>(null)
+    private var layoutSignature: LayoutSignature? = null
+
+    private data class LayoutSignature(
+        val settings: ReaderSettings,
+        val lineHeight: Double,
+        val originalLayout: Boolean,
+        val vertical: Boolean,
+        val columns: Int,
+        val margin: Double,
+        val top: Int,
+        val bottom: Int,
+        val width: Double,
+        val height: Double,
+        val bubbles: Boolean,
+    )
+
     /** True when the current viewport is wide enough for dual-page spread reading. */
     var canUseTwoColumns by mutableStateOf(false)
         private set
@@ -368,11 +389,48 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         val totalUnits: Double,
         val tocChapters: List<TocChapter>,
         val navigableChapters: List<TocChapter>,
-        val navigableStarts: DoubleArray,
-        val progressSegments: List<ProgressSegment>,
-    )
+    ) {
+        val sectionSpans = detail.sections.mapIndexed { index, s ->
+            ReaderProgressNav.SectionSpan(index, s.units.toInt(), s.sentences.toInt(), s.linear && s.kind == SectionKind.TEXT)
+        }
+    }
 
     private var cachedProgress: ProgressCache? = null
+
+    private val savedBookmarkCounts by derivedStateOf {
+        val counts = mutableMapOf<Int, Int>()
+        for (bookmark in bookmarks) {
+            val hint = bookmarkTarget(bookmark) ?: continue
+            val sec = bookmark.section.toInt()
+            counts[sec] = maxOf(counts[sec] ?: 0, hint.pageCount)
+        }
+        counts
+    }
+
+    // Paginated books with linear sections use numbered screens from the first estimate.
+    // The density for unseen sections depends only on the layout, never on the sample set.
+    private val pageIndex by derivedStateOf {
+        val sections = detail?.sections
+        if (sections == null || effectiveMode != LayoutMode.PAGINATED) null
+        else BookPageIndex(sections, measuredLayouts, estimatePages(0.0, emptyList()).unitsPerPage, savedBookmarkCounts)
+            .takeIf { it.total > 0 }
+    }
+
+    // Chapter metadata is stable for the book, but progress boundaries move with page estimates.
+    internal val navigableStarts by derivedStateOf {
+        val chapters = navigableChapters
+        DoubleArray(chapters.size) { chapterFraction(chapters[it]) }
+    }
+
+    val progressSegments by derivedStateOf {
+        val starts = navigableStarts
+        val spans = navigableChapters.mapIndexed { i, chapter ->
+            val start = if (i == 0) 0.0 else starts[i]
+            val end = starts.getOrNull(i + 1) ?: 1.0
+            ReaderProgressNav.ChapterSpan(chapter.id, chapter.title, start, maxOf(start, end))
+        }
+        ReaderProgressNav.buildSegments(spans)
+    }
 
     init {
         PaperAppearance.syncFromContext(context)
@@ -388,6 +446,7 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         pager.isVertical = initVertical
         pager.mode = if (initVertical) LayoutMode.PAGINATED else s.mode
         pager.chat = isPodcast
+        if (Prefs.isReady) setOriginalEpubLayout(Prefs.bool(EpubLayoutPrefs.KEY, EpubLayoutPrefs.DEFAULT))
         pager.prefersTwoColumns = if (Prefs.isReady) Prefs.bool(ReaderColumns.KEY, ReaderColumns.DEFAULT) else ReaderColumns.DEFAULT
         pager.onGeometryChanged = { cols, margin, canTwo ->
             activeColumns = cols
@@ -396,6 +455,7 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         }
         pager.calm = EInk.on
         pager.pageTurn = PageTurnPrefs.current
+        pager.pageTurnDurationMs = PageTurnDurations.current(PageTurnDurations.mode(pager.pageTurn, pager.mode))
         pager.soundEnabled = PageTurnPrefs.sound
         pager.hapticEnabled = PageTurnPrefs.haptic
         pager.bubbles = bubbles
@@ -422,6 +482,7 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
             if (marks.isEmpty() && initialMarks.isNotEmpty()) {
                 marks = initialMarks
                 pager.setMarks(initialMarks)
+                pager.current?.let(::measureMarkPages)
             }
             if (bookmarks.isEmpty() && initialBookmarks.isNotEmpty()) {
                 bookmarks = initialBookmarks
@@ -1018,18 +1079,24 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         progressJumpShown = true
     }
 
-    /** Jumps directly to a 0–1 whole-book fraction using unit-weighted resolution, recording `returnTo` once. */
+    /** Commit the same numbered screen as the scrub preview. Scrolling uses text positions. */
     fun seekToFraction(rawFraction: Double) {
-        val d = detail ?: return
-        val spans = d.sections.mapIndexed { idx, s ->
-            ReaderProgressNav.SectionSpan(
-                index = idx,
-                units = s.units.toInt(),
-                sentences = s.sentences.toInt(),
-                isCounted = s.linear && s.kind == SectionKind.TEXT,
-            )
+        val index = pageIndex
+        if (index != null) {
+            val location = index.locate(index.pageAtFraction(rawFraction)) ?: return
+            return seekTo(location.section, Target.Page(location.localPage))
         }
+        val spans = progressCache()?.sectionSpans ?: return
         val target = ReaderProgressNav.resolvePosition(rawFraction, spans) ?: return
+        seekTo(target.first, Target.Sentence(target.second, "third"))
+    }
+
+    internal fun seekToPage(number: Int, fallbackFraction: Double) {
+        val location = pageIndex?.locate(number) ?: return seekToFraction(fallbackFraction)
+        seekTo(location.section, Target.Page(location.localPage))
+    }
+
+    private fun seekTo(section: Int, target: Target) {
         leaving()
         turnedByHand(pager)
         turnsSinceJump = 0
@@ -1037,7 +1104,7 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         pendingPinnedTocID = null
         pinnedTocOrigin = null
         opened = true
-        pager.show(target.first, Target.Sentence(target.second, "third"))
+        pager.show(section, target)
     }
 
     /** Dismisses the saved return anchor without jumping back. */
@@ -1046,11 +1113,13 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         turnsSinceJump = 0
     }
 
-    fun jump(section: Int, sentence: Int) {
+    fun jump(section: Int, sentence: Int) = jump(section, Target.Sentence(sentence, "third"))
+
+    private fun jump(section: Int, target: Target) {
         leaving()
         lastTurn = android.os.SystemClock.elapsedRealtime()
         opened = true
-        pager.show(section, Target.Sentence(sentence, "third"))
+        pager.show(section, target)
     }
 
     /** About to jump: the place to come back to, unless one is kept already. */
@@ -1102,7 +1171,7 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         pager.refreshColorLayers()
         val herePos = pager.here() ?: Position(section.toUInt(), sentence.toUInt())
         val mine = runCatching { core.progress(bookID) }.getOrNull()
-        checkElsewhere(herePos, mine?.fraction ?: bookFraction)
+        checkElsewhere(herePos, mine?.fraction ?: fraction(herePos.section.toInt(), herePos.sentence.toInt()))
     }
 
     /** 留在这里: dismiss the remote progress prompt until that device moves again. */
@@ -1142,7 +1211,34 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         marks = runCatching { core.marks(bookID) }.getOrDefault(emptyList())
         bookmarks = runCatching { core.bookmarks(bookID) }.getOrDefault(emptyList())
         pager.setMarks(marks)
+        pager.current?.let(::measureMarkPages)
         if (notify) library.notesChanged()
+    }
+
+    /** Only the start of a sentence is in sentencePages. Batch the offsets of its highlights. */
+    private fun measureMarkPages(view: SectionPage) {
+        if (effectiveMode != LayoutMode.PAGINATED || marks.isEmpty()) return
+        val sec = view.section ?: return
+        val layout = view.layout ?: return
+        if (layout.pageCount < 2) return
+        val points = marks.filter { it.section.toInt() == sec && it.start.offset > 0u }.map { it.start }.distinct()
+        if (points.isEmpty()) return
+        val generation = view.generation
+        val starts = JSONArray()
+        for (point in points) starts.put(TextPoint(point.sentence.toInt(), point.offset.toInt()).json())
+        library.scope.launch {
+            val pages = view.ask("yy.textPages($starts)") as? JSONArray ?: return@launch
+            if (closed || view.generation != generation || view.layout !== layout || measuredLayouts[sec] != layout) return@launch
+            val resolved = points.mapIndexedNotNull { i, point ->
+                pages.optInt(i, -1).takeIf { it in 0 until layout.pageCount }?.let { point to it }
+            }.toMap()
+            markPages = markPages + (sec to resolved)
+        }
+    }
+
+    fun jump(mark: Mark) {
+        val offset = mark.start.offset.toInt().takeIf { effectiveMode == LayoutMode.PAGINATED }
+        jump(mark.section.toInt(), Target.Sentence(mark.start.sentence.toInt(), "third", offset))
     }
 
     /** Highlights the selection in `style` (the last one used when null). */
@@ -1210,7 +1306,7 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
     }
 
     fun adjustRange(mark: Mark) {
-        jump(mark.section.toInt(), mark.start.sentence.toInt())
+        jump(mark)
         openMark = null
         library.scope.launch {
             delay(240)
@@ -1388,11 +1484,33 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
 
     // MARK: Bookmarks
 
+    // The synced core position is sentence-based. Keep a device-local hint only for screens
+    // which cannot be identified by that position, and validate it against the measured layout.
+    private fun bookmarkKey(id: String) = "reader.bookmarkPage.$bookID.$id"
+
+    private fun bookmarkTarget(bookmark: Bookmark): Target.Bookmark? {
+        if (effectiveMode != LayoutMode.PAGINATED) return null
+        val saved = Prefs.string(bookmarkKey(bookmark.id)).split(',')
+        if (saved.size != 2) return null
+        val localPage = saved[0].toIntOrNull() ?: return null
+        val count = saved[1].toIntOrNull() ?: return null
+        if (localPage !in 0 until count) return null
+        return Target.Bookmark(bookmark.sentence.toInt(), localPage, count)
+    }
+
+    private fun bookmarkLocalPage(bookmark: Bookmark, layout: SectionLayout?): Int? =
+        bookmarkTarget(bookmark)?.pageIn(layout) ?: layout?.pageOf(bookmark.sentence.toInt())
+
+    fun jump(bookmark: Bookmark) {
+        val target = bookmarkTarget(bookmark) ?: Target.Sentence(bookmark.sentence.toInt(), "third")
+        jump(bookmark.section.toInt(), target)
+    }
+
     /** The bookmark on the page showing, if any. */
     val bookmarkHere: Bookmark?
         get() {
             val layout = pager.current?.layout ?: return null
-            return bookmarks.firstOrNull { it.section.toInt() == section && layout.pageOf(it.sentence.toInt()) == page }
+            return bookmarks.firstOrNull { it.section.toInt() == section && bookmarkLocalPage(it, layout) == page }
         }
 
     fun toggleBookmark() {
@@ -1401,14 +1519,23 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
             deleteBookmark(here)
         } else {
             val p = pager.here() ?: return
-            run { core.addBookmark(bookID, p.section, p.sentence) }
-            show(Library.Toast(Library.Toast.Icon.Check, t("已添加书签"), estimatedPage(p.section.toInt(), p.sentence.toInt())?.let { t("第 %lld 页", it) } ?: ""))
+            run {
+                val bookmark = core.addBookmark(bookID, p.section, p.sentence)
+                val layout = pager.current?.layout
+                if (effectiveMode == LayoutMode.PAGINATED && layout != null && layout.pageOf(p.sentence.toInt()) != page) {
+                    Prefs.set(bookmarkKey(bookmark.id), "$page,$pageCount")
+                }
+                show(Library.Toast(Library.Toast.Icon.Check, t("已添加书签"), bookPage?.let { t("第 %lld 页", it) } ?: ""))
+            }
         }
     }
 
     fun deleteBookmark(bookmark: Bookmark) {
+        val key = bookmarkKey(bookmark.id)
+        val saved = Prefs.string(key)
         try {
             core.deleteBookmark(bookID, bookmark.id)
+            if (saved.isNotEmpty()) Prefs.set(key, null)
         } catch (e: Exception) {
             failure = Library.message(e)
             return
@@ -1416,7 +1543,10 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         reloadNotes()
         val detail = if (bookmark.text.isEmpty()) t("这一页") else "“${bookmark.text.take(16)}”"
         show(Library.Toast(Library.Toast.Icon.Delete, t("已取消书签"), detail) {
-            run { core.restoreBookmark(bookID, bookmark.id) }
+            run {
+                core.restoreBookmark(bookID, bookmark.id)
+                if (saved.isNotEmpty()) Prefs.set(key, saved)
+            }
         })
     }
 
@@ -1444,10 +1574,12 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
 
     fun showHit(index: Int?) {
         hitIndex = index
+        hitPage = null
         val hit = index?.let { hits.getOrNull(it) }
         pager.setHits(query.trim(), hit)
         if (hit != null) {
-            jump(hit.section.toInt(), hit.sentence.toInt())
+            val pagedHit = hit.takeIf { effectiveMode == LayoutMode.PAGINATED }
+            jump(hit.section.toInt(), Target.Sentence(hit.sentence.toInt(), "third", hit = pagedHit))
             listenAt(hit)
         }
     }
@@ -1493,6 +1625,10 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
     }
 
     // MARK: Settings
+
+    internal fun setOriginalEpubLayout(enabled: Boolean) {
+        pager.applyOriginalEpubLayout(enabled && detail?.summary?.format == BookFormat.EPUB)
+    }
 
     fun previewSpacing(value: ReaderSettings, guide: String = "") {
         pager.readerInsets = value.insets
@@ -1647,17 +1783,6 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         }
         prefix[sections.size] = total
 
-        fun fastFraction(sec: Int, sent: Int): Double {
-            if (total <= 0.0) return 0.0
-            val idx = sec.coerceIn(0, sections.size)
-            var before = prefix[idx]
-            val cur = sections.getOrNull(sec)
-            if (cur != null && cur.linear && cur.kind == SectionKind.TEXT) {
-                before += cur.units.toDouble() * sent / maxOf(1u, cur.sentences).toDouble()
-            }
-            return (before / total).coerceIn(0.0, 1.0)
-        }
-
         var items = d.toc
         if (items.isEmpty()) {
             items = sections.mapIndexedNotNull { i, s ->
@@ -1692,19 +1817,7 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         }
         val mainChapters = tocList.filterNot { it.isBoilerplate }
         val navigable = mainChapters.ifEmpty { tocList }
-        val starts = DoubleArray(navigable.size) { idx ->
-            val c = navigable[idx]
-            fastFraction(c.item.section.toInt(), c.item.sentence?.toInt() ?: 0)
-        }
-        val spans = ArrayList<ReaderProgressNav.ChapterSpan>(navigable.size)
-        for (idx in navigable.indices) {
-            val c = navigable[idx]
-            val st = starts[idx]
-            val en = if (idx + 1 < navigable.size) maxOf(st, starts[idx + 1]) else 1.0
-            spans.add(ReaderProgressNav.ChapterSpan(c.id, c.title, st, en))
-        }
-        val segments = ReaderProgressNav.buildSegments(spans)
-        return ProgressCache(d, prefix, total, tocList, navigable, starts, segments).also { cachedProgress = it }
+        return ProgressCache(d, prefix, total, tocList, navigable).also { cachedProgress = it }
     }
 
     /** 0–1 through the main text at a sentence, as the core counts it. */
@@ -1721,25 +1834,26 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         return (before / cache.totalUnits).coerceIn(0.0, 1.0)
     }
 
-    val bookFraction: Double get() = fraction(section, sentence)
+    val progressFraction: Double
+        get() = pageIndex?.progressFraction(section, page) ?: fraction(section, sentence)
 
-    /** 0–1 through the book with smooth page-level interpolation for paginated chapters with very few sentences. */
-    val livePageFraction: Double
-        get() {
-            if (effectiveMode == LayoutMode.PAGINATED && pageCount > 1 && sentenceCount <= 1) {
-                val cache = progressCache() ?: return bookFraction
-                if (cache.totalUnits <= 0.0) return 0.0
-                val idx = section.coerceIn(0, cache.detail.sections.size)
-                var before = cache.prefix[idx]
-                cache.detail.sections.getOrNull(section)?.let { s ->
-                    if (s.linear && s.kind == SectionKind.TEXT) {
-                        before += s.units.toDouble() * page.toDouble() / pageCount.toDouble()
-                    }
-                }
-                return (before / cache.totalUnits).coerceIn(0.0, 1.0)
-            }
-            return bookFraction
-        }
+    internal fun progressAt(section: Int, sentence: Int, number: Int?): Double {
+        val index = pageIndex ?: return fraction(section, sentence)
+        val target = number ?: index.pageForSentence(section, sentence) ?: return fraction(section, sentence)
+        return ReaderProgressNav.fractionForPage(target, index.total)
+    }
+
+    internal fun chapterFraction(chapter: TocChapter): Double {
+        val item = chapter.item
+        val sec = item.section.toInt()
+        val start = if (item.sentence == null) pageIndex?.page(sec, 0) else null
+        return progressAt(sec, item.sentence?.toInt() ?: 0, start)
+    }
+
+    internal fun previewFraction(raw: Double): Double {
+        val index = pageIndex ?: return raw.coerceIn(0.0, 1.0)
+        return ReaderProgressNav.fractionForPage(index.pageAtFraction(raw), index.total)
+    }
 
     /** Sentences in the current section. */
     val sentenceCount: Int get() = detail?.sections?.getOrNull(section)?.sentences?.toInt() ?: 0
@@ -1777,56 +1891,70 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
             }
         }
 
-    private fun recordSectionPageSample(sec: Int, layoutPageCount: Int) {
-        val effLineHeight = settings.lineHeight ?: paperTokens.text.lineHeight.toDouble()
-        val sig = "${(settings.fontSize * 10.0).roundToInt()}|${(effLineHeight * 100.0).roundToInt()}|${(settings.bodyWidth * 100.0).roundToInt()}|${effectiveMode}|$isVertical|$activeColumns|${activeSideMargin.roundToInt()}|${activePageWidth.roundToInt()}x${activePageHeight.roundToInt()}|${settings.paper}|$bubbles"
-        if (sig != sectionPageSampleSignature) {
-            sectionPageSampleSignature = sig
-            if (sectionPageSamples.isNotEmpty()) sectionPageSamples = emptyMap()
+    private fun recordSectionLayout(sec: Int, layout: SectionLayout, view: SectionPage) {
+        val signature = LayoutSignature(
+            settings, settings.lineHeight ?: paperTokens.text.lineHeight.toDouble(),
+            pager.originalEpubLayout, isVertical, activeColumns, activeSideMargin,
+            pager.insetTop, pager.insetBottom, activePageWidth, activePageHeight, bubbles,
+        )
+        if (signature != layoutSignature) {
+            layoutSignature = signature
+            measuredLayouts = emptyMap()
+            markPages = emptyMap()
+            hitPage = null
         }
-        val s = detail?.sections?.getOrNull(sec) ?: return
-        if (!s.linear || s.kind != SectionKind.TEXT || s.units == 0u || layoutPageCount <= 0) return
-        val sample = SectionPageSample(units = s.units, pageCount = layoutPageCount.toUInt())
-        if (sectionPageSamples[sec] != sample) {
-            sectionPageSamples = sectionPageSamples + (sec to sample)
+        if (layout.pageCount > 0 && measuredLayouts[sec] != layout) {
+            measuredLayouts = measuredLayouts + (sec to layout)
+            markPages = markPages - sec
+            measureMarkPages(view)
         }
     }
 
-    /** Stable whole-book page estimate computed by `yuyue-core`. */
+    private fun estimatePages(at: Double, samples: List<SectionPageSample>): BookPageEstimate {
+        val density = context.resources.displayMetrics.density.toDouble().coerceAtLeast(1.0)
+        return bookPageEstimate(
+            totalUnits = (progressCache()?.totalUnits ?: 0.0).toLong().toULong(),
+            bookFraction = at,
+            totalReadMinutes = detail?.summary?.readMinutes ?: 0u,
+            fontSize = settings.fontSize,
+            lineHeight = settings.lineHeight ?: paperTokens.text.lineHeight.toDouble(),
+            viewportWidth = activePageWidth.takeIf { it > 0.0 } ?: pager.width.toDouble() / density,
+            viewportHeight = activePageHeight.takeIf { it > 0.0 } ?: pager.height.toDouble() / density,
+            sideMargin = activeSideMargin,
+            columns = maxOf(1, activeColumns).toUInt(),
+            samples = samples,
+        )
+    }
+
     val bookPageEstimateResult: BookPageEstimate
         get() {
-            val cache = progressCache()
-            val totalUnits = (cache?.totalUnits ?: 0.0).coerceAtLeast(0.0).toLong().toULong()
-            val totalReadMinutes = detail?.summary?.readMinutes ?: 0u
-            val effLineHeight = settings.lineHeight ?: paperTokens.text.lineHeight.toDouble()
-            val density = context.resources.displayMetrics.density.toDouble().coerceAtLeast(1.0)
-            val vw = if (activePageWidth > 0.0) activePageWidth else pager.width.toDouble() / density
-            val vh = if (activePageHeight > 0.0) activePageHeight else pager.height.toDouble() / density
-            return bookPageEstimate(
-                totalUnits = totalUnits,
-                bookFraction = livePageFraction,
-                totalReadMinutes = totalReadMinutes,
-                fontSize = settings.fontSize,
-                lineHeight = effLineHeight,
-                viewportWidth = vw,
-                viewportHeight = vh,
-                sideMargin = activeSideMargin,
-                columns = maxOf(1, activeColumns).toUInt(),
-                samples = sectionPageSamples.values.toList(),
-            )
+            val index = pageIndex
+            val samples = if (index != null) emptyList() else measuredLayouts.mapNotNull { (sec, layout) ->
+                val s = detail?.sections?.getOrNull(sec) ?: return@mapNotNull null
+                if (s.linear && s.kind == SectionKind.TEXT) SectionPageSample(s.units, layout.pageCount.toUInt()) else null
+            }
+            val estimate = estimatePages(progressFraction, samples)
+            if (index == null) return estimate
+            val current = index.page(section, page) ?: ReaderProgressNav.estimatedPage(progressFraction, index.total)
+            return estimate.copy(currentPage = current.toUInt(), totalPages = index.total.toUInt())
         }
 
-    /** The page in the whole book for any `(section, sentence)` using the calibrated whole-book scale. */
-    fun estimatedPage(section: Int, sentence: Int): Int? {
+    fun estimatedPage(section: Int, sentence: Int, localPage: Int? = null): Int? {
+        pageIndex?.pageForSentence(section, sentence, localPage)?.let { return it }
         val cache = progressCache() ?: return null
         if (cache.totalUnits <= 0.0) return null
         return ReaderProgressNav.estimatedPage(fraction(section, sentence), totalEstimatedPages)
     }
 
+    internal fun pageAtFraction(at: Double): Int =
+        pageIndex?.pageAtFraction(at) ?: ReaderProgressNav.estimatedPage(at, totalEstimatedPages)
+
+    internal fun pageLocation(number: Int): BookPageIndex.Location? = pageIndex?.locate(number)
+
     val bookPage: Int?
         get() {
-            val cache = progressCache() ?: return null
-            if (cache.totalUnits <= 0.0) return null
+            pageIndex?.page(section, page)?.let { return it }
+            if ((progressCache()?.totalUnits ?: 0.0) <= 0.0) return null
             return bookPageEstimateResult.currentPage.toInt()
         }
 
@@ -1834,7 +1962,7 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
     fun footerProgressText(mode: ReaderFooterMode): String {
         if (isPodcast) return capsuleNote
         val est = bookPageEstimateResult
-        val pct = (livePageFraction.coerceIn(0.0, 1.0) * 100.0).roundToInt()
+        val pct = (progressFraction.coerceIn(0.0, 1.0) * 100.0).roundToInt()
         return when (mode) {
             ReaderFooterMode.BookPage -> t("第 %lld / %lld 页 · %lld%%", est.currentPage.toInt(), est.totalPages.toInt(), pct)
             ReaderFooterMode.ChapterRemain -> capsuleNote
@@ -1857,8 +1985,22 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
     }
 
     /** "第三回 · 第 3 页". */
-    fun place(section: Int, sentence: Int): String =
-        listOfNotNull(detail?.let { chapterTitle(it, section) }, estimatedPage(section, sentence)?.let { t("第 %lld 页", it) }).joinToString(" · ")
+    private fun place(section: Int, sentence: Int, localPage: Int?): String =
+        listOfNotNull(detail?.let { chapterTitle(it, section) }, estimatedPage(section, sentence, localPage)?.let { t("第 %lld 页", it) }).joinToString(" · ")
+
+    fun place(bookmark: Bookmark): String {
+        val sec = bookmark.section.toInt()
+        val local = bookmarkLocalPage(bookmark, measuredLayouts[sec])
+        return place(sec, bookmark.sentence.toInt(), local)
+    }
+
+    fun place(mark: Mark): String {
+        val sec = mark.section.toInt()
+        return place(sec, mark.start.sentence.toInt(), markPages[sec]?.get(mark.start))
+    }
+
+    fun place(hit: SearchHit): String =
+        place(hit.section.toInt(), hit.sentence.toInt(), hitPage?.takeIf { it.first == hit }?.second)
 
     // MARK: Time
 
@@ -2234,7 +2376,8 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         val density = context.resources.displayMetrics.density.toDouble().coerceAtLeast(1.0)
         activePageWidth = if (layout.pageWidth > 0.0) layout.pageWidth else pager.width.toDouble() / density
         activePageHeight = if (layout.pageHeight > 0.0) layout.pageHeight else pager.height.toDouble() / density
-        recordSectionPageSample(section, layout.pageCount)
+        recordSectionLayout(section, layout, cur)
+        hitPage = cur.resolvedHit
         val pendingPin = pendingPinnedTocID
         if (pendingPin != null) {
             pinnedTocChapterID = pendingPin
@@ -2568,7 +2711,20 @@ class ReaderModel(val library: Library, val bookID: String, val pager: ReaderPag
         if (text.isNotEmpty()) translatingSentence = text
     }
 
-    override fun sectionReady(page: SectionPage) = Unit
+    override fun sectionReady(page: SectionPage) {
+        // ReaderPager delivers this callback just before assigning the new SectionLayout.
+        if (effectiveMode != LayoutMode.PAGINATED || page === pager.current) return
+        val generation = page.generation
+        val signature = layoutSignature ?: return
+        page.webView.post {
+            if (closed || generation != page.generation || page === pager.current || layoutSignature != signature) return@post
+            val sec = page.section ?: return@post
+            val layout = page.layout ?: return@post
+            if (layout.pageWidth == activePageWidth && layout.pageHeight == activePageHeight) {
+                recordSectionLayout(sec, layout, page)
+            }
+        }
+    }
 
     companion object {
         private const val STYLE_KEY = "reader.markStyle"

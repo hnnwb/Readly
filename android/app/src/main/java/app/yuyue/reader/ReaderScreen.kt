@@ -110,6 +110,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -199,6 +200,9 @@ fun ReaderScreen(library: Library, bookID: String, close: () -> Unit) {
     val pageTurnSoundStyleRaw by app.yuyue.design.rememberPref(PageTurnPrefs.SOUND_STYLE_KEY, PageTurnSoundStyle.SOFT_PAPER.key)
     val pageTurnHaptic by app.yuyue.design.rememberPref(PageTurnPrefs.HAPTIC_KEY, false)
     val twoColumns by app.yuyue.design.rememberPref(ReaderColumns.KEY, ReaderColumns.DEFAULT)
+    val durationMode = PageTurnDurations.mode(PageTurn.of(pageTurnRaw), model.effectiveMode)
+    val turnDurationMs by rememberPref(durationMode.key, PageTurnDurations.defaultMs(durationMode))
+    model.pager.pageTurnDurationMs = PageTurnDurations.sanitize(durationMode, turnDurationMs)
     model.pager.pageTurn = PageTurn.of(pageTurnRaw)
     model.pager.soundEnabled = pageTurnSound
     model.pager.hapticEnabled = pageTurnHaptic
@@ -211,6 +215,8 @@ fun ReaderScreen(library: Library, bookID: String, close: () -> Unit) {
     val initialPapersKey = remember(model) { papersKey }
     LaunchedEffect(model, papersKey) { if (papersKey != initialPapersKey) model.papersChanged() }
     LaunchedEffect(model, ScriptSettings.version) { model.defaultScriptChanged() }
+    val originalEpubLayout by rememberPref(EpubLayoutPrefs.KEY, EpubLayoutPrefs.DEFAULT)
+    LaunchedEffect(model, originalEpubLayout) { model.setOriginalEpubLayout(originalEpubLayout) }
     LaunchedEffect(model, bookID) { model.consumeIntent() }
     LaunchedEffect(model) {
         kotlinx.coroutines.delay(app.yuyue.design.YYDuration.Quick.toLong() + 50L)
@@ -470,6 +476,14 @@ fun ReaderScreen(library: Library, bookID: String, close: () -> Unit) {
                 onChromeActivity = { chromeActivity++ },
                 close = close,
             )
+            if (DiagCapture.enabled) {
+                DiagChip(
+                    count = DiagCapture.turnCount.value,
+                    onShare = { DiagCapture.shareLatest(context) },
+                    modifier = Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.statusBars)
+                        .padding(top = 44.dp, end = 10.dp),
+                )
+            }
             if (showsStepCapsule) {
                 StepModeCapsule(
                     paper = paper,
@@ -1155,13 +1169,15 @@ private fun Chrome(
             val showImmersiveText = bottomMode == BottomBarMode.None && !popupOpen && model.immersive && !hidesProgress
             AnimatedVisibility(showImmersiveText, enter = fadeIn(YYMotion.standard()), exit = fadeOut(YYMotion.exit())) {
                 val footerModeRaw by rememberPref(ReaderFooterMode.STORAGE_KEY, ReaderFooterMode.BookPage.raw)
-                Text(
-                    model.footerProgressText(ReaderFooterMode.of(footerModeRaw)),
-                    fontSize = 12.sp,
-                    color = paper.ink2,
-                    style = YY.tnum,
-                    modifier = Modifier.padding(bottom = 2.dp),
-                )
+                ReadingFooterSlot(model.pager) {
+                    Text(
+                        model.footerProgressText(ReaderFooterMode.of(footerModeRaw)),
+                        fontSize = 12.sp,
+                        color = paper.ink2,
+                        style = YY.tnum,
+                        modifier = Modifier.padding(bottom = 2.dp),
+                    )
+                }
             }
         }
         }
@@ -1171,7 +1187,7 @@ private fun Chrome(
             exit = fadeOut(YYMotion.exit()),
         ) {
             val footerModifier = Modifier.fillMaxWidth().padding(horizontal = maxOf(12, model.activeSideMargin.roundToInt()).dp)
-            ReadingFooter(model, paper, footerModifier)
+            ReadingFooterSlot(model.pager) { ReadingFooter(model, paper, footerModifier) }
         }
         val showHairline = !popupOpen && !model.chromeShown && !model.searchShown && (
             (model.immersive && bottomMode == BottomBarMode.None && hidesProgress && keepsLine) ||
@@ -1182,11 +1198,13 @@ private fun Chrome(
             enter = fadeIn(YYMotion.standard()),
             exit = fadeOut(YYMotion.exit()),
         ) {
-            val frac = model.bookFraction.toFloat().coerceIn(0f, 1f)
+            val frac = model.progressFraction.toFloat().coerceIn(0f, 1f)
             val lineColor = paper.ink.copy(alpha = 0.25f)
-            Box(Modifier.fillMaxWidth().height(1.5.dp).drawBehind {
-                if (frac > 0f) drawRect(lineColor, size = Size(size.width * frac, size.height))
-            })
+            ReadingFooterSlot(model.pager) {
+                Box(Modifier.fillMaxWidth().height(1.5.dp).drawBehind {
+                    if (frac > 0f) drawRect(lineColor, size = Size(size.width * frac, size.height))
+                })
+            }
         }
         }
     }
@@ -1264,7 +1282,7 @@ private fun TopBar(
         model.chapterTitle?.takeIf { it != model.detail?.summary?.title },
         model.bookPage?.let { t("第 %lld / %lld 页", it, totalPages) },
     ).joinToString(" · ")
-    val pct = (model.bookFraction * 100.0).roundToInt()
+    val pct = (model.progressFraction * 100.0).roundToInt()
     val accent = if (EInk.on) paper.ink else if (paper.isDark) app.yuyue.design.LocalTint.current.paperAccentDark else app.yuyue.design.LocalTint.current.paperAccentLight
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp).glass(paper, haze).pressable(label = t("返回书架"), scale = 0.92f, onClick = close), contentAlignment = Alignment.Center) {
@@ -1654,6 +1672,17 @@ internal fun ReaderCapsuleBar(
     }
 }
 
+/** Reserve the footer's space while withholding the footer and its touch targets during a backward curl. */
+@Composable
+private fun ReadingFooterSlot(pager: ReaderPager, content: @Composable () -> Unit) {
+    Layout(content = content) { measurables, constraints ->
+        val footer = measurables.single().measure(constraints)
+        layout(footer.width, footer.height) {
+            if (!pager.hidesReadingFooter) footer.placeRelative(0, 0)
+        }
+    }
+}
+
 /** Quiet single-line reading footer shown during pure reading when full chrome is tucked away. */
 @Composable
 private fun ReadingFooter(model: ReaderModel, paper: YYPaper, modifier: Modifier = Modifier) {
@@ -1788,7 +1817,7 @@ private fun SearchCapsule(model: ReaderModel, paper: YYPaper, haze: HazeState) {
                 fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = paper.ink, style = YY.tnum, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
             val hit = model.hitIndex?.let { model.hits.getOrNull(it) }
-            Text(hit?.let { model.place(it.section.toInt(), it.sentence.toInt()) } ?: if (q.isEmpty()) t("输完直接跳到第一处") else "", fontSize = 10.5.sp, color = paper.ink2, style = YY.tnum, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(hit?.let { model.place(it) } ?: if (q.isEmpty()) t("输完直接跳到第一处") else "", fontSize = 10.5.sp, color = paper.ink2, style = YY.tnum, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         Glyph(Icons.chevronLeft, t("上一处"), paper.ink.copy(alpha = if (model.hits.isEmpty()) 0.3f else 1f)) { model.nextHit(false) }
         Glyph(Icons.chevronRight, t("下一处"), paper.ink.copy(alpha = if (model.hits.isEmpty()) 0.3f else 1f)) { model.nextHit(true) }
@@ -3386,5 +3415,20 @@ private fun StepGuideSentenceObserver(
             latestOnGuided()
         }
         lastGuidedSentence = currentSentence
+    }
+}
+
+/** epub-test build only: shows how many page turns were captured and shares the diagnostic zip. */
+@Composable
+private fun DiagChip(count: Int, onShare: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color(0xCC1E1E1E))
+            .pressable(label = "诊断包", scale = 0.94f, onClick = onShare)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("诊断包 $count", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
     }
 }

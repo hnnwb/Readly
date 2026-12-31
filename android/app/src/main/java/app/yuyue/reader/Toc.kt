@@ -242,7 +242,7 @@ private fun Header(
     dismiss: () -> Unit,
 ) {
     val book = model.detail?.summary
-    val activeFraction = scrubbingFraction ?: model.bookFraction
+    val activeFraction = scrubbingFraction?.let(model::previewFraction) ?: model.progressFraction
     val activeChapter = scrubbingFraction?.let { model.chapterAtFraction(it) }
         ?: current?.let { id -> chapters.firstOrNull { it.id == id } }
     val at = activeChapter?.let { ChapterTitle(it.title).number ?: it.title }
@@ -251,9 +251,9 @@ private fun Header(
     val pageNum = if (scrubbingFraction == null && model.bookPage != null) {
         model.bookPage!!.coerceIn(1, totalPages)
     } else {
-        ReaderProgressNav.estimatedPage(activeFraction, totalPages)
+        model.pageAtFraction(activeFraction)
     }
-    val segments = remember(model.detail) { model.progressSegments }
+    val segments = model.progressSegments
     val here = model.bookmarkHere
 
     Column(Modifier.padding(horizontal = YY.s(16)), verticalArrangement = Arrangement.spacedBy(YY.s(6))) {
@@ -283,7 +283,7 @@ private fun Header(
         // Interactive micro-gapped chapter-segmented whole-book scrubber
         SegmentedBookProgressBar(
             segments = segments,
-            fraction = model.bookFraction,
+            fraction = model.progressFraction,
             originFraction = model.returnOriginFraction,
             accent = YY.tint.accent,
             trackColor = YY.c.line,
@@ -291,8 +291,8 @@ private fun Header(
             previewText = { f ->
                 val ch = model.chapterAtFraction(f)
                 val label = ch?.let { ChapterTitle(it.title).number ?: it.title } ?: ""
-                val p = ReaderProgressNav.estimatedPage(f, totalPages)
-                label to t("%lld 页 · %lld%%", p, (f * 100.0).roundToInt())
+                val p = model.pageAtFraction(f)
+                label to t("%lld 页 · %lld%%", p, (model.previewFraction(f) * 100.0).roundToInt())
             },
             showPreviewPill = true,
             onScrubbingChanged = onScrubbingChanged,
@@ -477,13 +477,13 @@ private fun Bookmarks(model: ReaderModel, dismiss: () -> Unit) {
         }
         itemsIndexed(model.bookmarks, key = { _, b -> b.id }) { _, b ->
             Column(
-                Modifier.fillMaxWidth().background(YY.c.card, RoundedCornerShape(YY.s(12))).clickable { model.jump(b.section.toInt(), b.sentence.toInt()); dismiss() }
+                Modifier.fillMaxWidth().background(YY.c.card, RoundedCornerShape(YY.s(12))).clickable { model.jump(b); dismiss() }
                     .padding(YY.s(12)),
                 verticalArrangement = Arrangement.spacedBy(YY.s(4)),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(YY.s(5))) {
                     Icon(Icons.bookmark, null, tint = YY.tint.accent, modifier = Modifier.size(YY.s(10)))
-                    Text(model.place(b.section.toInt(), b.sentence.toInt()), style = YY.font(10f, tnum = true), color = YY.c.t3, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text(model.place(b), style = YY.font(10f, tnum = true), color = YY.c.t3, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     Text(t("删除"), style = YY.font(10f), color = YY.c.danger, modifier = Modifier.clickable { model.deleteBookmark(b) }.padding(horizontal = 4.dp, vertical = 2.dp))
                 }
                 Text(b.text, style = YY.font(11.5f), color = YY.c.t1, maxLines = 2)
@@ -592,7 +592,7 @@ private fun Marks(model: ReaderModel, edit: (Mark, Boolean) -> Unit, share: (Mar
                             .clip(RoundedCornerShape(YY.s(12)))
                             .clickable {
                                 if (selecting) toggleId(m.id)
-                                else { model.jump(m.section.toInt(), m.start.sentence.toInt()); dismiss() }
+                                else { model.jump(m); dismiss() }
                             }
                             .padding(YY.s(12)),
                         horizontalArrangement = Arrangement.spacedBy(YY.s(10)),
@@ -650,7 +650,7 @@ private fun Marks(model: ReaderModel, edit: (Mark, Boolean) -> Unit, share: (Mar
                             }
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(YY.s(8))) {
                                 Text(
-                                    model.place(m.section.toInt(), m.start.sentence.toInt()),
+                                    model.place(m),
                                     style = YY.font(10f, tnum = true),
                                     color = YY.c.t3,
                                     maxLines = 1,

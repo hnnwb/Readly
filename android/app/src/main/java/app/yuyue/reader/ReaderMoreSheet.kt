@@ -912,7 +912,7 @@ fun ReaderMoreSheet(
             }
 
             // 4. Bottom 3-Card (4-Card for TXT) Bookstore Tool Footer
-            val pctRead = (model.bookFraction * 100.0).roundToInt().coerceIn(0, 100)
+            val pctRead = (model.progressFraction * 100.0).roundToInt().coerceIn(0, 100)
             val formatName = when (format) {
                 BookFormat.EPUB -> "EPUB"
                 BookFormat.TXT -> "TXT"

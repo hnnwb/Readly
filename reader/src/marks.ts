@@ -9,7 +9,7 @@
 // renders identical crisp vector geometry.
 
 import { post } from './bridge';
-import { caretRangeAt, currentPage, fragmentsOf, isSkippedTextElement, mode, pageEntry, paging, sentenceOf, state, vertical } from './layout';
+import { caretRangeAt, currentPage, fragmentsOf, isSkippedTextElement, mode, pageEntry, pageOfRect, paging, sentenceOf, state, vertical } from './layout';
 
 export interface Point {
   s: number;
@@ -956,6 +956,21 @@ interface SearchHits {
 }
 
 let hits: SearchHits | null = null;
+
+/** Resolve a highlight's UTF-16 start or a search occurrence inside a sentence spanning pages. */
+export function textPages(points: (Point | HitPosition)[]): number[] {
+  return points.map((point) => {
+    const range = 'nth' in point
+      ? hits?.bySentence[point.s]?.[point.nth]
+      : rangeOf(point, { s: point.s, o: point.o + 1 });
+    if (range) {
+      for (const rect of range.getClientRects()) {
+        if (rect.width > 0 && rect.height > 0) return pageOfRect(rect);
+      }
+    }
+    return -1;
+  });
+}
 
 function findHits(query: string): SearchHits {
   const bySentence: Range[][] = [];

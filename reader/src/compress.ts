@@ -120,6 +120,10 @@ function nextChar(el: Element, walker: TreeWalker): string {
 
 export function fitCompression(content: HTMLElement): void {
   const root = document.documentElement;
+  if (root.hasAttribute('data-yy-original-layout')) {
+    lastFitKey = '';
+    return;
+  }
   if (root.getAttribute('data-yy-compress') !== '1') {
     lastFitKey = '';
     return;

@@ -17,6 +17,7 @@ import * as summary from './summary';
 import * as continuous from './continuous';
 import { computeVisibleSpans } from './visible';
 import { measureScreen, ScreenSample } from './autopage';
+import { installDiag } from './diag';
 
 // Kept outside the book so it never changes column flow, annotation offsets or hit testing.
 function showSpacingGuide(edge: string | null | undefined): void {
@@ -416,6 +417,7 @@ const api = {
     if (!s || typeof s !== 'object') return;
     if (continuous.isPreview) {
       const res = applyToRootDetailed(s);
+      L.fitOriginalLayout(content);
       if (res.changed) {
         fitFontWeight(content);
         fitCompression(content);
@@ -581,6 +583,9 @@ const api = {
   },
   setHits(query: string | null, current?: { s: number; nth: number } | null): number {
     return marks.setHits(query, current);
+  },
+  textPages(points: (marks.Point | { s: number; nth: number })[]): number[] {
+    return marks.textPages(points);
   },
   setSource(s: number | null): void {
     marks.setSource(s);
@@ -775,17 +780,23 @@ function boot(): void {
   const kind = content.getAttribute('data-kind');
   if (kind) root.setAttribute('data-yy-kind', kind);
   classify(content);
+  L.markOriginalImagePage(content);
   window.yy = api;
+  installDiag(() => layoutGeneration);
   if (continuous.isPreview) {
     root.setAttribute('data-yy-preview', '1');
     applyToRoot({ mode: 'scrolled' });
     fitInlineGlyphs(content);
     fitCompression(content);
+    L.fitOriginalLayout(content);
     document.addEventListener(
       'load',
       (e) => {
         const t = e.target as Element;
-        if (t && t.nodeName === 'IMG') fitInlineGlyphs(content);
+        if (t && t.nodeName === 'IMG') {
+          fitInlineGlyphs(content);
+          L.fitOriginalLayout(content);
+        }
       },
       true,
     );
@@ -793,6 +804,7 @@ function boot(): void {
       fitInlineGlyphs(content);
       fitFontWeight(content);
       fitCompression(content);
+      L.fitOriginalLayout(content);
       root.setAttribute('data-yy-ready', '');
     });
     return;

@@ -254,6 +254,7 @@ function modal<T>(blocks: Block[], key: (b: Block) => T): T | undefined {
 
 export function classify(content: HTMLElement): void {
   const root = document.documentElement;
+  if (root.hasAttribute('data-yy-original-layout')) return;
   root.setAttribute('data-yy-raw', '');
   const blocks: Block[] = [];
   const styled: HTMLElement[] = [];
@@ -645,6 +646,7 @@ function isMonochromeGlyph(img: HTMLImageElement): boolean {
  *    text are scaled to match the line's text height (`.yy-glyph-fit`) while leaving standalone
  *    pictures, `<figure>`, `<br>`-isolated images, floated drop-caps and large illustrations alone. */
 export function fitInlineGlyphs(content: HTMLElement): void {
+  if (document.documentElement.hasAttribute('data-yy-original-layout')) return;
   if (content.getAttribute('data-kind') === 'image') return;
   const imgs = content.getElementsByTagName('img');
   if (!imgs.length) return;

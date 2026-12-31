@@ -27,6 +27,33 @@ pub struct BookPageEstimate {
     pub remaining_minutes: u32,
 }
 
+/// Zero-based cumulative page offsets, including an end sentinel. A missing entry is
+/// outside the reading order. A linear section with no measured pages still needs at
+/// least one screen, even if it has no text (e.g. a standalone illustration).
+#[uniffi::export]
+pub fn book_page_offsets(sections: Vec<Option<SectionPageSample>>, units_per_page: f64) -> Vec<u32> {
+    let density = if units_per_page.is_finite() && units_per_page > 0.0 {
+        units_per_page
+    } else {
+        FALLBACK_UNITS_PER_PAGE
+    };
+    let mut offsets = Vec::with_capacity(sections.len() + 1);
+    let mut total = 0u32;
+    offsets.push(total);
+    for section in sections {
+        if let Some(section) = section {
+            let count = if section.page_count > 0 {
+                section.page_count
+            } else {
+                ((section.units as f64 / density).ceil() as u32).max(1)
+            };
+            total = total.saturating_add(count);
+        }
+        offsets.push(total);
+    }
+    offsets
+}
+
 /// Default units per page when neither viewport dimensions nor layout samples are available.
 pub const FALLBACK_UNITS_PER_PAGE: f64 = 450.0;
 const DEFAULT_FONT_SIZE: f64 = 18.0;
@@ -194,6 +221,26 @@ fn calibrate_units_per_page(geom: f64, samples: &[SectionPageSample]) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn page_offsets_include_covers_short_sections_and_exact_layouts() {
+        let sample = |units, page_count| Some(SectionPageSample { units, page_count });
+        let sections = vec![
+            sample(0, 0), sample(34, 1), sample(147, 1), sample(177, 1),
+            sample(1416, 3), sample(1412, 5), None, sample(974, 0), sample(0, 2),
+        ];
+        assert_eq!(book_page_offsets(sections, 371.2), vec![0, 1, 2, 3, 4, 7, 12, 12, 15, 17]);
+    }
+
+    #[test]
+    fn page_offsets_handle_missing_density_and_empty_reading_order() {
+        assert_eq!(book_page_offsets(vec![], 0.0), vec![0]);
+        let unknown = Some(SectionPageSample { units: 451, page_count: 0 });
+        assert_eq!(book_page_offsets(vec![None, unknown], f64::NAN), vec![0, 0, 2]);
+        let huge = Some(SectionPageSample { units: 0, page_count: u32::MAX });
+        assert_eq!(book_page_offsets(vec![huge.clone(), huge], 1.0), vec![0, u32::MAX, u32::MAX]);
+    }
+
 
     #[test]
     fn ignores_covers_epigraphs_and_short_chapters() {
