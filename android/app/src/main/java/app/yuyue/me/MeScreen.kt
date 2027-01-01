@@ -138,6 +138,8 @@ fun MeScreen(library: Library, pop: Int = 0, isForeground: Boolean = true, onOpe
     val open: (MePage, String) -> Unit = { page, arg -> stack += MeRoute(page, arg) }
     val back: () -> Unit = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }
     val reduce = app.yuyue.design.YYMotion.isReduceMotion()
+    // Keep each pushed page's rememberSaveable state (scroll position, etc.) across navigation.
+    val pageStates = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     app.yuyue.design.PredictiveBackSurface(
         enabled = isForeground && stack.isNotEmpty(),
         reduce = reduce,
@@ -148,6 +150,8 @@ fun MeScreen(library: Library, pop: Int = 0, isForeground: Boolean = true, onOpe
         transitionSpec = { app.yuyue.design.YYMotion.push(targetState.second > initialState.second, reduce) },
         label = "me",
     ) { (route, _) ->
+    val pageKey = route?.let { "${it.page.name}:${it.arg.orEmpty()}" } ?: "main"
+    pageStates.SaveableStateProvider(pageKey) {
     when (route?.page) {
         null -> Main(library, push)
         MePage.Sources -> app.yuyue.shelf.SourcesHome(library, back)
@@ -187,6 +191,7 @@ fun MeScreen(library: Library, pop: Int = 0, isForeground: Boolean = true, onOpe
                 MePage.Changelog -> app.yuyue.update.ChangelogScreen()
             }
         }
+    }
     }
     }
     }

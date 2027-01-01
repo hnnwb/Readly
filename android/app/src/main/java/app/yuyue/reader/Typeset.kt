@@ -1,5 +1,6 @@
 package app.yuyue.reader
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -100,8 +101,19 @@ fun TypesetSheet(model: ReaderModel, dismiss: () -> Unit) {
     // therefore never handed over as an inset: only the sides and the bottom are, and the top
     // becomes fixed padding inside the drag handle.
     val insetTop = with(LocalDensity.current) { WindowInsets.safeDrawing.getTop(this).toDp() }
+    val inSubpage = spacing || editing != null || moreFonts || more
+    // System back (and a drag-dismiss) steps one page back inside the sheet instead of closing it.
+    fun backToParent() {
+        when {
+            spacing -> spacing = false
+            editing != null -> editing = null
+            moreFonts -> moreFonts = false
+            more -> more = false
+            else -> dismiss()
+        }
+    }
     ModalBottomSheet(
-        dismiss,
+        onDismissRequest = { backToParent() },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = if (focus) androidx.compose.ui.graphics.Color.Transparent else YY.c.card,
         scrimColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -113,6 +125,7 @@ fun TypesetSheet(model: ReaderModel, dismiss: () -> Unit) {
         },
     ) {
         SyncDialogSystemBars()
+        BackHandler(enabled = inSubpage) { backToParent() }
         // 更多, 调纸 and 更多字体 replace the page once the old one has faded out; the sheet
         // grows or shrinks to them.
         var lastEditing by remember { mutableStateOf(editing) }

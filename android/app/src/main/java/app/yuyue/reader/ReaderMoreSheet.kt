@@ -1,5 +1,6 @@
 package app.yuyue.reader
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -160,8 +161,17 @@ fun ReaderMoreSheet(
     // Same as the 排版 sheet: the sheet's own offset must not come back as a top inset for the
     // content, or the measured height follows the offset and the anchors never settle.
     val insetTop = with(LocalDensity.current) { WindowInsets.safeDrawing.getTop(this).toDp() }
+    val inSubpage = timerOpen || engineSubpageOpen || languageSubpageOpen
+    fun backToParent() {
+        when {
+            languageSubpageOpen -> languageSubpageOpen = false
+            engineSubpageOpen -> engineSubpageOpen = false
+            timerOpen -> timerOpen = false
+            else -> dismiss()
+        }
+    }
     ModalBottomSheet(
-        onDismissRequest = dismiss,
+        onDismissRequest = { backToParent() },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = sheetBg,
         scrimColor = if (eink) Color.Black.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.08f),
@@ -170,6 +180,7 @@ fun ReaderMoreSheet(
         dragHandle = { Box(Modifier.fillMaxWidth().padding(top = insetTop)) { YYSheetDragHandle() } },
     ) {
         SyncDialogSystemBars()
+        BackHandler(enabled = inSubpage) { backToParent() }
         Column(
             modifier = Modifier
                 .fillMaxWidth()

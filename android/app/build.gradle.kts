@@ -27,7 +27,7 @@ android {
         applicationId = "app.readly"
         minSdk = 26
         targetSdk = 36
-        versionCode = 39
+        versionCode = 40
         versionName = "0.3.2"
         if (!splitApks) {
             ndk { abiFilters += (customAbis ?: listOf("arm64-v8a", "armeabi-v7a")) }
