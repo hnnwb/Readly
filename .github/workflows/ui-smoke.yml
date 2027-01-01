@@ -16,9 +16,6 @@ on:
           - ios
           - macos
           - android
-  schedule:
-    # 每周日北京时间 06:00（UTC 周六 22:00）自动跑一次全端 UI 回归
-    - cron: '0 22 * * 6'
 
 concurrency:
   group: ui-smoke-${{ github.ref }}
